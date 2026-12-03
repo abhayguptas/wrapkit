@@ -112,6 +112,9 @@ internal object CsvCodec {
         return if (needsQuote) "\"${value.replace("\"", "\"\"")}\"" else value
     }
 
+    fun format(rows: List<List<String>>, delimiter: Char): String =
+        rows.joinToString("\n") { row -> row.joinToString(delimiter.toString()) { formatCell(it, delimiter) } }
+
     data class ParsedCsv(
         val headers: List<String>,
         val rows: List<List<String>>,

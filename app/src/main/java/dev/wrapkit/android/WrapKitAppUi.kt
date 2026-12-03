@@ -831,6 +831,33 @@ private fun HomeScreen(
             }
         }
 
+        // Quick Studio Shortcuts
+        item {
+            val quickIds = listOf("pdf-draw-sign", "utm-link-cleaner", "file-checksum-verify", "video-crop-aspect")
+            val quickTools = remember(allTools) { quickIds.mapNotNull { viewModel.registry.getDefinition(it) } }
+            if (quickTools.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("POPULAR WORKFLOWS", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(quickTools, key = { "quick_${it.id}" }) { def ->
+                            TactileCard(
+                                modifier = Modifier.width(210.dp),
+                                onClick = { viewModel.openTool(def.id) },
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    CategoryTileIcon(def.primaryCategory, size = 30.dp)
+                                    Column {
+                                        Text(def.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(def.subGroup ?: def.primaryCategory.title, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Active Categories Grid
         item {
             Text("TOOL CATEGORIES", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
@@ -887,14 +914,18 @@ private fun ToolsBrowserScreen(
     val selectedCategory by viewModel.selectedCategory.collectAsStateWithLifecycle()
     val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val filterType by viewModel.filterType.collectAsStateWithLifecycle()
+    val filterSubGroup by viewModel.filterSubGroup.collectAsStateWithLifecycle()
     val filterQuery by viewModel.categoryFilterQuery.collectAsStateWithLifecycle()
 
     val recentMap = remember(recentTools) { recentTools.associateBy { it.toolId } }
     val activeCategories = remember {
         ToolCategory.entries.filter { viewModel.registry.countForCategory(it) > 0 }
     }
+    val subGroups = remember(selectedCategory) {
+        selectedCategory?.let { viewModel.registry.subGroupsForCategory(it) }.orEmpty()
+    }
 
-    val tools = remember(selectedCategory, sortOrder, filterType, filterQuery, recentMap) {
+    val tools = remember(selectedCategory, sortOrder, filterType, filterSubGroup, filterQuery, recentMap) {
         val cat = selectedCategory
         if (cat == null) {
             val base = viewModel.registry.search(filterQuery, recentUsage = recentMap)
@@ -905,7 +936,7 @@ private fun ToolsBrowserScreen(
                 ToolSortOrder.A_Z -> typed.sortedBy { it.title }
             }
         } else {
-            viewModel.registry.queryCategory(cat, sortOrder, filterType, filterQuery, recentMap)
+            viewModel.registry.queryCategory(cat, sortOrder, filterType, filterQuery, recentMap, filterSubGroup)
         }
     }
 
@@ -938,6 +969,30 @@ private fun ToolsBrowserScreen(
                         selected = selectedCategory == cat,
                         onClick = { viewModel.openCategoryInTools(cat) },
                     )
+                }
+            }
+        }
+
+        if (subGroups.size > 1) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("FOCUS", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                    FilterChipPill(
+                        label = "All",
+                        selected = filterSubGroup == null,
+                        onClick = { viewModel.setFilterSubGroup(null) },
+                    )
+                    subGroups.forEach { sg ->
+                        FilterChipPill(
+                            label = sg,
+                            selected = filterSubGroup == sg,
+                            onClick = { viewModel.setFilterSubGroup(if (filterSubGroup == sg) null else sg) },
+                        )
+                    }
                 }
             }
         }

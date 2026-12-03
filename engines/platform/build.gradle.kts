@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.bouncycastle.bcpkix)
     implementation(libs.zxing.core)
     implementation(libs.re2j)
+    implementation("com.caverock:androidsvg-aar:${libs.versions.androidsvg.get()}")
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.effect)
     implementation(libs.androidx.media3.common)

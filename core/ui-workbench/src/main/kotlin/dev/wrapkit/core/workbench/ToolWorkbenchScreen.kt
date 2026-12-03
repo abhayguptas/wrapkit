@@ -16,10 +16,12 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +39,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -94,7 +97,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -211,7 +218,7 @@ fun ToolWorkbenchScreen(
             scope.launch {
                 documentAccessManager.inspectUri(uri, def.resourcePolicy).onSuccess { src ->
                     selectedFiles = listOf(src)
-                    if (!def.supportsManualText) {
+                    if (!def.supportsManualText && def.id != "pdf-draw-sign") {
                         coordinator.runTool(engine, ToolInput.SingleFile(src, optionValues.toMap()))
                     }
                 }.onFailure { err ->
@@ -340,6 +347,8 @@ fun ToolWorkbenchScreen(
                     canUndo = history.canUndo,
                     canRedo = history.canRedo,
                     relatedTools = relatedTools,
+                signatureStrokes = optionValues["signature_strokes"].orEmpty(),
+                onSignatureStrokesChange = { optionValues["signature_strokes"] = it },
                     onTextChange = {
                         history.push(it)
                         textValue = it
@@ -443,6 +452,8 @@ fun ToolWorkbenchScreen(
                 canUndo = history.canUndo,
                 canRedo = history.canRedo,
                 relatedTools = relatedTools,
+                signatureStrokes = optionValues["signature_strokes"].orEmpty(),
+                onSignatureStrokesChange = { optionValues["signature_strokes"] = it },
                 onTextChange = {
                     history.push(it)
                     textValue = it
@@ -635,6 +646,8 @@ private fun WorkbenchPrimaryColumn(
     canUndo: Boolean,
     canRedo: Boolean,
     relatedTools: List<ToolDefinition>,
+    signatureStrokes: String,
+    onSignatureStrokesChange: (String) -> Unit,
     onTextChange: (String) -> Unit,
     onSecondaryTextChange: (String) -> Unit,
     onSwapDiffInputs: () -> Unit,
@@ -695,23 +708,23 @@ private fun WorkbenchPrimaryColumn(
                     Text("INPUT", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (def.supportsManualText) {
-                            IconButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo", tint = if (canUndo) colors.ink else colors.inkMuted.copy(alpha = 0.4f))
                             }
-                            IconButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo", tint = if (canRedo) colors.ink else colors.inkMuted.copy(alpha = 0.4f))
                             }
-                            IconButton(onClick = onManualPaste, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = onManualPaste, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.Rounded.ContentPaste, contentDescription = "Paste", tint = colors.ink)
                             }
                         }
                         if (def.acceptsFiles) {
-                            IconButton(onClick = onPickFiles, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = onPickFiles, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.Rounded.FolderOpen, contentDescription = "Choose file", tint = colors.ink)
                             }
                         }
                         if (textValue.isNotEmpty() || selectedFiles.isNotEmpty()) {
-                            IconButton(onClick = onClear, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = onClear, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.Rounded.Delete, contentDescription = "Clear", tint = colors.danger)
                             }
                         }
@@ -739,17 +752,17 @@ private fun WorkbenchPrimaryColumn(
                                 }
                                 if (def.acceptsMultipleFiles && selectedFiles.size > 1) {
                                     if (idx > 0) {
-                                        IconButton(onClick = { onMoveFile(idx, idx - 1) }, modifier = Modifier.size(36.dp)) {
+                                        IconButton(onClick = { onMoveFile(idx, idx - 1) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                             Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", tint = colors.ink)
                                         }
                                     }
                                     if (idx < selectedFiles.lastIndex) {
-                                        IconButton(onClick = { onMoveFile(idx, idx + 1) }, modifier = Modifier.size(36.dp)) {
+                                        IconButton(onClick = { onMoveFile(idx, idx + 1) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                             Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", tint = colors.ink)
                                         }
                                     }
                                 }
-                                IconButton(onClick = { onRemoveFile(idx) }, modifier = Modifier.size(36.dp)) {
+                                IconButton(onClick = { onRemoveFile(idx) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                     Icon(Icons.Rounded.Close, contentDescription = "Remove file", tint = colors.inkMuted)
                                 }
                             }
@@ -775,7 +788,7 @@ private fun WorkbenchPrimaryColumn(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text("INPUT A (ORIGINAL)", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
-                            IconButton(onClick = onSwapDiffInputs, modifier = Modifier.size(32.dp)) {
+                            IconButton(onClick = onSwapDiffInputs, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.Rounded.SwapVert, contentDescription = "Swap A and B", tint = colors.ink)
                             }
                         }
@@ -844,6 +857,14 @@ private fun WorkbenchPrimaryColumn(
                     )
                 }
             }
+        }
+
+        // Primary Signature Ink Pad for Draw & Sign PDF
+        if (def.id == "pdf-draw-sign") {
+            SignaturePadCard(
+                strokesSerialized = signatureStrokes,
+                onStrokesChanged = onSignatureStrokesChange,
+            )
         }
 
         // Primary Execute CTA
@@ -1512,6 +1533,114 @@ private fun OptionsControlList(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignaturePadCard(
+    strokesSerialized: String,
+    onStrokesChanged: (String) -> Unit,
+) {
+    val colors = WrapKitTheme.colors
+    var strokePaths by remember { mutableStateOf<List<List<Offset>>>(emptyList()) }
+    var activeStroke by remember { mutableStateOf<List<Offset>>(emptyList()) }
+    var canvasSize by remember { mutableStateOf(Size(1f, 1f)) }
+
+    LaunchedEffect(strokesSerialized) {
+        if (strokesSerialized.isEmpty()) {
+            strokePaths = emptyList()
+            activeStroke = emptyList()
+        }
+    }
+
+    fun emitNormalized(paths: List<List<Offset>>, size: Size) {
+        if (size.width <= 1f || size.height <= 1f) return
+        val serialized = paths.filter { it.isNotEmpty() }.joinToString("|") { stroke ->
+            stroke.joinToString(";") { pt ->
+                val nx = (pt.x / size.width).coerceIn(0f, 1f)
+                val ny = (pt.y / size.height).coerceIn(0f, 1f)
+                String.format(java.util.Locale.US, "%.4f,%.4f", nx, ny)
+            }
+        }
+        onStrokesChanged(serialized)
+    }
+
+    TactileCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("DRAW SIGNATURE PAD", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            TactileButton(
+                label = "Clear Pad",
+                onClick = {
+                    strokePaths = emptyList()
+                    activeStroke = emptyList()
+                    onStrokesChanged("")
+                },
+                containerColor = colors.surface,
+                contentColor = colors.ink,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(170.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFFFFFDF9))
+                .border(1.5.dp, colors.stroke, RoundedCornerShape(12.dp)),
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectDragGestures(
+                            onDragStart = { start ->
+                                canvasSize = Size(size.width.toFloat(), size.height.toFloat())
+                                activeStroke = listOf(start)
+                            },
+                            onDrag = { change, _ ->
+                                change.consume()
+                                activeStroke = activeStroke + change.position
+                            },
+                            onDragEnd = {
+                                if (activeStroke.isNotEmpty()) {
+                                    val updated = strokePaths + listOf(activeStroke)
+                                    strokePaths = updated
+                                    activeStroke = emptyList()
+                                    emitNormalized(updated, canvasSize)
+                                }
+                            },
+                            onDragCancel = { activeStroke = emptyList() },
+                        )
+                    },
+            ) {
+                val allStrokes = if (activeStroke.isNotEmpty()) strokePaths + listOf(activeStroke) else strokePaths
+                allStrokes.forEach { pts ->
+                    if (pts.isNotEmpty()) {
+                        val path = Path().apply {
+                            moveTo(pts.first().x, pts.first().y)
+                            pts.drop(1).forEach { p -> lineTo(p.x, p.y) }
+                        }
+                        drawPath(
+                            path = path,
+                            color = Color(0xFF14161A),
+                            style = Stroke(width = 6f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                        )
+                    }
+                }
+            }
+            if (strokePaths.isEmpty() && activeStroke.isEmpty()) {
+                Text(
+                    text = "Sign here with finger or stylus",
+                    style = WrapKitTheme.typography.bodySmall,
+                    color = colors.inkMuted,
+                    modifier = Modifier.align(Alignment.Center),
+                )
             }
         }
     }

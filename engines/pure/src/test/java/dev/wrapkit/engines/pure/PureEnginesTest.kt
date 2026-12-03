@@ -75,10 +75,10 @@ class PureEnginesTest {
     }
 
     @Test
-    fun `registry deduplicates all 40 pure engines cleanly`() {
+    fun `registry deduplicates all 83 pure engines cleanly`() {
         val registry = ToolRegistry(PureEngines.all())
-        assertThat(registry.definitions).hasSize(40)
-        assertThat(registry.definitions.map { it.id }.toSet()).hasSize(40)
+        assertThat(registry.definitions).hasSize(83)
+        assertThat(registry.definitions.map { it.id }.toSet()).hasSize(83)
         registry.definitions.forEach { def ->
             assertThat(registry.getEngine(def.id)).isNotNull()
         }

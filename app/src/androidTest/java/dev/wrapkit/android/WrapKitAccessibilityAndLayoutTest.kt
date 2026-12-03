@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -25,6 +26,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import dev.wrapkit.core.model.ToolCategory
+import dev.wrapkit.core.model.ToolInput
+import dev.wrapkit.core.model.ToolOutput
+import dev.wrapkit.core.model.ToolResult
+import dev.wrapkit.core.model.WrapKitFileType
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,7 +70,7 @@ class WrapKitAccessibilityAndLayoutTest {
         composeRule.onNodeWithText("WrapKit v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             .assertIsDisplayed()
         composeRule.onNodeWithText("APK SIGNING SHA-256").assertIsDisplayed()
-        composeRule.onNodeWithText("AUDITED LIBRARIES (211)").assertIsDisplayed()
+        composeRule.onNodeWithText("AUDITED LIBRARIES (212)").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Copy SHA-256 fingerprint")
             .assertIsDisplayed()
@@ -134,6 +141,73 @@ class WrapKitAccessibilityAndLayoutTest {
             assertThat(fgsType).isEqualTo(ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             assertThat(fgsType).isEqualTo(ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
+        }
+    }
+
+    @Test
+    fun wave1CatalogIntegritySubGroupsAndSignaturePadAndSvgToPngWorkOnRealAndroid() {
+        lateinit var vm: WrapKitViewModel
+        composeRule.activityRule.scenario.onActivity { activity ->
+            vm = ViewModelProvider(activity)[WrapKitViewModel::class.java]
+        }
+        val defs = vm.registry.definitions
+        assertThat(defs).hasSize(139)
+        val allIds = defs.map { it.id }.toSet()
+        assertThat(allIds).hasSize(139)
+        ToolCategory.entries.forEach { cat ->
+            assertThat(vm.registry.countForCategory(cat)).isAtLeast(1)
+        }
+        defs.forEach { def ->
+            def.relatedToolIds.forEach { rel ->
+                assertThat(allIds).contains(rel)
+            }
+        }
+
+        // Verify Home active tool count and Popular Workflows card
+        composeRule.onNodeWithText("139").assertIsDisplayed()
+        composeRule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Draw & Sign PDF"))
+        composeRule.onNodeWithText("Draw & Sign PDF").performClick()
+        composeRule.onNodeWithText("DRAW SIGNATURE PAD").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        // Verify Developer category FOCUS sub-group chips appear cleanly
+        val devCount = vm.registry.countForCategory(ToolCategory.DEVELOPER)
+        composeRule.onNodeWithText("Tools").performClick()
+        composeRule.onNodeWithText("Developer ($devCount)").performScrollTo().performClick()
+        composeRule.onNodeWithText("FOCUS").assertIsDisplayed()
+        composeRule.onNodeWithText("Networking").performScrollTo().performClick()
+        composeRule.onAllNodes(hasScrollAction()).onFirst()
+            .performScrollToNode(hasText("CIDR & IP Subnet Calc", ignoreCase = true))
+        composeRule.onNode(hasText("CIDR & IP Subnet Calc", ignoreCase = true)).assertIsDisplayed()
+
+        // Verify AndroidSVG real rasterizer + MarkdownToPdf on ART
+        runBlocking {
+            val ctx = object : dev.wrapkit.core.model.ToolExecutionContext {
+                override val coroutineContext = kotlinx.coroutines.Dispatchers.Default
+                override val workspace = object : dev.wrapkit.core.model.EphemeralJobWorkspace {
+                    override val rootDir = java.io.File(composeRule.activity.cacheDir, "art_w1").apply { mkdirs() }
+                    override fun allocateTempFile(prefix: String, suffix: String) =
+                        java.io.File.createTempFile(prefix, suffix, rootDir)
+                }
+                override val progress = dev.wrapkit.core.model.ProgressReporter { _, _ -> }
+                override val policy = dev.wrapkit.core.model.ResourcePolicy()
+                override fun checkCancelled() = Unit
+            }
+            @Suppress("UNCHECKED_CAST")
+            val svgEngine = vm.registry.getEngine("svg-to-png")
+                as dev.wrapkit.core.model.ToolEngine<ToolInput, ToolOutput.ImagePreviewResult>
+            val svgOut = svgEngine.execute(
+                ToolInput.Text("""<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#4D6FFF"/></svg>"""),
+                ctx,
+            ) as ToolResult.Success
+            assertThat(svgOut.output.widthPx).isGreaterThan(0)
+            assertThat(svgOut.output.artifact.file.length()).isGreaterThan(100L)
+
+            @Suppress("UNCHECKED_CAST")
+            val mdPdf = vm.registry.getEngine("html-markdown-to-pdf")
+                as dev.wrapkit.core.model.ToolEngine<ToolInput, ToolOutput.FileResult>
+            val pdfOut = mdPdf.execute(ToolInput.Text("# Wave 1 Report\n- Tested on ART"), ctx) as ToolResult.Success
+            assertThat(pdfOut.output.artifacts.first().file.length()).isGreaterThan(500L)
         }
     }
 }

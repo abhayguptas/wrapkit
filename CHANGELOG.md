@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0-wave1] - 2026-12-03
+
+### Added (`+68` Wave 1 Engines -> `139` Total Offline Tools)
+* **Interactive PDF Signing & Document Extensions:** Draw & Sign PDF (tactile on-device Canvas signature pad), Page Numbers & Bates Stamping, Embedded PDF Image Extractor, 2-Up / 4-Up Handout Imposition, Markdown/HTML to A4 PDF renderer.
+* **Video, Audio DSP & Subtitles (`Media` `5 -> 11`):** Media3 Video Aspect Crop (`9:16`/`1:1`/`4:5`), Playback Speed (`0.5×–2.0×`) + Sonic pitch lock, pure-Kotlin animated GIF89a maker, 16-bit WAV Peak Normalization/Gain/Fade DSP, Audio Waveform dBFS Spectrogram, SRT <-> WebVTT subtitle converter & sync shifter.
+* **Security & Files (`+9`):** Streaming PBKDF2-SHA256 + AES-256-GCM File Vault (`.wkitenc`), Offline RFC 6238 TOTP 2FA tester, GF(256) Shamir Secret Splitting (`M-of-N`), PNG LSB Steganography, X.509 PEM/CRT SSL Inspector, Checksum Verifier (`SHA-256`/`512`/`MD5`/`CRC32`), Duplicate File Detector, ZIP Directory Tree, Line Ending/BOM Normalizer, Batch Renamer & Zipper.
+* **Social, Images, Design, Developer, Data, Business, Text & Utilities (`+48`):** `3×3` Grid & Carousel splitter, Reels/Shorts Safe-Zone guide, Tracking Link Cleaner (`utm_*`/`fbclid`/`gclid`), SVG-to-PNG (`AndroidSVG` Apache-2.0 sanitized via `MarkupSanitizer`), App Icon & Favicon ZIP pack, Photo Stitch & Collage, Colorblindness simulator, Image to ASCII art, Cron schedule explainer, CIDR & IPv4/IPv6 Subnet Calc, Unix Chmod Calc, `.env`/INI/TOML <-> JSON, offline cURL parser, HTTP/MIME guide, Linear Regression (`OLS`/`R²`), `BigDecimal` Loan Amortization / ROI / Freelance Rate / SaaS MRR / Offline FX tools, Date & Workdays / Offline World Timezones / Aspect & DP / BMI / Age Milestones / Dice Picker / Roman Numerals.
+* **Catalog Discoverability:** Focus sub-group filter pills in Tools catalog, Quick Workflows strip on Home, smart cURL/PEM/TOTP/UTM Share/Paste suggestions, and interactive PDF signature pad in Workbench.
+
 ## [1.0.0] - 2026-12-03
 
 ### Added

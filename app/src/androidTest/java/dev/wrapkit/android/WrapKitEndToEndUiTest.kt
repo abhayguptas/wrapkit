@@ -55,9 +55,9 @@ class WrapKitEndToEndUiTest {
         composeRule.onNodeWithText("PRIVACY ARCHITECTURE").assertIsDisplayed()
         composeRule.onNodeWithText("Got it").performClick()
 
-        // 2. Navigate through Tools (all 71 tools across 12 categories), Recent, and Settings tabs
+        // 2. Navigate through Tools (all 139 tools across 12 categories), Recent, and Settings tabs
         composeRule.onNodeWithText("Tools").performClick()
-        composeRule.onNodeWithText("ALL TOOLS (71)").assertIsDisplayed()
+        composeRule.onNodeWithText("ALL TOOLS (139)").assertIsDisplayed()
 
         composeRule.onNodeWithText("Recent").performClick()
         composeRule.onNodeWithText("RECENTLY USED TOOLS").assertIsDisplayed()

@@ -87,6 +87,7 @@ data class ToolDefinition(
     val options: ImmutableList<ToolOptionSpec> = persistentListOf(),
     val resourcePolicy: ResourcePolicy = ResourcePolicy(),
     val safetyNote: String? = null,
+    val subGroup: String? = null,
 )
 
 /**

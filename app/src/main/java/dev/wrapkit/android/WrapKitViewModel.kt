@@ -85,6 +85,9 @@ class WrapKitViewModel @Inject constructor(
     private val _filterType = MutableStateFlow<WrapKitFileType?>(null)
     val filterType: StateFlow<WrapKitFileType?> = _filterType
 
+    private val _filterSubGroup = MutableStateFlow<String?>(null)
+    val filterSubGroup: StateFlow<String?> = _filterSubGroup
+
     private val _categoryFilterQuery = MutableStateFlow("")
     val categoryFilterQuery: StateFlow<String> = _categoryFilterQuery
 
@@ -142,6 +145,7 @@ class WrapKitViewModel @Inject constructor(
         _selectedCategory.value = category
         savedStateHandle[KEY_CAT] = category?.name
         _filterType.value = null
+        _filterSubGroup.value = null
         _categoryFilterQuery.value = ""
         _selectedTab.value = AppTab.TOOLS
         savedStateHandle[KEY_TAB] = AppTab.TOOLS.name
@@ -153,6 +157,10 @@ class WrapKitViewModel @Inject constructor(
 
     fun setFilterType(fileType: WrapKitFileType?) {
         _filterType.value = fileType
+    }
+
+    fun setFilterSubGroup(subGroup: String?) {
+        _filterSubGroup.value = subGroup
     }
 
     fun setCategoryFilterQuery(q: String) {

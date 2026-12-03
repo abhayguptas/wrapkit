@@ -42,6 +42,13 @@ class ToolRegistry(
     fun countForCategory(category: ToolCategory): Int =
         definitions.count { category in it.categories }
 
+    fun subGroupsForCategory(category: ToolCategory): List<String> =
+        definitions
+            .filter { category in it.categories }
+            .mapNotNull { it.subGroup }
+            .distinct()
+            .sorted()
+
     fun featuredTools(limit: Int = 6): List<ToolDefinition> =
         definitions.filter { it.isFeatured }.take(limit)
 
@@ -51,11 +58,13 @@ class ToolRegistry(
         filterFileType: WrapKitFileType? = null,
         filterQuery: String = "",
         recentUsage: Map<String, RecentToolUsage> = emptyMap(),
+        filterSubGroup: String? = null,
     ): List<ToolDefinition> {
         val q = filterQuery.trim()
         val filtered = definitions.filter { def ->
             category in def.categories &&
                 (filterFileType == null || filterFileType in def.acceptedInputTypes) &&
+                (filterSubGroup == null || def.subGroup == filterSubGroup) &&
                 (q.isEmpty() || matchesQuery(def, q))
         }
         return sortTools(filtered, sort, recentUsage)
@@ -112,11 +121,20 @@ class ToolRegistry(
         ) {
             preferredIds += listOf("json-formatter", "json-validator", "csv-viewer")
         }
+        if (trimmed.startsWith("curl ", ignoreCase = true)) {
+            preferredIds += listOf("curl-command-parser", "json-formatter")
+        }
+        if (trimmed.contains("-----BEGIN CERTIFICATE-----")) {
+            preferredIds += listOf("pem-cert-inspector", "hash-generator")
+        }
+        if (trimmed.startsWith("otpauth://", ignoreCase = true)) {
+            preferredIds += listOf("totp-2fa-inspector")
+        }
         if (trimmed.startsWith("http://", ignoreCase = true) ||
             trimmed.startsWith("https://", ignoreCase = true) ||
             trimmed.contains("%20") || trimmed.contains("%3A")
         ) {
-            preferredIds += listOf("url-codec", "qr-generator", "hash-generator")
+            preferredIds += listOf("utm-link-cleaner", "url-codec", "qr-generator", "hash-generator")
         }
         if (trimmed.lines().size >= 2 && trimmed.lines().take(3).all { it.contains(",") }) {
             preferredIds += listOf("csv-viewer", "csv-cleaner")

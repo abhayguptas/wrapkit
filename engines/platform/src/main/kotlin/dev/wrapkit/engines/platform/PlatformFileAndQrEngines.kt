@@ -278,13 +278,42 @@ object PlatformEngines {
         // Design & Social (2)
         ImagePaletteExtractorEngine(),
         SocialImageFramingEngine(),
-        // Media (5)
+        // Media (5 + 5 = 10 platform, +1 pure SRT = 11 total)
         MediaMetadataInspectorEngine(),
         VideoTrimAndCompressEngine(context),
         AudioExtractAndTrimEngine(context),
         VideoFrameExtractEngine(),
         MediaMetadataStripRemuxEngine(),
+        VideoCropAspectEngine(context),
+        VideoSpeedEngine(context),
+        VideoToGifEngine(),
+        AudioGainFadeEngine(),
+        AudioWaveformVisualizerEngine(),
         // Utilities (1)
         QrScannerEngine(),
+        // Wave 1 Images, Design & Social (7)
+        SocialGridSplitterEngine(),
+        SocialSafeZoneEngine(),
+        SvgToPngEngine(),
+        AppIconFaviconPackEngine(),
+        ImageCollageStitchEngine(),
+        ColorblindImageSimEngine(),
+        ImageAsciiArtEngine(),
+        // Wave 1 Files (5)
+        FileChecksumVerifyEngine(),
+        DuplicateFileFinderEngine(),
+        ZipTreeViewerEngine(),
+        LineEndingBomFixerEngine(),
+        BatchRenamePreviewEngine(),
+        // Wave 1 PDF (5)
+        PdfDrawSignEngine(context),
+        PdfPageNumbersEngine(context),
+        PdfExtractImagesEngine(context),
+        PdfNupSheetEngine(context),
+        MarkdownHtmlToPdfEngine(),
+        // Wave 1 Security (3)
+        PngSteganographyEngine(),
+        FileAesEncryptorEngine(),
+        PemCertInspectorEngine(),
     )
 }
