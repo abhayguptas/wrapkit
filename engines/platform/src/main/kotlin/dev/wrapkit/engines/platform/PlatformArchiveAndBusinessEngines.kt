@@ -24,6 +24,7 @@ import dev.wrapkit.core.model.WrapKitFileType
 import dev.wrapkit.core.security.ZipSecurityGuard
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.CancellationException
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.math.BigDecimal
@@ -234,6 +235,8 @@ class ZipBrowserEngine : ToolEngine<ToolInput, ToolOutput.StructuredInspectorRes
                     }
                 }
             }
+        } catch (c: CancellationException) {
+            throw c
         } catch (e: Exception) {
             return ToolResult.Failure("Unable to read ZIP stream: ${e.message}", "ZIP_READ_ERROR")
         }
@@ -511,7 +514,7 @@ class PdfInvoiceGeneratorEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
             return ToolResult.Failure("No valid line items found.", "EMPTY_ITEMS")
         }
 
-        val subtotal = parsedItems.fold(BigDecimal.ZERO) { acc, it -> acc.add(it.total) }.setScale(2, RoundingMode.HALF_UP)
+        val subtotal = parsedItems.fold(BigDecimal.ZERO) { acc, item -> acc.add(item.total) }.setScale(2, RoundingMode.HALF_UP)
         val taxAmount = subtotal.multiply(taxPct.divide(BigDecimal("100"), MathContext.DECIMAL128), MathContext.DECIMAL128)
             .setScale(2, RoundingMode.HALF_UP)
         val grandTotal = subtotal.add(taxAmount).setScale(2, RoundingMode.HALF_UP)

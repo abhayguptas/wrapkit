@@ -433,67 +433,18 @@ class SqlFormatterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
 
         val tokens = tokenizeSql(raw)
         val out = StringBuilder()
-        fun trimTrailingSpaceAndBreak(prefix: String = "\n") {
-            while (out.endsWith(" ")) out.deleteCharAt(out.length - 1)
-            if (out.isNotEmpty()) out.append(prefix)
-        }
         var idx = 0
         while (idx < tokens.size) {
             context.checkCancelled()
-            val tok = tokens[idx]
-            val upper = tok.uppercase(Locale.US)
-            val isQuoted = tok.startsWith("'") || tok.startsWith("\"") || tok.startsWith("`")
-            val formattedTok = if (!isQuoted && uppercase && upper in allKeywords) upper else tok
-
-            if (!minify && !isQuoted) {
-                val nextUpper = tokens.getOrNull(idx + 1)?.uppercase(Locale.US)
-                when {
-                    upper in setOf("LEFT", "RIGHT", "INNER", "OUTER", "CROSS", "FULL") && nextUpper == "JOIN" -> {
-                        trimTrailingSpaceAndBreak()
-                        out.append(formattedTok).append(' ')
-                        val joinTok = if (uppercase) "JOIN" else tokens[idx + 1]
-                        out.append(joinTok).append(' ')
-                        idx += 2
-                        continue
-                    }
-                    upper in setOf("GROUP", "ORDER") && nextUpper == "BY" -> {
-                        trimTrailingSpaceAndBreak()
-                        out.append(formattedTok).append(' ')
-                        out.append(if (uppercase) "BY" else tokens[idx + 1]).append(' ')
-                        idx += 2
-                        continue
-                    }
-                    upper in clauseKeywords -> {
-                        trimTrailingSpaceAndBreak()
-                        out.append(formattedTok).append(' ')
-                        idx++
-                        continue
-                    }
-                    upper == "AND" || upper == "OR" -> {
-                        trimTrailingSpaceAndBreak("\n  ")
-                        out.append(formattedTok).append(' ')
-                        idx++
-                        continue
-                    }
-                    tok == "," -> {
-                        while (out.endsWith(" ")) out.deleteCharAt(out.length - 1)
-                        out.append(",\n  ")
-                        idx++
-                        continue
-                    }
-                }
-            }
-            if (tok == "(" || tok == ")") {
-                if (tok == ")" && out.endsWith(" ")) out.deleteCharAt(out.length - 1)
-                out.append(tok)
-                if (tok == ")") out.append(' ')
-            } else if (tok == "," || tok == ";") {
-                if (out.endsWith(" ")) out.deleteCharAt(out.length - 1)
-                out.append(tok).append(' ')
-            } else {
-                out.append(formattedTok).append(' ')
-            }
-            idx++
+            idx += appendFormattedSqlToken(
+                tokens = tokens,
+                idx = idx,
+                minify = minify,
+                uppercase = uppercase,
+                clauseKeywords = clauseKeywords,
+                allKeywords = allKeywords,
+                out = out,
+            )
         }
 
         val result = out.toString().trim()
@@ -502,6 +453,78 @@ class SqlFormatterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
             format = "SQL",
             metrics = listOf(MetricItem("Tokens", "${tokens.size}")),
         )
+    }
+
+    @Suppress("LongParameterList")
+    private fun appendFormattedSqlToken(
+        tokens: List<String>,
+        idx: Int,
+        minify: Boolean,
+        uppercase: Boolean,
+        clauseKeywords: Set<String>,
+        allKeywords: Set<String>,
+        out: StringBuilder,
+    ): Int {
+        fun trimTrailingSpaceAndBreak(prefix: String = "\n") {
+            while (out.endsWith(" ")) out.deleteCharAt(out.length - 1)
+            if (out.isNotEmpty()) out.append(prefix)
+        }
+        val tok = tokens[idx]
+        val upper = tok.uppercase(Locale.US)
+        val isQuoted = tok.startsWith("'") || tok.startsWith("\"") || tok.startsWith("`")
+        val formattedTok = if (!isQuoted && uppercase && upper in allKeywords) upper else tok
+        val nextUpper = tokens.getOrNull(idx + 1)?.uppercase(Locale.US)
+
+        return when {
+            !minify && !isQuoted && upper in setOf("LEFT", "RIGHT", "INNER", "OUTER", "CROSS", "FULL") && nextUpper == "JOIN" -> {
+                trimTrailingSpaceAndBreak()
+                out.append(formattedTok).append(' ')
+                out.append(if (uppercase) "JOIN" else tokens[idx + 1]).append(' ')
+                2
+            }
+            !minify && !isQuoted && upper in setOf("GROUP", "ORDER") && nextUpper == "BY" -> {
+                trimTrailingSpaceAndBreak()
+                out.append(formattedTok).append(' ')
+                out.append(if (uppercase) "BY" else tokens[idx + 1]).append(' ')
+                2
+            }
+            !minify && !isQuoted && upper in clauseKeywords -> {
+                trimTrailingSpaceAndBreak()
+                out.append(formattedTok).append(' ')
+                1
+            }
+            !minify && !isQuoted && (upper == "AND" || upper == "OR") -> {
+                trimTrailingSpaceAndBreak("\n  ")
+                out.append(formattedTok).append(' ')
+                1
+            }
+            !minify && !isQuoted && tok == "," -> {
+                while (out.endsWith(" ")) out.deleteCharAt(out.length - 1)
+                out.append(",\n  ")
+                1
+            }
+            else -> {
+                appendPlainSqlToken(tok, formattedTok, out)
+                1
+            }
+        }
+    }
+
+    private fun appendPlainSqlToken(
+        tok: String,
+        formattedTok: String,
+        out: StringBuilder,
+    ) {
+        if (tok == "(" || tok == ")") {
+            if (tok == ")" && out.endsWith(" ")) out.deleteCharAt(out.length - 1)
+            out.append(tok)
+            if (tok == ")") out.append(' ')
+        } else if (tok == "," || tok == ";") {
+            if (out.endsWith(" ")) out.deleteCharAt(out.length - 1)
+            out.append(tok).append(' ')
+        } else {
+            out.append(formattedTok).append(' ')
+        }
     }
 
     private fun tokenizeSql(sql: String): List<String> {

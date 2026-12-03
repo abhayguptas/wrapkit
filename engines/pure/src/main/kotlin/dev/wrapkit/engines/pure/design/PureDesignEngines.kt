@@ -85,12 +85,12 @@ internal data class RgbColor(val r: Int, val g: Int, val b: Int) {
         val l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb
         val m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb
         val s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb
-        val l_ = cbrt(l)
-        val m_ = cbrt(m)
-        val s_ = cbrt(s)
-        val okL = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
-        val okA = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
-        val okB = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+        val lRoot = cbrt(l)
+        val mRoot = cbrt(m)
+        val sRoot = cbrt(s)
+        val okL = 0.2104542553 * lRoot + 0.7936177850 * mRoot - 0.0040720468 * sRoot
+        val okA = 1.9779984951 * lRoot - 2.4285922050 * mRoot + 0.4505937099 * sRoot
+        val okB = 0.0259040371 * lRoot + 0.7827717662 * mRoot - 0.8086757660 * sRoot
         val okC = sqrt(okA * okA + okB * okB)
         var okH = Math.toDegrees(atan2(okB, okA))
         if (okH < 0) okH += 360.0
@@ -98,6 +98,7 @@ internal data class RgbColor(val r: Int, val g: Int, val b: Int) {
     }
 
     companion object {
+        @Suppress("ReturnCount")
         fun parse(token: String): RgbColor? {
             val cleaned = token.trim()
             if (cleaned.startsWith("#")) {

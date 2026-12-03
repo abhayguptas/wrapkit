@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -470,17 +471,22 @@ fun WrapKitOverlayDialog(
                     Text(eyebrow, style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
                     Text(title, style = WrapKitTheme.typography.titleLarge, color = colors.ink)
                 }
-                Surface(
-                    shape = RoundedCornerShape(9.dp),
-                    color = colors.paperSecondary,
-                    border = BorderStroke(1.25.dp, colors.stroke),
+                Box(
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .clickable(onClick = onDismiss),
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onDismiss),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = colors.ink, modifier = Modifier.size(16.dp))
+                    Surface(
+                        shape = RoundedCornerShape(9.dp),
+                        color = colors.paperSecondary,
+                        border = BorderStroke(1.25.dp, colors.stroke),
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Close", tint = colors.ink, modifier = Modifier.size(16.dp))
+                        }
                     }
                 }
             }

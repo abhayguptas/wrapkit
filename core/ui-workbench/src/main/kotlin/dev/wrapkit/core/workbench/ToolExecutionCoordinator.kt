@@ -159,7 +159,10 @@ class ToolExecutionCoordinator(
                 }
             } catch (_: CancellationException) {
                 _state.value = ExecutionUiState.Idle
-            } catch (t: Throwable) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught")
+                t: Throwable,
+            ) {
                 _state.value = ExecutionUiState.Error(
                     t.message ?: "Unexpected processing error.",
                     "ENGINE_EXCEPTION",

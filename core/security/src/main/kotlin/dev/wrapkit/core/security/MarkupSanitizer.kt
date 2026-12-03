@@ -27,7 +27,8 @@ object MarkupSanitizer {
         setOf(RegexOption.IGNORE_CASE),
     )
     private val dangerousUriAttrRegex = Regex(
-        """\s+(href|xlink:href|src|action|formaction)\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:text/html|https?://|//)[^"]*"|'\s*(?:javascript:|vbscript:|data:text/html|https?://|//)[^']*')""",
+        """\s+(href|xlink:href|src|action|formaction)\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:text/html|https?://|//)[^"]*"""" +
+            """|'\s*(?:javascript:|vbscript:|data:text/html|https?://|//)[^']*')""",
         setOf(RegexOption.IGNORE_CASE),
     )
     private val cssUrlExternalRegex = Regex(

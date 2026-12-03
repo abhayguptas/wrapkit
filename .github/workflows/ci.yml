@@ -29,9 +29,11 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run unit tests, Lint, and builds
+      - name: Run Detekt, Licensee, tests, Lint, Benchmark APK, and builds
         run: |
           ./gradlew \
+            detekt \
+            :app:licenseeAndroidRelease \
             :app:testDebugUnitTest \
             :core:catalog:test \
             :core:security:testDebugUnitTest \
@@ -39,6 +41,7 @@ jobs:
             :engines:pure:test \
             :engines:platform:testDebugUnitTest \
             :app:lintVitalRelease \
+            :benchmark:assembleBenchmark \
             :app:assembleDebug \
             :app:assembleRelease
 

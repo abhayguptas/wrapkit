@@ -142,6 +142,7 @@ import java.io.File
 import java.util.concurrent.Executors
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun ToolWorkbenchScreen(
     engine: ToolEngine<out ToolInput, out ToolOutput>,
@@ -157,6 +158,7 @@ fun ToolWorkbenchScreen(
     onOpenRelatedTool: (String) -> Unit,
     onShowNetworkInfo: () -> Unit,
     onBack: () -> Unit,
+    onBackgroundExportRequested: ((ToolDefinition, InputStreamSource, Uri, Map<String, String>) -> Unit)? = null,
 ) {
     val def = engine.definition
     val context = LocalContext.current
@@ -200,6 +202,7 @@ fun ToolWorkbenchScreen(
 
     var showOptionsSheet by remember { mutableStateOf(false) }
     var pendingSaveArtifact by remember { mutableStateOf<GeneratedArtifact?>(null) }
+    var pendingBgSource by remember { mutableStateOf<InputStreamSource?>(null) }
 
     val singlePickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -246,6 +249,16 @@ fun ToolWorkbenchScreen(
                         Toast.makeText(context, "Save failed: ${it.message}", Toast.LENGTH_LONG).show()
                     }
             }
+        }
+    }
+
+    val bgCreateLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("*/*"),
+    ) { destUri: Uri? ->
+        val src = pendingBgSource ?: return@rememberLauncherForActivityResult
+        pendingBgSource = null
+        if (destUri != null) {
+            onBackgroundExportRequested?.invoke(def, src, destUri, optionValues.toMap())
         }
     }
 
@@ -365,6 +378,19 @@ fun ToolWorkbenchScreen(
                         coordinator.resetOutput()
                     },
                     onRun = ::triggerRun,
+                    onBackgroundExport = if (
+                        onBackgroundExportRequested != null &&
+                        def.archetype == WorkspaceArchetype.MEDIA_TIMELINE &&
+                        def.outputType in setOf(WrapKitFileType.VIDEO, WrapKitFileType.AUDIO) &&
+                        selectedFiles.firstOrNull()?.sourceUriString != null
+                    ) {
+                        {
+                            val src = selectedFiles.first()
+                            pendingBgSource = src
+                            val ext = if (def.outputType == WrapKitFileType.AUDIO) "m4a" else "mp4"
+                            bgCreateLauncher.launch("${src.displayName.substringBeforeLast('.')}_bg.$ext")
+                        }
+                    } else null,
                     onCancel = coordinator::cancelActive,
                     onQrScanned = { scanned ->
                         textValue = scanned
@@ -455,6 +481,19 @@ fun ToolWorkbenchScreen(
                     coordinator.resetOutput()
                 },
                 onRun = ::triggerRun,
+                onBackgroundExport = if (
+                    onBackgroundExportRequested != null &&
+                    def.archetype == WorkspaceArchetype.MEDIA_TIMELINE &&
+                    def.outputType in setOf(WrapKitFileType.VIDEO, WrapKitFileType.AUDIO) &&
+                    selectedFiles.firstOrNull()?.sourceUriString != null
+                ) {
+                    {
+                        val src = selectedFiles.first()
+                        pendingBgSource = src
+                        val ext = if (def.outputType == WrapKitFileType.AUDIO) "m4a" else "mp4"
+                        bgCreateLauncher.launch("${src.displayName.substringBeforeLast('.')}_bg.$ext")
+                    }
+                } else null,
                 onCancel = coordinator::cancelActive,
                 onQrScanned = { scanned ->
                     textValue = scanned
@@ -607,6 +646,7 @@ private fun WorkbenchPrimaryColumn(
     onMoveFile: (Int, Int) -> Unit,
     onClear: () -> Unit,
     onRun: () -> Unit,
+    onBackgroundExport: (() -> Unit)? = null,
     onCancel: () -> Unit,
     onQrScanned: (String) -> Unit,
     onCopyText: (String) -> Unit,
@@ -814,6 +854,17 @@ private fun WorkbenchPrimaryColumn(
             enabled = execState !is ExecutionUiState.Running,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (onBackgroundExport != null) {
+            TactileButton(
+                label = "Export in Background (Notification)",
+                onClick = onBackgroundExport,
+                containerColor = colors.surface,
+                contentColor = colors.ink,
+                leadingIcon = Icons.Rounded.Download,
+                enabled = execState !is ExecutionUiState.Running,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         AnimatedVisibility(visible = execState is ExecutionUiState.Running) {
             val running = execState as? ExecutionUiState.Running

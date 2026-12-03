@@ -8,9 +8,9 @@ Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, off
 
 1. Install **JDK 21** (`JAVA_HOME` pointing to Java 21) and **Android Studio / Android SDK** with API 36/37 platforms and Build-Tools 36.1.0+.
 2. Set `sdk.dir=/path/to/Android/sdk` inside gitignored `local.properties` (Android Studio generates this automatically).
-3. Build and run JVM unit tests:
+3. Build and run static checks, license audit, and JVM unit tests:
    ```bash
-   ./gradlew assembleDebug :app:testDebugUnitTest :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
+   ./gradlew detekt :app:licenseeAndroidRelease :benchmark:assembleBenchmark assembleDebug :app:testDebugUnitTest :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
    ```
 4. For instrumented UI & real ART PDF redaction tests, start an Android emulator (`API 26–36`) and run:
    ```bash
@@ -67,5 +67,5 @@ Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, off
 
 * [ ] No `INTERNET` or broad storage permissions added (`NetworkIsolationManifestTest` passes).
 * [ ] Zero `android.*` / `androidx.*` imports in `:engines:pure`.
-* [ ] All unit tests, `:app:lintVitalRelease`, and `:app:assembleRelease` succeed cleanly.
+* [ ] `detekt`, `:app:licenseeAndroidRelease`, all unit tests, `:app:lintVitalRelease`, `:benchmark:assembleBenchmark`, and `:app:assembleRelease` succeed cleanly.
 * [ ] New UI screenshots attached for visual layout changes (Light + Dark).

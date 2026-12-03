@@ -480,6 +480,7 @@ class DataStatsEngine : ToolEngine<ToolInput, ToolOutput.StructuredInspectorResu
         val popStdDev = sqrt(sqDiffSum / n)
         val sampleStdDev = if (n > 1) sqrt(sqDiffSum / (n - 1)) else 0.0
 
+        val iqr = q3.subtract(q1).stripTrailingZeros().toPlainString()
         val entries = listOf(
             "Count" to "$n",
             "Sum" to sum.stripTrailingZeros().toPlainString(),
@@ -488,7 +489,7 @@ class DataStatsEngine : ToolEngine<ToolInput, ToolOutput.StructuredInspectorResu
             "Mode(s)" to modes,
             "Min / Max" to "${minV.stripTrailingZeros().toPlainString()}  /  ${maxV.stripTrailingZeros().toPlainString()}",
             "Range" to range.stripTrailingZeros().toPlainString(),
-            "Q1 / Q3 / IQR" to "${q1.stripTrailingZeros().toPlainString()} / ${q3.stripTrailingZeros().toPlainString()} / ${q3.subtract(q1).stripTrailingZeros().toPlainString()}",
+            "Q1 / Q3 / IQR" to "${q1.stripTrailingZeros().toPlainString()} / ${q3.stripTrailingZeros().toPlainString()} / $iqr",
             "Sample StdDev" to String.format(java.util.Locale.US, "%.4f", sampleStdDev),
             "Population StdDev" to String.format(java.util.Locale.US, "%.4f", popStdDev),
         )

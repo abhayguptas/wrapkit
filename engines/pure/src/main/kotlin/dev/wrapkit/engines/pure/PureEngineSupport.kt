@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package dev.wrapkit.engines.pure
 
 import dev.wrapkit.core.model.MetricItem

@@ -2,6 +2,8 @@ package dev.wrapkit.android
 
 import android.app.Application
 import android.content.Context
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,10 +18,18 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @HiltAndroidApp
-class WrapKitApplication : Application() {
+class WrapKitApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workspaceManager: EphemeralWorkspaceManager
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     override fun onCreate() {
         super.onCreate()

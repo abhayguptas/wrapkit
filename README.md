@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/wrapkit-icon.png" width="112" alt="WrapKit App Icon" />
+
 <h1>WrapKit</h1>
 
 <p><strong>No network permission. No uploads. Local processing.</strong></p>
@@ -9,6 +11,8 @@ A native Android offline utility suite (Kotlin + Jetpack Compose) bringing <stro
 </p>
 
 <p>
+  <a href="https://github.com/abhayguptas/wrapkit/actions/workflows/ci.yml"><img alt="WrapKit CI" src="https://img.shields.io/github/actions/workflow/status/abhayguptas/wrapkit/ci.yml?branch=main&style=for-the-badge&label=CI"></a>
+  <a href="https://github.com/abhayguptas/wrapkit/releases"><img alt="Latest Release" src="https://img.shields.io/github/v/release/abhayguptas/wrapkit?style=for-the-badge&color=215A44"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL%203.0--or--later-215A44?style=for-the-badge"></a>
   <img alt="Network Permission: None" src="https://img.shields.io/badge/INTERNET%20Permission-NONE-14161A?style=for-the-badge">
   <img alt="Android 8.0+ (API 26+)" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-4D6FFF?style=for-the-badge">
@@ -92,6 +96,7 @@ core:designsystem   Daylight Paper / Obsidian Studio / Pure AMOLED themes, custo
 core:ui-workbench   Unified adaptive Phone/Tablet Studio shell, CSV Studio, Image canvas, CameraX QR extension
 engines:pure        40 pure JVM engines (strictly zero Android/Compose dependencies)
 engines:platform    31 Android engines (Images, PDFBox + PdfRenderer, Media3 Transformer, ZIP/Files, CameraX/ZXing)
+benchmark           Jetpack Macrobenchmark startup and frame-timing harness targeting release builds
 ```
 
 ---
@@ -111,11 +116,11 @@ cd wrapkit
 # Build debug APK
 ./gradlew assembleDebug
 
-# Run all JVM unit tests across every module
-./gradlew :app:testDebugUnitTest :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
+# Run static analysis, license audit, and JVM unit tests across every module
+./gradlew detekt :app:licenseeAndroidRelease :app:testDebugUnitTest :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
 
-# Run lint & release build (unsigned unless keystore.properties / env vars are configured)
-./gradlew :app:lintVitalRelease :app:assembleRelease
+# Run lint, Macrobenchmark APK, and release build (unsigned unless keystore.properties / env vars are configured)
+./gradlew :app:lintVitalRelease :benchmark:assembleBenchmark :app:assembleRelease
 ```
 
 To produce a **signed release APK/AAB**, supply credentials via a gitignored root `keystore.properties` file (or environment variables `WRAPKIT_KEYSTORE_PATH`, `WRAPKIT_STORE_PASSWORD`, `WRAPKIT_KEY_ALIAS`, `WRAPKIT_KEY_PASSWORD`):

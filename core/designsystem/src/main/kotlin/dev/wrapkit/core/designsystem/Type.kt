@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package dev.wrapkit.core.designsystem
 
 import androidx.compose.runtime.Immutable

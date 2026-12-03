@@ -42,11 +42,16 @@ jobs:
           WRAPKIT_KEY_PASSWORD: ${{ secrets.WRAPKIT_KEY_PASSWORD }}
         run: |
           ./gradlew \
+            detekt \
+            :app:licenseeAndroidRelease \
             :app:testDebugUnitTest \
             :core:catalog:test \
+            :core:security:testDebugUnitTest \
+            :core:ui-workbench:testDebugUnitTest \
             :engines:pure:test \
             :engines:platform:testDebugUnitTest \
             :app:lintVitalRelease \
+            :benchmark:assembleBenchmark \
             :app:assembleRelease \
             :app:bundleRelease
 

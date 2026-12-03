@@ -470,7 +470,7 @@ class TimestampConverterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
                 } catch (_: Exception) {
                     try {
                         ZonedDateTime.parse(raw).toInstant()
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         return ToolResult.Failure(
                             "Enter Unix seconds/millis, ISO-8601 (e.g. 2026-12-03T12:00:00Z), or leave empty for current time.",
                             "TIMESTAMP_PARSE_ERROR",

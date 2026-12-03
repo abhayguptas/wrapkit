@@ -67,6 +67,7 @@ class DocumentAccessManager @Inject constructor(
                         copyBoundedToFile(uri, target, policy.maxInputBytes)
                     }
                 },
+                sourceUriString = uri.toString(),
             )
         }
     }

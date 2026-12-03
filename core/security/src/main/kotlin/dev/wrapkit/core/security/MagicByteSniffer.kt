@@ -8,6 +8,7 @@ import java.io.InputStream
  */
 object MagicByteSniffer {
 
+    @Suppress("CyclomaticComplexMethod", "ReturnCount")
     fun detect(headerBytes: ByteArray, declaredMimeType: String? = null, fileName: String? = null): WrapKitFileType {
         if (headerBytes.isEmpty()) return WrapKitFileType.TEXT
 

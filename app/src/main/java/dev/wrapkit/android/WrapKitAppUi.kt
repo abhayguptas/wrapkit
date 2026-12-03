@@ -29,9 +29,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.FolderOpen
@@ -84,10 +87,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -120,6 +127,7 @@ import dev.wrapkit.core.security.ScreenSecurityController
 import dev.wrapkit.core.workbench.ToolWorkbenchScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongMethod")
 @Composable
 fun WrapKitAppRoot(
     viewModel: WrapKitViewModel,
@@ -231,6 +239,23 @@ fun WrapKitAppRoot(
                                 biometricUnlocked = false
                                 viewModel.closeActiveTool()
                             },
+                            onBackgroundExportRequested = { def, src, destUri, opts ->
+                                val srcStr = src.sourceUriString
+                                if (srcStr != null) {
+                                    MediaExportForegroundWorker.enqueueMediaJob(
+                                        context = context,
+                                        toolId = def.id,
+                                        sourceUri = Uri.parse(srcStr),
+                                        destUri = destUri,
+                                        options = opts,
+                                    )
+                                    Toast.makeText(
+                                        context,
+                                        "Queued background media job in notification tray.",
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            },
                         )
                     }
                 } else {
@@ -295,7 +320,10 @@ fun WrapKitAppRoot(
                         Row(modifier = Modifier.fillMaxSize()) {
                             NavigationRail(
                                 containerColor = colors.paperSecondary,
-                                modifier = Modifier.fillMaxHeight().border(1.dp, colors.strokeSoft),
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .border(1.dp, colors.strokeSoft)
+                                    .testTag("wrapkit_nav_rail"),
                             ) {
                                 Spacer(Modifier.height(12.dp))
                                 WrapKitLogoMark(size = 34.dp)
@@ -324,7 +352,10 @@ fun WrapKitAppRoot(
                             bottomBar = {
                                 Column {
                                     HorizontalDivider(thickness = 1.5.dp, color = colors.stroke)
-                                    NavigationBar(containerColor = colors.paperSecondary) {
+                                    NavigationBar(
+                                        containerColor = colors.paperSecondary,
+                                        modifier = Modifier.testTag("wrapkit_bottom_bar"),
+                                    ) {
                                         navItems.forEach { (tab, label, icon) ->
                                             NavigationBarItem(
                                                 selected = selectedTab == tab,
@@ -487,6 +518,20 @@ fun WrapKitAppRoot(
         }
 
         if (showLicensesDialog) {
+            val sigInfo = remember(context) { ApkSignatureInspector.inspect(context) }
+            val notices = remember(context) {
+                runCatching {
+                    context.assets.open("open_source_licenses.tsv").bufferedReader().useLines { seq ->
+                        seq.filter { it.isNotBlank() }.map { line ->
+                            val cols = line.split('\t')
+                            Triple(cols.getOrElse(0) { "" }, cols.getOrElse(1) { "" }, cols.getOrElse(2) { "" })
+                        }.toList()
+                    }
+                }.getOrDefault(emptyList())
+            }
+            @Suppress("DEPRECATION")
+            val clipboard = LocalClipboardManager.current
+
             WrapKitOverlayDialog(
                 eyebrow = "OPEN SOURCE & BUILD",
                 title = "WrapKit v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
@@ -503,27 +548,76 @@ fun WrapKitAppRoot(
                 },
             ) {
                 Text(
-                    text = "WrapKit is free, network-isolated open-source software running ${viewModel.registry.definitions.size} tools across ${ToolCategory.entries.size} categories.",
-                    style = WrapKitTheme.typography.bodyMedium,
+                    text = "GNU GPL-3.0 · ${viewModel.registry.definitions.size} offline tools across ${ToolCategory.entries.size} categories.",
+                    style = WrapKitTheme.typography.bodySmall,
                     color = colors.inkSecondary,
                 )
                 TactileCard(
                     containerColor = colors.paperSecondary,
-                    borderColor = colors.strokeSoft,
+                    borderColor = colors.stroke,
                     cornerRadius = 10.dp,
-                    contentPadding = PaddingValues(12.dp),
+                    contentPadding = PaddingValues(10.dp),
                 ) {
-                    Text("CORE LIBRARIES", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("APK SIGNING SHA-256", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                            TagPill(if (sigInfo.matchesOfficialReleaseKey) "OFFICIAL RELEASE KEY" else "LOCAL / DEBUG KEY")
+                        }
+                        IconButton(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(sigInfo.signingSha256))
+                                Toast.makeText(context, "SHA-256 fingerprint copied", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                        ) {
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy SHA-256 fingerprint", tint = colors.ink, modifier = Modifier.size(16.dp))
+                        }
+                    }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "• AndroidX Jetpack Compose, Room, DataStore, CameraX & Biometric\n" +
-                            "• AndroidX Media3 Transformer (offline audio/video)\n" +
-                            "• PDFBox-Android (offline PDF manipulation & audit)\n" +
-                            "• Google RE2/J (linear-time ReDoS-safe regex)\n" +
-                            "• ZXing Core & BouncyCastle (QR & crypto codecs)",
-                        style = WrapKitTheme.typography.bodySmall,
+                        text = sigInfo.signingSha256,
+                        style = WrapKitTheme.typography.monoTag,
                         color = colors.ink,
                     )
+                }
+                TactileCard(
+                    containerColor = colors.field,
+                    borderColor = colors.strokeSoft,
+                    cornerRadius = 10.dp,
+                    contentPadding = PaddingValues(10.dp),
+                ) {
+                    Text(
+                        text = "AUDITED LIBRARIES (${notices.size})",
+                        style = WrapKitTheme.typography.monoTag,
+                        color = colors.inkMuted,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Box(modifier = Modifier.fillMaxWidth().heightIn(max = 170.dp)) {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(notices) { (name, coord, lic) ->
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    Text(
+                                        text = "$name · $lic",
+                                        style = WrapKitTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = colors.ink,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = coord,
+                                        style = WrapKitTheme.typography.monoTag,
+                                        color = colors.inkMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -551,17 +645,22 @@ private fun WrapKitTopAppBar(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NetworkIsolationPill(onClick = onNetworkPillClick)
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = colors.surface,
-                    border = BorderStroke(1.5.dp, colors.stroke),
+                Box(
                     modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onSearchClick),
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button, onClick = onSearchClick),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Search, contentDescription = "Search tools", tint = colors.ink, modifier = Modifier.size(20.dp))
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = colors.surface,
+                        border = BorderStroke(1.5.dp, colors.stroke),
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Search, contentDescription = "Search tools", tint = colors.ink, modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
             }
@@ -816,7 +915,9 @@ private fun ToolsBrowserScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("tools_lazy_column"),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -961,7 +1062,10 @@ private fun ToolCatalogCard(
                 if (def.isSensitive) {
                     Icon(Icons.Rounded.Lock, contentDescription = "Protected screen", tint = colors.emerald, modifier = Modifier.size(15.dp))
                 }
-                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(32.dp)) {
+                IconButton(
+                    onClick = onToggleFavorite,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                         contentDescription = "Favorite",
@@ -1326,7 +1430,13 @@ private fun UniversalDropMatchesSheet(
             drop.files.forEach { src ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TagPill(src.detectedType.label)
-                    Text("${src.displayName} (${src.byteSize / 1024} KB)", style = WrapKitTheme.typography.bodyMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = "${src.displayName} (${src.byteSize / 1024} KB)",
+                        style = WrapKitTheme.typography.bodyMedium,
+                        color = colors.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         } else if (drop.pastedText != null) {

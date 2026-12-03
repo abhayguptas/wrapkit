@@ -49,4 +49,30 @@ class NetworkIsolationManifestTest {
             }
         }
     }
+
+    @Test
+    fun `manifest configures typed mediaProcessing foreground service for WorkManager`() {
+        val manifestFile = File("src/main/AndroidManifest.xml")
+        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestFile)
+
+        val perms = buildList {
+            val permNodes = doc.getElementsByTagName("uses-permission")
+            for (i in 0 until permNodes.length) {
+                permNodes.item(i).attributes.getNamedItem("android:name")?.nodeValue?.let(::add)
+            }
+        }
+        assertThat(perms).contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING")
+
+        val services = doc.getElementsByTagName("service")
+        val fgsTypes = buildList {
+            for (i in 0 until services.length) {
+                val attrs = services.item(i).attributes
+                val name = attrs.getNamedItem("android:name")?.nodeValue
+                if (name == "androidx.work.impl.foreground.SystemForegroundService") {
+                    attrs.getNamedItem("android:foregroundServiceType")?.nodeValue?.split('|')?.let(::addAll)
+                }
+            }
+        }
+        assertThat(fgsTypes).containsAtLeast("mediaProcessing", "shortService")
+    }
 }

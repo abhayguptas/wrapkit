@@ -70,7 +70,7 @@ class PureEnginesTest {
             }
             override val progress = ProgressReporter { _, _ -> }
             override val policy = ResourcePolicy()
-            override fun checkCancelled() {}
+            override fun checkCancelled() = Unit
         }
     }
 

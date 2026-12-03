@@ -238,7 +238,8 @@ class PdfRedactorEngine(
         supportsManualText = false,
         relatedToolIds = persistentListOf("pdf-text-extractor", "pdf-strip-metadata", "pdf-protect"),
         keywords = persistentListOf("redact", "redaction", "censor", "scrub", "pii", "flatten", "pdf", "security"),
-        safetyNote = "Unlike visual black boxes, this regenerates a brand-new flattened PDF with underlying text operators, comments, form fields, hidden OCG layers, XMP, and incremental history completely purged and audited.",
+        safetyNote = "Unlike visual black boxes, this regenerates a brand-new flattened PDF with underlying text operators, " +
+            "comments, form fields, hidden OCG layers, XMP, and incremental history completely purged and audited.",
         options = persistentListOf(
             ToolOptionSpec.TextField(
                 key = "terms",
@@ -291,6 +292,7 @@ class PdfRedactorEngine(
         return ValidationResult.Valid
     }
 
+    @Suppress("NestedBlockDepth")
     override suspend fun execute(
         input: ToolInput,
         context: ToolExecutionContext,

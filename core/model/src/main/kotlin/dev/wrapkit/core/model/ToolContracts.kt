@@ -100,6 +100,7 @@ data class InputStreamSource(
     val byteSize: Long,
     val openBytes: suspend () -> ByteArray,
     val copyToFile: suspend (target: File) -> Unit,
+    val sourceUriString: String? = null,
 )
 
 sealed interface ToolInput {

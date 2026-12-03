@@ -36,7 +36,7 @@ class PlatformFileInspectorTest {
             }
             override val progress = ProgressReporter { _, _ -> }
             override val policy = ResourcePolicy()
-            override fun checkCancelled() {}
+            override fun checkCancelled() = Unit
         }
 
         val source = InputStreamSource(
@@ -73,7 +73,7 @@ class PlatformFileInspectorTest {
             }
             override val progress = ProgressReporter { _, _ -> }
             override val policy = ResourcePolicy()
-            override fun checkCancelled() {}
+            override fun checkCancelled() = Unit
         }
 
         val dataA = "Hello WrapKit ZIP".encodeToByteArray()
