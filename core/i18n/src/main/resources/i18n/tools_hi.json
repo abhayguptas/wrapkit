@@ -1,0 +1,2996 @@
+{
+  "zip-creator": {
+    "title": "ZIP आर्काइव बनाएं",
+    "subtitle": "चुनी हुई स्थानीय फ़ाइलों को सुरक्षित .zip फ़ाइल में पैक करें",
+    "keywords": [
+      "ज़िप",
+      "कंप्रेस",
+      "पैकेज"
+    ],
+    "aliases": [
+      "zip banana",
+      "file zip karo"
+    ],
+    "options": {
+      "level": {
+        "label": "कम्प्रेशन स्तर",
+        "choices": {
+          "0": "बिना कम्प्रेशन (0)",
+          "6": "संतुलित (6)",
+          "9": "अधिकतम (9)"
+        }
+      }
+    }
+  },
+  "zip-inspector": {
+    "title": "ZIP आर्काइव निरीक्षक",
+    "subtitle": "ZIP की फ़ाइल सूची, कम्प्रेशन अनुपात और Zip-Slip/Bomb सुरक्षा जाँचें",
+    "safetyNote": "Zip-Slip और Zip-Bomb से बचाव के लिए निकालने से पहले हर पाथ और आकार की जांच होती है।",
+    "keywords": [
+      "ज़िप जांच",
+      "सुरक्षा"
+    ],
+    "aliases": [
+      "zip dekho",
+      "zip check"
+    ],
+    "options": {}
+  },
+  "zip-extractor": {
+    "title": "सुरक्षित ZIP एक्सट्रैक्टर",
+    "subtitle": "ZipSecurityGuard के साथ सुरक्षित सैंडबॉक्स में ZIP फ़ाइलें निकालें",
+    "safetyNote": "हर फ़ाइल पाथ को अलग सैंडबॉक्स में सत्यापित किया जाता है और Zip-Bomb पर स्वतः रुक जाता है।",
+    "keywords": [
+      "ज़िप निकालें",
+      "अनज़िप"
+    ],
+    "aliases": [
+      "unzip karo",
+      "zip kholo"
+    ],
+    "options": {}
+  },
+  "file-compare": {
+    "title": "बाइनरी फ़ाइल तुलना",
+    "subtitle": "स्ट्रीमिंग SHA-256 और ऑफ़सेट जांच से दो फ़ाइलों की बाइट-दर-बाइट तुलना करें",
+    "keywords": [
+      "तुलना",
+      "अंतर",
+      "चेकसम"
+    ],
+    "aliases": [
+      "do file compare",
+      "file antar"
+    ],
+    "options": {}
+  },
+  "pdf-invoice-generator": {
+    "title": "ऑफ़लाइन PDF इनवॉइस मेकर",
+    "subtitle": "सामान, मात्रा और दर से प्रिंट-तैयार साफ A4 PDF चालान (इनवॉइस) बनाएं",
+    "keywords": [
+      "चालान",
+      "इनवॉइस",
+      "बिल",
+      "रसीद"
+    ],
+    "aliases": [
+      "bill banana",
+      "invoice banao",
+      "chalan"
+    ],
+    "options": {
+      "invoice_no": {
+        "label": "चालान / इनवॉइस क्र."
+      },
+      "seller": {
+        "label": "विक्रेता / व्यापार का नाम"
+      },
+      "client": {
+        "label": "ग्राहक / क्रेता का नाम"
+      },
+      "tax_rate": {
+        "label": "टैक्स दर (%)"
+      },
+      "currency": {
+        "label": "मुद्रा",
+        "choices": {
+          "$": "$ USD",
+          "€": "€ EUR",
+          "£": "£ GBP",
+          "₹": "₹ INR"
+        }
+      }
+    }
+  },
+  "pdf-text-extractor": {
+    "title": "PDF टेक्स्ट व मेटाडेटा",
+    "subtitle": "PDF से टेक्स्ट निकालें और दस्तावेज़ की जानकारी ऑफ़लाइन जांचें",
+    "keywords": [
+      "पीडीएफ टेक्स्ट",
+      "मेटाडेटा"
+    ],
+    "aliases": [
+      "pdf se text nikalo"
+    ],
+    "options": {}
+  },
+  "pdf-organizer": {
+    "title": "PDF पेज ऑर्गनाइज़र",
+    "subtitle": "PDF के पृष्ठ घुमाएं, क्रम उलटें या अनचाहे पृष्ठ स्थानीय रूप से हटाएं",
+    "keywords": [
+      "पेज घुमाएं",
+      "पेज हटाएं"
+    ],
+    "aliases": [
+      "pdf page rotate",
+      "pdf page hatao"
+    ],
+    "options": {
+      "rotate": {
+        "label": "सभी पृष्ठ घुमाएं",
+        "choices": {
+          "0": "कोई घुमाव नहीं",
+          "90": "90° CW",
+          "180": "180°",
+          "270": "270°"
+        }
+      },
+      "reverse": {
+        "label": "पृष्ठ क्रम उलटें"
+      },
+      "delete_pages": {
+        "label": "हटाए जाने वाले पृष्ठ (1 से शुरू)",
+        "placeholder": "उदा. 2, 4"
+      }
+    }
+  },
+  "pdf-watermark": {
+    "title": "PDF वॉटरमार्क स्टाम्प",
+    "subtitle": "हर PDF पृष्ठ पर तिरछा पारदर्शी वॉटरमार्क टेक्स्ट लगाएं",
+    "keywords": [
+      "वॉटरमार्क",
+      "स्टाम्प",
+      "गोपनीय"
+    ],
+    "aliases": [
+      "watermark lagao",
+      "chhap"
+    ],
+    "options": {
+      "stamp": {
+        "label": "वॉटरमार्क टेक्स्ट",
+        "placeholder": "मसौदा / गोपनीय"
+      },
+      "opacity": {
+        "label": "अपारदर्शिता"
+      }
+    }
+  },
+  "pdf-compressor": {
+    "title": "PDF साइज कॉम्प्रेसर",
+    "subtitle": "सीमित DPI और JPEG गुणवत्ता से भारी स्कैन किए PDF का आकार घटाएं",
+    "keywords": [
+      "पीडीएफ छोटा",
+      "कम्प्रेस"
+    ],
+    "aliases": [
+      "pdf chhota karo",
+      "pdf size kam"
+    ],
+    "options": {
+      "preset": {
+        "label": "कम्प्रेशन प्रीसेट",
+        "choices": {
+          "compact": "छोटा (110 DPI, 65%)",
+          "balanced": "संतुलित (144 DPI, 78%)",
+          "high": "स्पष्ट (192 DPI, 86%)"
+        }
+      }
+    }
+  },
+  "pdf-protect": {
+    "title": "PDF पासवर्ड सुरक्षा",
+    "subtitle": "PDF को AES-256 पासवर्ड से लॉक करें या पासवर्ड अनलॉक करें",
+    "safetyNote": "ऑफ़लाइन AES-256 मानक सुरक्षा लागू होती है। पासवर्ड कभी इतिहास में सेव नहीं होते।",
+    "keywords": [
+      "पासवर्ड लॉक",
+      "अनलॉक"
+    ],
+    "aliases": [
+      "pdf lock lagao",
+      "pdf password"
+    ],
+    "options": {
+      "mode": {
+        "label": "क्रिया",
+        "choices": {
+          "encrypt": "AES-256 से लॉक करें",
+          "unlock": "PDF अनलॉक करें"
+        }
+      },
+      "password": {
+        "label": "PDF पासवर्ड",
+        "placeholder": "पासफ़्रेज़ दर्ज करें"
+      }
+    }
+  },
+  "pdf-strip-metadata": {
+    "title": "PDF मेटाडेटा साफ़ करें",
+    "subtitle": "लेखक, सॉफ़्टवेयर और XMP मेटाडेटा पैकेट स्थायी रूप से हटाएं",
+    "keywords": [
+      "मेटाडेटा हटाएं",
+      "गोपनीयता"
+    ],
+    "aliases": [
+      "pdf info saaf karo"
+    ],
+    "options": {}
+  },
+  "file-inspector": {
+    "title": "फ़ाइल निरीक्षक व हेक्स डंप",
+    "subtitle": "मैजिक बाइट्स, MIME प्रकार, Shannon एन्ट्रॉपी, SHA-256 और हेक्स हेडर देखें",
+    "keywords": [
+      "हेक्स",
+      "मैजिक बाइट",
+      "फ़ाइल जांच"
+    ],
+    "aliases": [
+      "file check karo",
+      "hex dekho"
+    ],
+    "options": {}
+  },
+  "qr-scanner": {
+    "title": "ऑफ़लाइन QR व बारकोड स्कैनर",
+    "subtitle": "कैमरे से लाइव या डिवाइस की छवि से QR कोड सुरक्षित रूप से स्कैन करें",
+    "keywords": [
+      "क्यूआर स्कैन",
+      "बारकोड"
+    ],
+    "aliases": [
+      "qr scan karo"
+    ],
+    "options": {}
+  },
+  "image-compressor": {
+    "title": "इमेज कॉम्प्रेसर",
+    "subtitle": "लाइव प्रीव्यू के साथ JPEG और WebP फ़ोटो का साइज कम करें",
+    "keywords": [
+      "फ़ोटो छोटा",
+      "कॉम्प्रेस"
+    ],
+    "aliases": [
+      "photo chhoti karo",
+      "image size kam"
+    ],
+    "options": {
+      "quality": {
+        "label": "गुणवत्ता"
+      },
+      "format": {
+        "label": "फ़ॉर्मेट",
+        "choices": {
+          "webp": "WebP (सबसे छोटा)",
+          "jpg": "JPEG (सार्वत्रिक)"
+        }
+      },
+      "maxDimension": {
+        "label": "अधिकतम किनारा"
+      }
+    }
+  },
+  "image-resizer": {
+    "title": "इमेज रीसाइज़र",
+    "subtitle": "प्रतिशत या सटीक चौड़ाई/ऊँचाई से आस्पेक्ट रेशियो बनाए रखकर आकार बदलें",
+    "keywords": [
+      "रीसाइज़",
+      "पिक्सल आकार"
+    ],
+    "aliases": [
+      "photo resize karo"
+    ],
+    "options": {
+      "scalePct": {
+        "label": "स्केल प्रतिशत"
+      },
+      "targetWidth": {
+        "label": "सटीक चौड़ाई px (वैकल्पिक)",
+        "placeholder": "% उपयोग करने हेतु खाली छोड़ें"
+      },
+      "format": {
+        "label": "आउटपुट फ़ॉर्मेट",
+        "choices": {
+          "png": "PNG",
+          "jpg": "JPEG",
+          "webp": "WebP"
+        }
+      }
+    }
+  },
+  "image-converter": {
+    "title": "इमेज फ़ॉर्मेट कन्वर्टर",
+    "subtitle": "फ़ोटो को ऑफ़लाइन PNG, JPEG और WebP फ़ॉर्मेट में बदलें",
+    "keywords": [
+      "फ़ोटो बदलें",
+      "फ़ॉर्मेट"
+    ],
+    "aliases": [
+      "photo badlo",
+      "png to jpg"
+    ],
+    "options": {
+      "format": {
+        "label": "इसमें बदलें",
+        "choices": {
+          "png": "PNG (लॉसलेस)",
+          "jpg": "JPEG",
+          "webp": "WebP"
+        }
+      },
+      "quality": {
+        "label": "गुणवत्ता (JPEG/WebP)"
+      }
+    }
+  },
+  "exif-privacy": {
+    "title": "EXIF दर्शक व रिमूवर",
+    "subtitle": "कैमरा, GPS लोकेशन व डिवाइस टैग देखें और गोपनीय जानकारी साफ़ करें",
+    "keywords": [
+      "लोकेशन हटाएं",
+      "कैमरा डेटा"
+    ],
+    "aliases": [
+      "photo gps hatao",
+      "exif hatao"
+    ],
+    "options": {
+      "preserveOrientation": {
+        "label": "केवल स्क्रीन रोटेशन सुरक्षित रखें"
+      }
+    }
+  },
+  "image-studio": {
+    "title": "फ़ोटो ट्रांसफ़ॉर्म व फ़िल्टर",
+    "subtitle": "रोटेट, फ्लिप, क्रॉप और ब्लैक-एंड-व्हाइट या वार्म फ़िल्टर ऑफ़लाइन लगाएं",
+    "keywords": [
+      "फ़ोटो एडिट",
+      "क्रॉप",
+      "फ़िल्टर"
+    ],
+    "aliases": [
+      "tasveer edit",
+      "photo crop karo"
+    ],
+    "options": {
+      "rotate": {
+        "label": "रोटेशन",
+        "choices": {
+          "0": "0°",
+          "90": "90°",
+          "180": "180°",
+          "270": "270°"
+        }
+      },
+      "flip_h": {
+        "label": "क्षैतिज पलटें"
+      },
+      "aspect": {
+        "label": "क्रॉप अनुपात",
+        "choices": {
+          "original": "मूल रूप",
+          "1:1": "1:1 वर्गाकार",
+          "4:5": "4:5 पोर्ट्रेट",
+          "16:9": "16:9 चौड़ा"
+        }
+      },
+      "filter": {
+        "label": "रंग फ़िल्टर",
+        "choices": {
+          "none": "मूल रूप",
+          "bw": "श्वेत-श्याम नोयर",
+          "contrast": "तेज़ कंट्रास्ट",
+          "warm": "वॉर्म पेपर"
+        }
+      }
+    }
+  },
+  "image-blur-pixelate": {
+    "title": "इमेज गोपनीयता पिक्सलेट",
+    "subtitle": "संवेदनशील हिस्सों या पूरी तस्वीर को अपरिवर्तनीय ब्लॉक पिक्सलेशन से छुपाएं",
+    "safetyNote": "पिक्सलेशन मूल पिक्सल का औसत निकालकर मेटाडेटा रहित नया PNG बनाता है।",
+    "keywords": [
+      "चेहरा धुंधला",
+      "पिक्सलेट",
+      "प्राइवेसी"
+    ],
+    "aliases": [
+      "photo blur karo",
+      "dhundhla karo"
+    ],
+    "options": {
+      "region": {
+        "label": "ढकने वाला क्षेत्र",
+        "choices": {
+          "center": "मध्य पट्टी (40%)",
+          "top": "ऊपरी पट्टी (30%)",
+          "bottom": "निचली पट्टी (30%)",
+          "full": "पूरी तस्वीर"
+        }
+      },
+      "block": {
+        "label": "ब्लॉक आकार"
+      }
+    }
+  },
+  "batch-image-optimize": {
+    "title": "बैच इमेज ऑप्टिमाइज़र",
+    "subtitle": "एक साथ दर्जनों फ़ोटो को ऑफ़लाइन कॉम्प्रेस और रीसाइज़ करें",
+    "keywords": [
+      "बैच फ़ोटो",
+      "एक साथ कॉम्प्रेस"
+    ],
+    "aliases": [
+      "ek sath photo chhoti"
+    ],
+    "options": {
+      "quality": {
+        "label": "गुणवत्ता"
+      },
+      "format": {
+        "label": "आउटपुट फ़ॉर्मेट",
+        "choices": {
+          "webp": "WebP",
+          "jpg": "JPEG"
+        }
+      }
+    }
+  },
+  "image-palette-extractor": {
+    "title": "इमेज से कलर पैलेट",
+    "subtitle": "फ़ोटो से प्रमुख रंगों के HEX व RGB कोड ऑफ़लाइन निकालें",
+    "keywords": [
+      "रंग निकालें",
+      "कलर पैलेट"
+    ],
+    "aliases": [
+      "photo se rang nikalo"
+    ],
+    "options": {}
+  },
+  "social-frame-studio": {
+    "title": "सोशल स्क्रीनशॉट स्टूडियो",
+    "subtitle": "स्क्रीनशॉट को 1:1, 4:5, 9:16 या 16:9 सोशल फ्रेम में सजाएं",
+    "keywords": [
+      "सोशल फ्रेम",
+      "इंस्टाग्राम"
+    ],
+    "aliases": [
+      "screenshot frame"
+    ],
+    "options": {
+      "preset": {
+        "label": "कैनवास प्रीसेट",
+        "choices": {
+          "square": "वर्गाकार 1080×1080",
+          "portrait": "IG पोर्ट्रेट 1080×1350",
+          "story": "स्टोरी 1080×1920",
+          "wide": "वाइड 1600×900"
+        }
+      },
+      "backdrop": {
+        "label": "स्टूडियो बैकग्राउंड",
+        "choices": {
+          "paper": "वॉर्म पेपर",
+          "obsidian": "ओब्सीडियन स्याही",
+          "yellow": "स्टूडियो पीला",
+          "pine": "पाइन हरा"
+        }
+      },
+      "padding": {
+        "label": "पैडिंग"
+      }
+    }
+  },
+  "media-inspector": {
+    "title": "ऑडियो व वीडियो निरीक्षक",
+    "subtitle": "मीडिया ट्रैक, कोडेक, रिज़ॉल्यूशन, FPS, बिटरेट और लोकेशन टैग जांचें",
+    "keywords": [
+      "वीडियो जानकारी",
+      "कोडेक"
+    ],
+    "aliases": [
+      "video check karo"
+    ],
+    "options": {}
+  },
+  "video-studio": {
+    "title": "वीडियो ट्रिम व कॉम्प्रेस",
+    "subtitle": "क्लिप काटें, 480p/720p/1080p में बदलें, घुमाएं या ऑडियो म्यूट करें",
+    "safetyNote": "AndroidX Media3 द्वारा बिना अपलोड किए सीधे आपके फ़ोन पर प्रोसेस होता है।",
+    "keywords": [
+      "वीडियो काटना",
+      "वीडियो छोटा"
+    ],
+    "aliases": [
+      "video kaatna",
+      "video chhota karo"
+    ],
+    "options": {
+      "height": {
+        "label": "अधिकतम ऊँचाई (रिज़ॉल्यूशन)",
+        "choices": {
+          "orig": "मूल बनाए रखें",
+          "1080": "1080p HD",
+          "720": "720p कॉम्पैक्ट",
+          "480": "480p छोटा"
+        }
+      },
+      "rotate": {
+        "label": "वीडियो घुमाएं",
+        "choices": {
+          "0": "0°",
+          "90": "90°",
+          "180": "180°",
+          "270": "270°"
+        }
+      },
+      "start_sec": {
+        "label": "प्रारंभ समय (सेकंड)",
+        "placeholder": "0"
+      },
+      "end_sec": {
+        "label": "समाप्ति समय (सेकंड, खाली = पूरा)",
+        "placeholder": "उदा. 15"
+      },
+      "mute": {
+        "label": "ऑडियो ट्रैक म्यूट करें / हटाएं"
+      }
+    }
+  },
+  "audio-extract-trim": {
+    "title": "ऑडियो एक्सट्रैक्टर व ट्रिमर",
+    "subtitle": "वीडियो से AAC ऑडियो निकालें या ऑडियो क्लिप ऑफ़लाइन ट्रिम करें",
+    "keywords": [
+      "ऑडियो निकालें",
+      "गाना काटें"
+    ],
+    "aliases": [
+      "video se audio nikalo"
+    ],
+    "options": {
+      "start_sec": {
+        "label": "प्रारंभ समय (सेकंड)",
+        "placeholder": "0"
+      },
+      "end_sec": {
+        "label": "समाप्ति समय (सेकंड, खाली = पूरा)",
+        "placeholder": "उदा. 30"
+      }
+    }
+  },
+  "video-frame-grab": {
+    "title": "वीडियो फ़्रेम कैप्चर",
+    "subtitle": "वीडियो के किसी भी सेकंड से साफ, मेटाडेटा-रहित PNG तस्वीर निकालें",
+    "keywords": [
+      "वीडियो फ़्रेम",
+      "स्क्रीनशॉट"
+    ],
+    "aliases": [
+      "video se photo nikalo"
+    ],
+    "options": {
+      "timestamp_sec": {
+        "label": "समय चिह्न (सेकंड)",
+        "placeholder": "उदा. 2.5"
+      }
+    }
+  },
+  "media-strip-metadata": {
+    "title": "वीडियो/ऑडियो मेटाडेटा हटाएं",
+    "subtitle": "बिना क्वालिटी खोए MP4/M4A से GPS लोकेशन व कैमरा टैग हटाएं",
+    "safetyNote": "एन्कोडेड फ़्रेम सीधे नए कंटेनर में कॉपी होते हैं—कोई क्वालिटी हानि नहीं।",
+    "keywords": [
+      "वीडियो लोकेशन हटाएं"
+    ],
+    "aliases": [
+      "video gps hatao"
+    ],
+    "options": {}
+  },
+  "merge-pdf": {
+    "title": "PDF जोड़ें (मर्ज)",
+    "subtitle": "कई PDF फ़ाइलों को सही क्रम में एक साथ जोड़ें",
+    "keywords": [
+      "पीडीएफ जोड़ें",
+      "मर्ज"
+    ],
+    "aliases": [
+      "pdf jodo",
+      "do pdf milao"
+    ],
+    "options": {}
+  },
+  "split-pdf": {
+    "title": "PDF विभाजित व पेज निकालें",
+    "subtitle": "चुने हुए पृष्ठ या रेंज (जैसे 1-3, 5) अलग PDF में सहेजें",
+    "keywords": [
+      "पीडीएफ अलग करें",
+      "पेज निकालें"
+    ],
+    "aliases": [
+      "pdf alag karo",
+      "pdf todo"
+    ],
+    "options": {
+      "ranges": {
+        "label": "पृष्ठ रेंज (1 से शुरू)",
+        "placeholder": "उदा. 1-3, 5, 8"
+      }
+    }
+  },
+  "images-to-pdf": {
+    "title": "इमेज से PDF बनाएं",
+    "subtitle": "एक या कई तस्वीरों को साफ A4 या मूल आकार के PDF में बदलें",
+    "keywords": [
+      "फ़ोटो से पीडीएफ",
+      "स्कैन"
+    ],
+    "aliases": [
+      "photo se pdf banao"
+    ],
+    "options": {
+      "pageSize": {
+        "label": "पृष्ठ आकार",
+        "choices": {
+          "a4": "A4 (मार्जिन सहित फिट)",
+          "fit": "सटीक छवि आकार"
+        }
+      }
+    }
+  },
+  "pdf-redact": {
+    "title": "सुरक्षित PDF रिडैक्टर",
+    "subtitle": "गोपनीय टेक्स्ट/PII स्थायी रूप से मिटाएं, पेज फ़्लैटन करें व जांचें",
+    "safetyNote": "केवल काले बॉक्स के बजाय यह पूरा नया फ़्लैट PDF बनाता है जिससे टेक्स्ट ऑपरेटर, टिप्पणियाँ, फ़ॉर्म फ़ील्ड, छुपी OCG परतें और XMP मेटाडेटा स्थायी मिट जाते हैं।",
+    "keywords": [
+      "पीडीएफ मिटाएं",
+      "सेंसर",
+      "गोपनीय"
+    ],
+    "aliases": [
+      "pdf chupao",
+      "pdf redaction"
+    ],
+    "options": {
+      "terms": {
+        "label": "छुपाने वाले शब्द (कॉमा से अलग)",
+        "placeholder": "उदा. नाम, खाता-1234, गोपनीय"
+      },
+      "redact_emails": {
+        "label": "ईमेल पते स्वतः छुपाएं"
+      },
+      "redact_phones": {
+        "label": "फ़ोन नंबर स्वतः छुपाएं"
+      },
+      "redact_ids": {
+        "label": "आधार/PAN, SSN व कार्ड स्वतः छुपाएं"
+      },
+      "region_band": {
+        "label": "अतिरिक्त ब्लैकआउट पट्टी",
+        "choices": {
+          "none": "कोई नहीं",
+          "top": "ऊपरी हेडर (20%)",
+          "bottom": "निचला फ़ुटर (20%)"
+        }
+      },
+      "fidelity": {
+        "label": "रैस्टराइज़ेशन स्पष्टता",
+        "choices": {
+          "150": "कॉम्पैक्ट (150 DPI)",
+          "200": "मानक प्रिंट (200 DPI)",
+          "260": "उच्च स्पष्टता (260 DPI)"
+        }
+      }
+    }
+  },
+  "file-checksum-verify": {
+    "title": "चेकसम सत्यापन (Verifier)",
+    "subtitle": "पेस्ट किए SHA-256, SHA-512, MD5 या CRC32 से स्थानीय फ़ाइल मिलाएं",
+    "subGroup": "चेकसम व तुलना",
+    "keywords": [
+      "चेकसम मिलाएं",
+      "फ़ाइल जांच"
+    ],
+    "aliases": [
+      "hash milao",
+      "checksum check"
+    ],
+    "options": {
+      "expected": {
+        "label": "अपेक्षित हैश (वैकल्पिक)",
+        "placeholder": "हेक्स हैश या SHA256SUMS पंक्ति पेस्ट करें"
+      }
+    }
+  },
+  "duplicate-file-finder": {
+    "title": "डुप्लिकेट फ़ाइल खोजक",
+    "subtitle": "एक जैसी कॉपी पकड़ने के लिए कई फ़ाइलों के आकार और SHA-256 की तुलना करें",
+    "subGroup": "आर्काइव व सफ़ाई",
+    "keywords": [
+      "डुप्लिकेट फ़ाइलें",
+      "एक जैसी"
+    ],
+    "aliases": [
+      "duplicate file dhundo"
+    ],
+    "options": {}
+  },
+  "zip-tree-viewer": {
+    "title": "ZIP फ़ोल्डर ट्री दर्शक",
+    "subtitle": "किसी भी ZIP का पदानुक्रमित ASCII ट्री और फ़ाइल आकार ऑडिट देखें",
+    "subGroup": "आर्काइव व सफ़ाई",
+    "keywords": [
+      "ज़िप ट्री",
+      "फ़ोल्डर संरचना"
+    ],
+    "aliases": [
+      "zip folder dekho"
+    ],
+    "options": {}
+  },
+  "line-ending-bom-fixer": {
+    "title": "लाइन एंडिंग व BOM सुधारक",
+    "subtitle": "UTF-8 BOM जांचें और CRLF <-> LF लाइन एंडिंग ऑफ़लाइन बदलें",
+    "subGroup": "आर्काइव व सफ़ाई",
+    "keywords": [
+      "लाइन एंडिंग",
+      "कोड सुधार"
+    ],
+    "aliases": [
+      "line ending sudharo"
+    ],
+    "options": {
+      "eol": {
+        "label": "लक्ष्य लाइन एंडिंग",
+        "choices": {
+          "lf": "LF (Unix / Android / macOS)",
+          "crlf": "CRLF (Windows)"
+        }
+      },
+      "strip_bom": {
+        "label": "UTF-8 BOM (EF BB BF) हटाएं"
+      },
+      "trim_trailing": {
+        "label": "अंत का खाली स्थान हटाएं"
+      }
+    }
+  },
+  "batch-rename-preview": {
+    "title": "बैच फ़ाइल रीनेमर व ज़िपर",
+    "subtitle": "प्रीफ़िक्स, क्रमांक (001_) और RE2/J रेगेक्स से नाम बदलकर ZIP बनाएं",
+    "subGroup": "आर्काइव व सफ़ाई",
+    "keywords": [
+      "नाम बदलें",
+      "बैच रीनेम"
+    ],
+    "aliases": [
+      "naam badlo",
+      "file rename"
+    ],
+    "options": {
+      "prefix": {
+        "label": "उपसर्ग (Prefix)",
+        "placeholder": "उदा. scan_"
+      },
+      "find_regex": {
+        "label": "RE2/J खोज पैटर्न (वैकल्पिक)",
+        "placeholder": "उदा. \\s+"
+      },
+      "replace_with": {
+        "label": "इससे बदलें",
+        "placeholder": "_"
+      },
+      "add_index": {
+        "label": "3-अंकीय क्रमांक जोड़ें (_001)"
+      }
+    }
+  },
+  "pdf-draw-sign": {
+    "title": "PDF पर हस्ताक्षर बनाएं",
+    "subtitle": "उँगली से हस्ताक्षर बनाएं और PDF पर वेक्टर इंक के रूप में चिपकाएं",
+    "subGroup": "नोट्स व हस्ताक्षर",
+    "keywords": [
+      "हस्ताक्षर",
+      "साइन",
+      "दस्तखत"
+    ],
+    "aliases": [
+      "signature lagao",
+      "dastkhat",
+      "sign pdf"
+    ],
+    "options": {
+      "page_num": {
+        "label": "पृष्ठ संख्या"
+      },
+      "corner": {
+        "label": "स्थान चुनें",
+        "choices": {
+          "bottom_right": "नीचे दाएँ",
+          "bottom_left": "नीचे बाएँ",
+          "bottom_center": "नीचे बीच में"
+        }
+      },
+      "width_pt": {
+        "label": "हस्ताक्षर चौड़ाई (pt)"
+      }
+    }
+  },
+  "pdf-page-numbers": {
+    "title": "PDF पेज नंबर व Bates स्टाम्प",
+    "subtitle": "हर PDF पृष्ठ पर वेक्टर पेज नंबर या क्रमिक Bates लेबल जोड़ें",
+    "subGroup": "नोट्स व हस्ताक्षर",
+    "keywords": [
+      "पेज नंबर",
+      "क्रमांक"
+    ],
+    "aliases": [
+      "page number lagao"
+    ],
+    "options": {
+      "format": {
+        "label": "लेबल शैली",
+        "choices": {
+          "page_of": "पृष्ठ 1 / N",
+          "num_only": "1 / N",
+          "bates": "Bates उपसर्ग-0001"
+        }
+      },
+      "prefix": {
+        "label": "Bates प्रीफ़िक्स",
+        "placeholder": "DOC"
+      }
+    }
+  },
+  "pdf-extract-images": {
+    "title": "PDF से इमेज निकालें",
+    "subtitle": "PDF में मौजूद सभी तस्वीरों को सीधे PNG और ZIP में निकालें",
+    "subGroup": "निकालें व बदलें",
+    "keywords": [
+      "पीडीएफ से फ़ोटो"
+    ],
+    "aliases": [
+      "pdf se photo nikalo"
+    ],
+    "options": {}
+  },
+  "pdf-nup-sheet": {
+    "title": "PDF 2-अप / 4-अप हैंडआउट",
+    "subtitle": "प्रिंट बचाने के लिए 2 या 4 पृष्ठों को एक A4 शीट पर सजाएं",
+    "subGroup": "व्यवस्थित व कॉम्प्रेस",
+    "keywords": [
+      "हैंडआउट",
+      "एक पेज पर कई"
+    ],
+    "aliases": [
+      "ek page me char page"
+    ],
+    "options": {
+      "layout": {
+        "label": "प्रति शीट पृष्ठ",
+        "choices": {
+          "2": "2-अप लैंडस्केप",
+          "4": "4-अप पोर्ट्रेट (2×2)"
+        }
+      }
+    }
+  },
+  "html-markdown-to-pdf": {
+    "title": "Markdown / HTML से PDF",
+    "subtitle": "साफ Markdown शीर्षक, सूची और सैनिटाइज़ टेक्स्ट को A4 PDF में बदलें",
+    "subGroup": "निकालें व बदलें",
+    "keywords": [
+      "मार्कडाउन पीडीएफ",
+      "दस्तावेज़"
+    ],
+    "aliases": [
+      "markdown se pdf"
+    ],
+    "options": {}
+  },
+  "file-aes-encryptor": {
+    "title": "फ़ाइल वॉल्ट AES-256-GCM",
+    "subtitle": "PBKDF2-SHA256 + AES-256-GCM (.wkitenc) से कोई भी फ़ाइल लॉक/अनलॉक करें",
+    "safetyNote": "FLAG_SECURE सक्रिय है। 210,000 PBKDF2-HMAC-SHA256 राउंड + 12-बाइट GCM नॉनस उपयोग होता है।",
+    "subGroup": "फ़ाइल एन्क्रिप्शन",
+    "keywords": [
+      "फ़ाइल लॉक",
+      "एन्क्रिप्शन"
+    ],
+    "aliases": [
+      "file lock karo",
+      "file chupao"
+    ],
+    "options": {
+      "passphrase": {
+        "label": "एन्क्रिप्शन / डिक्रिप्शन पासफ़्रेज़",
+        "placeholder": "मजबूत पासफ़्रेज़ दर्ज करें"
+      }
+    }
+  },
+  "pem-cert-inspector": {
+    "title": "X.509 SSL प्रमाणपत्र निरीक्षक",
+    "subtitle": ".pem, .crt या .cer सर्टिफ़िकेट ऑफ़लाइन डिकोड करें (Subject, SAN, SHA-256)",
+    "subGroup": "कुंजी व प्रमाणीकरण",
+    "keywords": [
+      "सर्टिफ़िकेट",
+      "SSL जांच"
+    ],
+    "aliases": [
+      "ssl cert dekho"
+    ],
+    "options": {}
+  },
+  "video-crop-aspect": {
+    "title": "वीडियो आस्पेक्ट क्रॉप (9:16 / 1:1)",
+    "subtitle": "वीडियो क्लिप को 9:16 रील्स, 1:1 स्क्वेयर, 4:5 या 16:9 में क्रॉप करें",
+    "subGroup": "वीडियो एडिटिंग",
+    "keywords": [
+      "वीडियो क्रॉप",
+      "रील्स आकार"
+    ],
+    "aliases": [
+      "reels video crop"
+    ],
+    "options": {
+      "ratio": {
+        "label": "लक्ष्य आस्पेक्ट अनुपात",
+        "choices": {
+          "9:16": "9:16 लंबवत (Reels/Shorts)",
+          "1:1": "1:1 वर्गाकार",
+          "4:5": "4:5 पोर्ट्रेट पोस्ट",
+          "16:9": "16:9 वाइडस्क्रीन"
+        }
+      },
+      "mute": {
+        "label": "ऑडियो म्यूट करें"
+      }
+    }
+  },
+  "video-speed": {
+    "title": "वीडियो गति (0.5× – 2.0×)",
+    "subtitle": "Media3 व पिच-लॉक के साथ MP4/MOV वीडियो की रफ़्तार धीमी या तेज़ करें",
+    "subGroup": "वीडियो एडिटिंग",
+    "keywords": [
+      "वीडियो स्पीड",
+      "स्लो मोशन"
+    ],
+    "aliases": [
+      "video tej karo",
+      "slow motion"
+    ],
+    "options": {
+      "speed": {
+        "label": "प्लेबैक गति",
+        "choices": {
+          "0.5": "0.5× आधी गति",
+          "0.75": "0.75× धीमी गति",
+          "1.25": "1.25× तेज़",
+          "1.5": "1.5× तीव्र",
+          "2.0": "2.0× दोगुनी गति"
+        }
+      },
+      "mute": {
+        "label": "ऑडियो म्यूट करें"
+      }
+    }
+  },
+  "video-to-gif": {
+    "title": "वीडियो से एनिमेटेड GIF",
+    "subtitle": "वीडियो के चुने हिस्से को ऑफ़लाइन लूपिंग GIF89a में बदलें",
+    "subGroup": "वीडियो एडिटिंग",
+    "keywords": [
+      "वीडियो से गिफ़"
+    ],
+    "aliases": [
+      "video se gif banao"
+    ],
+    "options": {
+      "duration_sec": {
+        "label": "क्लिप अवधि (सेकंड)"
+      },
+      "fps": {
+        "label": "फ़्रेम दर (FPS)"
+      },
+      "width_px": {
+        "label": "आउटपुट चौड़ाई (px)"
+      }
+    }
+  },
+  "audio-gain-fade": {
+    "title": "ऑडियो नॉर्मलाइज़, गेन व फ़ेड",
+    "subtitle": "पीक dBFS नॉर्मलाइज़ करें, वॉल्यूम बढ़ाएं/घटाएं, फ़ेड लगाएं और WAV पाएं",
+    "subGroup": "ऑडियो DSP",
+    "keywords": [
+      "आवाज़ बढ़ाएं",
+      "ऑडियो फ़ेड"
+    ],
+    "aliases": [
+      "awaj badhao",
+      "audio volume"
+    ],
+    "options": {
+      "normalize": {
+        "label": "पीक नॉर्मलाइज़ (-1 dBFS)"
+      },
+      "gain_db": {
+        "label": "अतिरिक्त गेन (dB)"
+      },
+      "fade_sec": {
+        "label": "फ़ेड-इन व फ़ेड-आउट (सेकंड)"
+      }
+    }
+  },
+  "audio-waveform": {
+    "title": "ऑडियो वेवफ़ॉर्म व लाउडनेस",
+    "subtitle": "ऑफ़लाइन पीक/RMS वेवफ़ॉर्म और dBFS लाउडनेस ग्राफ़ देखें",
+    "subGroup": "ऑडियो DSP",
+    "keywords": [
+      "वेवफ़ॉर्म",
+      "ध्वनि ग्राफ़"
+    ],
+    "aliases": [
+      "audio wave dekho"
+    ],
+    "options": {}
+  },
+  "social-grid-splitter": {
+    "title": "सोशल 3×3 ग्रिड व कैरौसेल",
+    "subtitle": "उच्च-रिज़ॉल्यूशन फ़ोटो को 3×3 ग्रिड या स्लाइड कैरौसेल टुकड़ों में काटें",
+    "subGroup": "ग्रिड व लेआउट",
+    "keywords": [
+      "इंस्टा ग्रिड",
+      "फ़ोटो टुकड़े"
+    ],
+    "aliases": [
+      "photo grid banao"
+    ],
+    "options": {
+      "layout": {
+        "label": "ग्रिड लेआउट",
+        "choices": {
+          "3x3": "3 × 3 प्रोफ़ाइल ग्रिड (9 हिस्से)",
+          "3x2": "3 × 2 बैनर ग्रिड (6 हिस्से)",
+          "3x1": "3 × 1 बैनर पंक्ति (3 हिस्से)",
+          "carousel_4": "4-स्लाइड कैरौसेल"
+        }
+      }
+    }
+  },
+  "social-safe-zone": {
+    "title": "रील्स व शॉर्ट्स सेफ़-ज़ोन",
+    "subtitle": "जांचें कि 9:16 कवर पर UI बटन या कैप्शन आपका मुख्य टेक्स्ट तो नहीं ढकते",
+    "subGroup": "ग्रिड व लेआउट",
+    "keywords": [
+      "सेफ़ ज़ोन",
+      "रील्स कवर"
+    ],
+    "aliases": [
+      "reels safe zone"
+    ],
+    "options": {
+      "platform": {
+        "label": "प्लेटफ़ॉर्म गाइड",
+        "choices": {
+          "reels": "Instagram Reels",
+          "shorts": "YouTube Shorts",
+          "tiktok": "TikTok UI"
+        }
+      }
+    }
+  },
+  "svg-to-png": {
+    "title": "SVG से PNG रैस्टराइज़र",
+    "subtitle": "SVG कोड को सुरक्षित सैनिटाइज़ करें और 4× तक पारदर्शी PNG पाएं",
+    "subGroup": "रूपांतरण व आइकन",
+    "keywords": [
+      "SVG बदलें",
+      "वेक्टर से PNG"
+    ],
+    "aliases": [
+      "svg se png"
+    ],
+    "options": {
+      "scale": {
+        "label": "स्केल गुणक",
+        "choices": {
+          "1": "1× मूल (या 512px)",
+          "2": "2× रेटिना",
+          "4": "4× प्रिंट स्पष्ट"
+        }
+      },
+      "white_bg": {
+        "label": "सफेद पृष्ठभूमि भरें (बंद = पारदर्शी)"
+      }
+    }
+  },
+  "app-icon-favicon-pack": {
+    "title": "ऐप आइकन व फ़ेविकॉन पैक",
+    "subtitle": "Android mipmap आकार, 512px स्टोर आइकन और फ़ेविकॉन पैक बनाएं",
+    "subGroup": "रूपांतरण व आइकन",
+    "keywords": [
+      "ऐप आइकन",
+      "फ़ेविकॉन"
+    ],
+    "aliases": [
+      "app icon pack"
+    ],
+    "options": {}
+  },
+  "image-collage-stitch": {
+    "title": "फ़ोटो स्टिच व ग्रिड कोलाज",
+    "subtitle": "कई स्क्रीनशॉट को लंबवत, क्षैतिज या 2×2 कोलाज में जोड़ें",
+    "subGroup": "एडिट व कोलाज",
+    "keywords": [
+      "कोलाज",
+      "स्क्रीनशॉट जोड़ें"
+    ],
+    "aliases": [
+      "photo collage banao"
+    ],
+    "options": {
+      "layout": {
+        "label": "लेआउट",
+        "choices": {
+          "vertical": "लंबवत लंबा स्क्रीनशॉट",
+          "horizontal": "साथ-साथ क्षैतिज",
+          "grid2x2": "2 × 2 ग्रिड कोलाज"
+        }
+      },
+      "gap": {
+        "label": "अंतराल (px)"
+      }
+    }
+  },
+  "colorblind-image-sim": {
+    "title": "कलरब्लाइंडनेस विज़न सिम्युलेटर",
+    "subtitle": "UI स्क्रीनशॉट पर प्रोटानोपिआ, ड्यूटेरानोपिआ व अन्य दृष्टि मोड जांचें",
+    "subGroup": "रंग प्रणालियाँ",
+    "keywords": [
+      "दृष्टि जांच",
+      "एक्सेसिबिलिटी"
+    ],
+    "aliases": [
+      "colorblind check"
+    ],
+    "options": {
+      "vision": {
+        "label": "दृष्टि सिम्युलेशन प्रकार",
+        "choices": {
+          "deuteranopia": "ड्यूटेरानोपिआ (लाल-हरा, सर्वाधिक सामान्य)",
+          "protanopia": "प्रोटानोपिआ (लाल रंग-अंधता)",
+          "tritanopia": "ट्राइटानोपिआ (नीला-पीला)",
+          "achromatopsia": "एक्रोमैटोप्सिया (मोनोक्रोम)"
+        }
+      }
+    }
+  },
+  "image-ascii-art": {
+    "title": "इमेज से ASCII आर्ट",
+    "subtitle": "किसी भी तस्वीर या आइकन को मोनोस्पेस टेक्स्ट आर्ट में बदलें",
+    "subGroup": "रूपांतरण व आइकन",
+    "keywords": [
+      "टेक्स्ट आर्ट"
+    ],
+    "aliases": [
+      "photo ascii art"
+    ],
+    "options": {
+      "width_cols": {
+        "label": "चौड़ाई (अक्षर)"
+      },
+      "invert": {
+        "label": "गहरा/हल्का क्रम उलटें"
+      }
+    }
+  },
+  "png-steganography": {
+    "title": "PNG स्टेगनोग्राफ़ी (LSB)",
+    "subtitle": "लॉसलेस PNG पिक्सल के भीतर गुप्त UTF-8 संदेश छुपाएं या निकालें",
+    "safetyNote": "गुप्त डेटा बचाने के लिए स्टैगो PNG को हमेशा बिना JPEG री-कम्प्रेशन के शेयर करें।",
+    "subGroup": "डेटा हाइडिंग",
+    "keywords": [
+      "गुप्त संदेश",
+      "फ़ोटो में टेक्स्ट"
+    ],
+    "aliases": [
+      "photo me message chupao"
+    ],
+    "options": {
+      "mode": {
+        "label": "मोड",
+        "choices": {
+          "hide": "PNG में संदेश छुपाएं",
+          "extract": "छुपा संदेश .txt में निकालें"
+        }
+      },
+      "secret_text": {
+        "label": "गुप्त संदेश",
+        "placeholder": "छुपाने वाला गुप्त संदेश"
+      }
+    }
+  },
+  "tax-discount-calculator": {
+    "title": "टैक्स व छूट (GST) कैलकुलेटर",
+    "subtitle": "सटीक BigDecimal से GST/VAT जोड़ें, निकालें और छूट की गणना करें",
+    "keywords": [
+      "जीएसटी",
+      "छूट",
+      "टैक्स"
+    ],
+    "aliases": [
+      "gst hisab",
+      "discount nikalo",
+      "byaj"
+    ],
+    "options": {
+      "mode": {
+        "label": "मोड",
+        "choices": {
+          "exclusive": "टैक्स जोड़ें",
+          "inclusive": "टैक्स अलग करें",
+          "discount_tax": "छूट + टैक्स"
+        }
+      },
+      "tax_rate": {
+        "label": "टैक्स दर (%)",
+        "placeholder": "उदा. 18"
+      },
+      "discount_rate": {
+        "label": "छूट (%)",
+        "placeholder": "उदा. 10"
+      },
+      "currency": {
+        "label": "मुद्रा",
+        "choices": {
+          "$": "$ USD",
+          "€": "€ EUR",
+          "£": "£ GBP",
+          "₹": "₹ INR"
+        }
+      }
+    }
+  },
+  "margin-markup-calculator": {
+    "title": "मार्जिन व मार्कअप कैलकुलेटर",
+    "subtitle": "सकल लाभ, मार्जिन %, मार्कअप % और विक्रय गुणक की सटीक गणना करें",
+    "keywords": [
+      "मुनाफ़ा",
+      "मार्जिन"
+    ],
+    "aliases": [
+      "munafa nikalo",
+      "margin hisab"
+    ],
+    "options": {
+      "sell_price": {
+        "label": "विक्रय मूल्य (या खाली होने पर लक्ष्य मार्जिन %)",
+        "placeholder": "उदा. 100"
+      },
+      "target_margin": {
+        "label": "लक्ष्य मार्जिन % (वैकल्पिक)",
+        "placeholder": "उदा. 35"
+      },
+      "currency": {
+        "label": "मुद्रा",
+        "choices": {
+          "$": "$ USD",
+          "€": "€ EUR",
+          "£": "£ GBP",
+          "₹": "₹ INR"
+        }
+      }
+    }
+  },
+  "compound-interest": {
+    "title": "चक्रवृद्धि ब्याज कैलकुलेटर",
+    "subtitle": "BigDecimal गणित से मूलधन और मासिक निवेश की वर्षों की वृद्धि जानें",
+    "keywords": [
+      "चक्रवृद्धि ब्याज",
+      "निवेश"
+    ],
+    "aliases": [
+      "byaj hisab",
+      "sip calculator"
+    ],
+    "options": {
+      "rate": {
+        "label": "वार्षिक दर (%)",
+        "placeholder": "उदा. 8.0"
+      },
+      "years": {
+        "label": "वर्ष"
+      },
+      "monthly_add": {
+        "label": "मासिक योगदान",
+        "placeholder": "0"
+      },
+      "currency": {
+        "label": "मुद्रा",
+        "choices": {
+          "$": "$",
+          "€": "€",
+          "£": "£",
+          "₹": "₹"
+        }
+      }
+    }
+  },
+  "split-bill-calculator": {
+    "title": "बिल स्प्लिट व टिप कैलकुलेटर",
+    "subtitle": "बिल + टैक्स + टिप को बिना पैसों की त्रुटि के बराबर हिस्सों में बांटें",
+    "keywords": [
+      "बिल बांटें",
+      "टिप"
+    ],
+    "aliases": [
+      "bill baanto",
+      "kharcha share"
+    ],
+    "options": {
+      "people": {
+        "label": "व्यक्तियों की संख्या"
+      },
+      "tip_pct": {
+        "label": "टिप"
+      },
+      "tax_pct": {
+        "label": "टैक्स (%)",
+        "placeholder": "0"
+      },
+      "currency": {
+        "label": "मुद्रा",
+        "choices": {
+          "$": "$",
+          "€": "€",
+          "£": "£",
+          "₹": "₹"
+        }
+      }
+    }
+  },
+  "loan-amortization": {
+    "title": "लोन व EMI किस्त कैलकुलेटर",
+    "subtitle": "सटीक मासिक EMI, कुल ब्याज और महीने-दर-महीने तालिका निकालें",
+    "subGroup": "वित्त व ऋण",
+    "keywords": [
+      "ईएमआई",
+      "कर्ज़",
+      "किस्त"
+    ],
+    "aliases": [
+      "emi hisab",
+      "karz kist",
+      "loan"
+    ],
+    "options": {
+      "rate_pct": {
+        "label": "वार्षिक ब्याज दर (%)"
+      },
+      "months": {
+        "label": "ऋण अवधि (माह)"
+      }
+    }
+  },
+  "roi-break-even": {
+    "title": "ब्रेक-ईवन व ROI विश्लेषक",
+    "subtitle": "कंट्रीब्यूशन मार्जिन, ब्रेक-ईवन मात्रा और सटीक ROI% निकालें",
+    "subGroup": "मूल्य व ग्रोथ",
+    "keywords": [
+      "लागत वसूली",
+      "मुनाफ़ा दर"
+    ],
+    "aliases": [
+      "break even hisab"
+    ],
+    "options": {
+      "unit_price": {
+        "label": "विक्रय मूल्य / इकाई"
+      },
+      "var_cost": {
+        "label": "परिवर्तनशील लागत / इकाई"
+      },
+      "units_sold": {
+        "label": "अनुमानित इकाइयाँ"
+      }
+    }
+  },
+  "freelance-hourly-rate": {
+    "title": "फ़्रीलांस प्रति-घंटा दर कैलकुलेटर",
+    "subtitle": "छुट्टियाँ, ओवरहेड और टैक्स घटाकर सटीक प्रति-घंटा/दैनिक दर निकालें",
+    "subGroup": "मूल्य व ग्रोथ",
+    "keywords": [
+      "फ़्रीलांस दर",
+      "फीस"
+    ],
+    "aliases": [
+      "freelance rate"
+    ],
+    "options": {
+      "hours_per_week": {
+        "label": "बिल योग्य घंटे / सप्ताह"
+      },
+      "pto_weeks": {
+        "label": "अवकाश सप्ताह / वर्ष"
+      },
+      "tax_pct": {
+        "label": "टैक्स आरक्षित (%)"
+      },
+      "overhead_year": {
+        "label": "वार्षिक व्यापार खर्च"
+      }
+    }
+  },
+  "currency-custom-converter": {
+    "title": "ऑफ़लाइन कस्टम मुद्रा परिवर्तक",
+    "subtitle": "स्वयं संपादनीय स्थानीय दर तालिका से मुद्रा बदलें (शून्य इंटरनेट)",
+    "safetyNote": "दरें पूरी तरह उपयोगकर्ता-संपादनीय हैं—WrapKit कभी इंटरनेट से लाइव दरें नहीं लेता।",
+    "subGroup": "वित्त व ऋण",
+    "keywords": [
+      "मुद्रा",
+      "रुपया डॉलर"
+    ],
+    "aliases": [
+      "rupay dollar badlo",
+      "currency"
+    ],
+    "options": {
+      "rates": {
+        "label": "प्रति 1 इकाई दरें (CODE=RATE, ...)"
+      },
+      "from_code": {
+        "label": "स्रोत मुद्रा",
+        "choices": {
+          "USD": "USD",
+          "EUR": "EUR",
+          "GBP": "GBP",
+          "INR": "INR",
+          "JPY": "JPY",
+          "CAD": "CAD"
+        }
+      }
+    }
+  },
+  "saas-mrr-churn": {
+    "title": "SaaS MRR / ARR व चर्न मॉडल",
+    "subtitle": "चर्न और विस्तार के आधार पर 12 महीनों की आवर्ती आय व LTV अनुमान लगाएं",
+    "subGroup": "मूल्य व ग्रोथ",
+    "keywords": [
+      "सब्सक्रिप्शन आय",
+      "LTV"
+    ],
+    "aliases": [
+      "saas revenue"
+    ],
+    "options": {
+      "new_mrr": {
+        "label": "मासिक नया MRR"
+      },
+      "churn_pct": {
+        "label": "मासिक चर्न दर (%)"
+      },
+      "exp_pct": {
+        "label": "मासिक विस्तार (%)"
+      }
+    }
+  },
+  "csv-viewer": {
+    "title": "CSV स्टूडियो व दर्शक",
+    "subtitle": "बड़ी तालिकाएं देखें, कॉलम सॉर्ट करें और डेटा प्रकार प्रोफ़ाइल जांचें",
+    "keywords": [
+      "तालिका",
+      "स्प्रेडशीट"
+    ],
+    "aliases": [
+      "csv table dekho"
+    ],
+    "options": {
+      "delimiter": {
+        "label": "विभाजक (Delimiter)",
+        "choices": {
+          "auto": "स्वतः पहचानें",
+          ",": "कॉमा (,)",
+          ";": "अर्धविराम (;)",
+          "\\t": "टैब (TSV)",
+          "|": "पाइप (|)"
+        }
+      }
+    }
+  },
+  "csv-cleaner": {
+    "title": "CSV क्लीनर व नॉर्मलाइज़र",
+    "subtitle": "खाली स्थान छांटें, डुप्लिकेट/खाली पंक्तियाँ हटाएं और कोटिंग सुधारें",
+    "keywords": [
+      "CSV सफ़ाई"
+    ],
+    "aliases": [
+      "csv saaf karo"
+    ],
+    "options": {
+      "trimCells": {
+        "label": "सेल के खाली स्थान हटाएं"
+      },
+      "dedupeRows": {
+        "label": "समान डुप्लिकेट पंक्तियाँ हटाएं"
+      },
+      "dropBlankRows": {
+        "label": "पूरी तरह खाली पंक्तियाँ हटाएं"
+      }
+    }
+  },
+  "json-to-csv": {
+    "title": "JSON से CSV तालिका",
+    "subtitle": "JSON ऑब्जेक्ट सरणी को RFC-4180 CSV में बदलकर स्टूडियो में खोलें",
+    "keywords": [
+      "JSON से CSV"
+    ],
+    "aliases": [
+      "json ko csv banao"
+    ],
+    "options": {}
+  },
+  "csv-to-json": {
+    "title": "CSV से JSON परिवर्तक",
+    "subtitle": "CSV या TSV पंक्तियों को संरचित JSON ऑब्जेक्ट सरणी में बदलें",
+    "keywords": [
+      "CSV से JSON"
+    ],
+    "aliases": [
+      "csv ko json banao"
+    ],
+    "options": {
+      "infer_types": {
+        "label": "संख्या व बूलियन स्वतः पहचानें"
+      }
+    }
+  },
+  "stats-calculator": {
+    "title": "सांख्यिकी व चतुर्थक (Quartiles)",
+    "subtitle": "डेटा का माध्य, माध्यिका, बहुलक, न्यूनतम/अधिकतम और मानक विचलन निकालें",
+    "keywords": [
+      "औसत",
+      "माध्यिका"
+    ],
+    "aliases": [
+      "ausat nikalo",
+      "stats"
+    ],
+    "options": {}
+  },
+  "list-set-ops": {
+    "title": "सूची सेट संक्रियाएँ (A ∩ B)",
+    "subtitle": "दो सूचियों के बीच Union, Intersection, A-B और सममित अंतर निकालें",
+    "subGroup": "तालिका व सेट्स",
+    "keywords": [
+      "सूची तुलना",
+      "सेट गणित"
+    ],
+    "aliases": [
+      "do list compare"
+    ],
+    "options": {
+      "op": {
+        "label": "सेट संक्रिया",
+        "choices": {
+          "intersect": "सर्वनिष्ठ (A ∩ B)",
+          "union": "सम्मिलन (A ∪ B)",
+          "a_minus_b": "केवल A में (A - B)",
+          "b_minus_a": "केवल B में (B - A)",
+          "sym_diff": "सममित अंतर (A Δ B)"
+        }
+      },
+      "ignore_case": {
+        "label": "केस नज़रअंदाज़ करें"
+      }
+    }
+  },
+  "markdown-table-csv": {
+    "title": "Markdown तालिका <-> CSV",
+    "subtitle": "GFM Markdown पाइप तालिकाओं को आसानी से CSV/TSV में बदलें",
+    "subGroup": "तालिका व सेट्स",
+    "keywords": [
+      "मार्कडाउन टेबल"
+    ],
+    "aliases": [
+      "markdown table"
+    ],
+    "options": {
+      "direction": {
+        "label": "दिशा",
+        "choices": {
+          "csv_to_md": "CSV → Markdown तालिका",
+          "md_to_csv": "Markdown तालिका → CSV"
+        }
+      }
+    }
+  },
+  "sql-insert-from-csv": {
+    "title": "CSV से SQL INSERT जनरेटर",
+    "subtitle": "CSV हेडर और पंक्तियों को साफ SQL INSERT INTO वाक्यों में बदलें",
+    "subGroup": "तालिका व सेट्स",
+    "keywords": [
+      "SQL क्वेरी"
+    ],
+    "aliases": [
+      "csv se sql"
+    ],
+    "options": {
+      "table_name": {
+        "label": "SQL तालिका नाम",
+        "placeholder": "records"
+      },
+      "infer_numbers": {
+        "label": "संख्या व बूलियन को बिना कोट्स रखें"
+      }
+    }
+  },
+  "csv-frequency-histogram": {
+    "title": "CSV आवृत्ति हिस्टोग्राम",
+    "subtitle": "किसी कॉलम में मानों की बारंबारता, शीर्ष मान और बार चार्ट देखें",
+    "subGroup": "विश्लेषण",
+    "keywords": [
+      "आवृत्ति चार्ट"
+    ],
+    "aliases": [
+      "csv ginti"
+    ],
+    "options": {
+      "col_index": {
+        "label": "कॉलम क्रमांक (0 से शुरू)"
+      }
+    }
+  },
+  "unit-vector-matrix": {
+    "title": "रेखीय प्रतिगमन (OLS व R²)",
+    "subtitle": "x, y जोड़ों से y = mx + b रेखा, Pearson r, R² और RMSE निकालें",
+    "subGroup": "विश्लेषण",
+    "keywords": [
+      "रिग्रेशन",
+      "ट्रेंडलाइन"
+    ],
+    "aliases": [
+      "regression line"
+    ],
+    "options": {
+      "predict_x": {
+        "label": "X पर Y का अनुमान =",
+        "placeholder": "उदा. 12"
+      }
+    }
+  },
+  "color-contrast-checker": {
+    "title": "रंग व WCAG कंट्रास्ट जाँच",
+    "subtitle": "HEX/RGB को OKLCH व HSL में बदलें और WCAG 2.1 AA/AAA जांचें",
+    "keywords": [
+      "कंट्रास्ट",
+      "रंग कोड"
+    ],
+    "aliases": [
+      "color contrast"
+    ],
+    "options": {
+      "bg_color": {
+        "label": "पृष्ठभूमि रंग (यदि 1 रंग दर्ज हो)",
+        "placeholder": "#FFFDF9"
+      }
+    }
+  },
+  "css-gradient-generator": {
+    "title": "CSS व Compose ग्रेडिएंट",
+    "subtitle": "ऑफ़लाइन CSS ग्रेडिएंट और Jetpack Compose Brush कोड तैयार करें",
+    "keywords": [
+      "ग्रेडिएंट कोड"
+    ],
+    "aliases": [
+      "gradient code"
+    ],
+    "options": {
+      "type": {
+        "label": "ग्रेडिएंट प्रकार",
+        "choices": {
+          "linear": "रैखिक (Linear)",
+          "radial": "वृत्ताकार (Radial)"
+        }
+      },
+      "angle": {
+        "label": "कोण"
+      }
+    }
+  },
+  "svg-sanitizer": {
+    "title": "SVG सैनिटाइज़र व ऑडिट",
+    "subtitle": "SVG से स्क्रिप्ट, इवेंट हैंडलर और असुरक्षित लिंक हटाकर सुरक्षित बनाएं",
+    "safetyNote": "XXE/DOCTYPE बंद रखकर SVG XML जाँचता है और सक्रिय स्क्रिप्ट वेक्टर हटाता है।",
+    "keywords": [
+      "SVG सफ़ाई"
+    ],
+    "aliases": [
+      "svg safe karo"
+    ],
+    "options": {}
+  },
+  "type-scale-generator": {
+    "title": "टाइप स्केल व फ़ॉन्ट टोकन",
+    "subtitle": "CSS व Compose के लिए आनुपातिक sp/px/rem फ़ॉन्ट स्केल बनाएं",
+    "subGroup": "डिज़ाइन टोकन",
+    "keywords": [
+      "फ़ॉन्ट स्केल"
+    ],
+    "aliases": [
+      "font scale"
+    ],
+    "options": {
+      "ratio": {
+        "label": "स्केल अनुपात",
+        "choices": {
+          "1.125": "मेजर सेकंड (1.125)",
+          "1.200": "माइनर थर्ड (1.200)",
+          "1.25": "मेजर थर्ड (1.250)",
+          "1.333": "परफ़ेक्ट फ़ोर्थ (1.333)",
+          "1.618": "गोल्डन रेशियो (1.618)"
+        }
+      }
+    }
+  },
+  "color-shades-palette": {
+    "title": "50–950 रंग शेड जनरेटर",
+    "subtitle": "किसी भी #HEX या RGB रंग के 11 शेड और WCAG अनुपात पाएं",
+    "subGroup": "रंग प्रणालियाँ",
+    "keywords": [
+      "रंग शेड",
+      "थीम"
+    ],
+    "aliases": [
+      "color shades"
+    ],
+    "options": {}
+  },
+  "tactile-box-shadow-tokens": {
+    "title": "शैडो व बॉर्डर कोड जनरेटर",
+    "subtitle": "CSS box-shadow और Jetpack Compose बॉर्डर/एलिवेशन कोड पाएं",
+    "subGroup": "डिज़ाइन टोकन",
+    "keywords": [
+      "शैडो कोड"
+    ],
+    "aliases": [
+      "shadow code"
+    ],
+    "options": {
+      "offset_x": {
+        "label": "क्षैतिज ऑफ़सेट X (px)"
+      },
+      "offset_y": {
+        "label": "लंबवत ऑफ़सेट Y (px)"
+      },
+      "blur": {
+        "label": "ब्लर त्रिज्या (px)"
+      },
+      "opacity": {
+        "label": "अपारदर्शिता (%)"
+      },
+      "radius": {
+        "label": "कोने की गोलाई (dp/px)"
+      }
+    }
+  },
+  "bezier-spring-easing": {
+    "title": "क्यूबिक-बेज़ियर व स्प्रिंग कर्व",
+    "subtitle": "CSS cubic-bezier और Compose Spring एनीमेशन कर्व का मूल्यांकन करें",
+    "subGroup": "डिज़ाइन टोकन",
+    "keywords": [
+      "एनीमेशन कर्व"
+    ],
+    "aliases": [
+      "animation curve"
+    ],
+    "options": {
+      "preset": {
+        "label": "एनीमेशन प्रीसेट",
+        "choices": {
+          "custom": "इनपुट मान (x1, y1, x2, y2)",
+          "standard": "M3 मानक (0.2, 0.0, 0.0, 1.0)",
+          "emphasized": "M3 प्रबल मंदी (0.05, 0.7, 0.1, 1.0)",
+          "bounce": "स्पर्श ओवरशूट (0.34, 1.56, 0.64, 1.0)"
+        }
+      }
+    }
+  },
+  "svg-path-optimizer": {
+    "title": "SVG पाथ व वेक्टर ऑडिट",
+    "subtitle": "SVG सुरक्षित करें, path d= कमांड मीट्रिक और बाउंडिंग बॉक्स निकालें",
+    "subGroup": "वेक्टर व SVG",
+    "keywords": [
+      "वेक्टर पाथ"
+    ],
+    "aliases": [
+      "svg path dekho"
+    ],
+    "options": {}
+  },
+  "json-formatter": {
+    "title": "JSON फ़ॉर्मेटर",
+    "subtitle": "इंडेंटेशन नियंत्रण के साथ JSON को सुंदर या संक्षिप्त करें",
+    "keywords": [
+      "JSON सजाएं"
+    ],
+    "aliases": [
+      "json saaf karo"
+    ],
+    "options": {
+      "indent": {
+        "label": "इंडेंटेशन",
+        "choices": {
+          "2": "2 स्पेस",
+          "4": "4 स्पेस",
+          "minify": "संक्षिप्त (Minify)"
+        }
+      }
+    }
+  },
+  "json-validator": {
+    "title": "JSON वैलिडेटर",
+    "subtitle": "JSON सिंटैक्स जांचें और रूट प्रकार, गहराई व कुंजियों की संख्या देखें",
+    "keywords": [
+      "JSON जांच"
+    ],
+    "aliases": [
+      "json check karo"
+    ],
+    "options": {}
+  },
+  "base64-codec": {
+    "title": "Base64 एन्कोडर / डिकोडर",
+    "subtitle": "टेक्स्ट या फ़ाइलों को सामान्य या URL-सुरक्षित Base64 में बदलें",
+    "keywords": [
+      "Base64 बदलें"
+    ],
+    "aliases": [
+      "base64 encode decode"
+    ],
+    "options": {
+      "direction": {
+        "label": "मोड",
+        "choices": {
+          "encode": "Base64 में एन्कोड करें",
+          "decode": "Base64 से डिकोड करें"
+        }
+      },
+      "urlSafe": {
+        "label": "URL-सुरक्षित वर्ण (-_)"
+      },
+      "stripPadding": {
+        "label": "'=' पैडिंग हटाएं"
+      }
+    }
+  },
+  "url-codec": {
+    "title": "URL एन्कोडर / डिकोडर",
+    "subtitle": "URL पैरामीटर को प्रतिशत-एन्कोड, डिकोड और विभाजित करें",
+    "keywords": [
+      "लिंक एन्कोड"
+    ],
+    "aliases": [
+      "url decode"
+    ],
+    "options": {
+      "mode": {
+        "label": "क्रिया / ऑपरेशन",
+        "choices": {
+          "decode": "डिकोड व विभाजन",
+          "encode": "कम्पोनेंट एन्कोड करें"
+        }
+      }
+    }
+  },
+  "uuid-generator": {
+    "title": "UUID जनरेटर",
+    "subtitle": "सुरक्षित UUID v4 और समय-क्रमित RFC 9562 UUID v7 ID बनाएं",
+    "keywords": [
+      "यूनिक ID"
+    ],
+    "aliases": [
+      "uuid banao"
+    ],
+    "options": {
+      "version": {
+        "label": "UUID संस्करण",
+        "choices": {
+          "v7": "v7 (समय-क्रमित)",
+          "v4": "v4 (यादृच्छिक)"
+        }
+      },
+      "count": {
+        "label": "गिनती"
+      },
+      "uppercase": {
+        "label": "बड़े अक्षर"
+      },
+      "noHyphens": {
+        "label": "हाइफ़न (-) हटाएं"
+      }
+    }
+  },
+  "timestamp-converter": {
+    "title": "टाइमस्टैम्प परिवर्तक",
+    "subtitle": "Unix सेकंड/मिलीसेकंड और ISO-8601 समय क्षेत्रों को आपस में बदलें",
+    "keywords": [
+      "Unix समय",
+      "तारीख"
+    ],
+    "aliases": [
+      "timestamp date"
+    ],
+    "options": {}
+  },
+  "hash-generator": {
+    "title": "हैश व चेकसम जनरेटर",
+    "subtitle": "टेक्स्ट या फ़ाइल के लिए SHA-256, SHA-384, SHA-512, MD5 और HMAC निकालें",
+    "keywords": [
+      "हैश निकालें"
+    ],
+    "aliases": [
+      "hash banao"
+    ],
+    "options": {
+      "hmacKey": {
+        "label": "वैकल्पिक HMAC कुंजी",
+        "placeholder": "सामान्य हैश के लिए खाली छोड़ें"
+      }
+    }
+  },
+  "regex-tester": {
+    "title": "रेगेक्स टेस्टर (ReDoS-सुरक्षित)",
+    "subtitle": "लीनियर-टाइम Google RE2/J इंजन के साथ लाइव पैटर्न मिलान व बदलाव",
+    "safetyNote": "Google RE2/J द्वारा संचालित—बैकपैकिंग हैंग (ReDoS) से मुक्त।",
+    "keywords": [
+      "रेगेक्स",
+      "पैटर्न"
+    ],
+    "aliases": [
+      "regex check"
+    ],
+    "options": {
+      "pattern": {
+        "label": "रेगेक्स पैटर्न"
+      },
+      "replacement": {
+        "label": "वैकल्पिक बदलें टेक्स्ट"
+      },
+      "caseInsensitive": {
+        "label": "केस-असंवेदनशील (i)"
+      },
+      "multiline": {
+        "label": "मल्टीलाइन एंकर (^/$)"
+      }
+    }
+  },
+  "json-diff": {
+    "title": "JSON सिमेंटिक तुलना",
+    "subtitle": "कुंजियों के क्रम की परवाह किए बिना दो JSON की संरचनात्मक तुलना करें",
+    "keywords": [
+      "JSON अंतर"
+    ],
+    "aliases": [
+      "json antar"
+    ],
+    "options": {}
+  },
+  "jwt-inspector": {
+    "title": "JWT डिकोडर व HMAC सत्यापन",
+    "subtitle": "JWT हेडर, दावे और समाप्ति समय देखें व HS256/384/512 जांचें",
+    "safetyNote": "टोकन FLAG_SECURE सुरक्षा में केवल अस्थायी मेमोरी में डिकोड होते हैं।",
+    "keywords": [
+      "टोकन जांच",
+      "JWT"
+    ],
+    "aliases": [
+      "jwt token dekho"
+    ],
+    "options": {
+      "hmac_secret": {
+        "label": "वैकल्पिक HMAC सीक्रेट (सत्यापन हेतु)",
+        "placeholder": "केवल डिकोड करने हेतु खाली छोड़ें"
+      }
+    }
+  },
+  "xml-formatter": {
+    "title": "XML फ़ॉर्मेटर व ऑडिट",
+    "subtitle": "XXE सुरक्षा के साथ XML को साफ फ़ॉर्मेट या मिनिफ़ाई करें",
+    "keywords": [
+      "XML सजाएं"
+    ],
+    "aliases": [
+      "xml format"
+    ],
+    "options": {
+      "mode": {
+        "label": "फ़ॉर्मेट",
+        "choices": {
+          "2": "2 स्पेस",
+          "4": "4 स्पेस",
+          "minify": "संक्षिप्त (Minify)"
+        }
+      }
+    }
+  },
+  "sql-formatter": {
+    "title": "SQL फ़ॉर्मेटर व मिनिफ़ायर",
+    "subtitle": "स्ट्रिंग बदले बिना SQL क्वेरीज़ को साफ या एक लाइन में बदलें",
+    "keywords": [
+      "SQL सजाएं"
+    ],
+    "aliases": [
+      "sql format"
+    ],
+    "options": {
+      "mode": {
+        "label": "मोड",
+        "choices": {
+          "pretty": "सुंदर क्लॉज़",
+          "minify": "एक पंक्ति"
+        }
+      },
+      "uppercase": {
+        "label": "SQL कीवर्ड बड़े अक्षरों में"
+      }
+    }
+  },
+  "yaml-json-converter": {
+    "title": "YAML <-> JSON परिवर्तक",
+    "subtitle": "YAML को JSON में या JSON को साफ YAML में ऑफ़लाइन बदलें",
+    "keywords": [
+      "YAML से JSON"
+    ],
+    "aliases": [
+      "yaml json"
+    ],
+    "options": {
+      "direction": {
+        "label": "दिशा",
+        "choices": {
+          "auto": "स्वतः पहचानें",
+          "yaml_to_json": "YAML -> JSON",
+          "json_to_yaml": "JSON -> YAML"
+        }
+      }
+    }
+  },
+  "cron-explainer": {
+    "title": "Cron शेड्यूल व्याख्याता",
+    "subtitle": "5-फ़ील्ड क्रॉन अभिव्यक्ति समझें और अगले 10 चलने के समय देखें",
+    "subGroup": "समय व ID",
+    "keywords": [
+      "शेड्यूल",
+      "क्रॉन"
+    ],
+    "aliases": [
+      "cron samjho"
+    ],
+    "options": {
+      "tz": {
+        "label": "प्रीव्यू समय क्षेत्र",
+        "choices": {
+          "utc": "UTC",
+          "local": "डिवाइस स्थानीय"
+        }
+      }
+    }
+  },
+  "cidr-subnet-calc": {
+    "title": "CIDR व IP सबनेट कैलकुलेटर",
+    "subtitle": "IPv4/IPv6 नेटवर्क, ब्रॉडकास्ट, मास्क, होस्ट रेंज और सबनेट विभाजन निकालें",
+    "subGroup": "नेटवर्किंग",
+    "keywords": [
+      "नेटवर्क IP",
+      "सबनेट"
+    ],
+    "aliases": [
+      "ip subnet hisab"
+    ],
+    "options": {
+      "split_bits": {
+        "label": "सबनेट विभाजन प्रीव्यू",
+        "choices": {
+          "0": "कोई नहीं",
+          "1": "2 सबनेट में बांटें (+1 बिट)",
+          "2": "4 सबनेट में बांटें (+2 बिट)"
+        }
+      }
+    }
+  },
+  "chmod-calculator": {
+    "title": "Chmod अनुमति कैलकुलेटर",
+    "subtitle": "Unix ऑक्टल (755), प्रतीकात्मक (rwxr-xr-x) व शेल फ़्लैग बदलें",
+    "subGroup": "नेटवर्किंग",
+    "keywords": [
+      "फ़ाइल परमिशन"
+    ],
+    "aliases": [
+      "chmod permission"
+    ],
+    "options": {}
+  },
+  "env-ini-toml-converter": {
+    "title": ".env / INI / TOML परिवर्तक",
+    "subtitle": "कॉन्फ़िग फ़ाइलों को .env, INI, TOML और JSON के बीच बदलें",
+    "subGroup": "फ़ॉर्मेट",
+    "keywords": [
+      "कॉन्फ़िग बदलें"
+    ],
+    "aliases": [
+      "env to json"
+    ],
+    "options": {
+      "target": {
+        "label": "आउटपुट फ़ॉर्मेट",
+        "choices": {
+          "json": "JSON",
+          "env": ".env",
+          "ini": "INI",
+          "toml": "TOML"
+        }
+      }
+    }
+  },
+  "curl-command-parser": {
+    "title": "cURL कमांड निरीक्षक",
+    "subtitle": "पेस्ट किए curl कमांड से URL, हेडर, क्वेरी और JSON बॉडी अलग करें",
+    "subGroup": "नेटवर्किंग",
+    "keywords": [
+      "cURL विश्लेषण"
+    ],
+    "aliases": [
+      "curl command dekho"
+    ],
+    "options": {}
+  },
+  "http-status-mime-ref": {
+    "title": "HTTP स्टेटस व MIME गाइड",
+    "subtitle": "HTTP स्टेटस कोड और MIME प्रकारों के लिए तुरंत ऑफ़लाइन खोज",
+    "subGroup": "नेटवर्किंग",
+    "keywords": [
+      "स्टेटस कोड",
+      "MIME"
+    ],
+    "aliases": [
+      "http 404 500"
+    ],
+    "options": {}
+  },
+  "number-base-ascii": {
+    "title": "संख्या आधार व ASCII/UTF-8",
+    "subtitle": "Dec/Hex/Bin/Oct बदलें और UTF-8 बाइट एन्कोडिंग जांचें",
+    "subGroup": "एन्कोडिंग",
+    "keywords": [
+      "बाइनरी",
+      "हेक्साडेसिमल"
+    ],
+    "aliases": [
+      "binary hex"
+    ],
+    "options": {
+      "input_mode": {
+        "label": "इनपुट प्रकार चुनें",
+        "choices": {
+          "auto": "स्वतः संख्या (0x / 0b / dec) या टेक्स्ट",
+          "dec": "दशमलव पूर्णांक",
+          "hex": "हेक्साडेसिमल",
+          "bin": "बाइनरी",
+          "oct": "ऑक्टल",
+          "utf8": "UTF-8 टेक्स्ट बाइट्स"
+        }
+      }
+    }
+  },
+  "escape-unescape-codec": {
+    "title": "एस्केप व अनएस्केप कोडेक",
+    "subtitle": "JSON, HTML/XML, CSV, Shell और Regex स्ट्रिंग्स एस्केप/अनएस्केप करें",
+    "subGroup": "एन्कोडिंग",
+    "keywords": [
+      "स्ट्रिंग एस्केप"
+    ],
+    "aliases": [
+      "html escape"
+    ],
+    "options": {
+      "flavor": {
+        "label": "फ़ॉर्मेट",
+        "choices": {
+          "json": "JSON स्ट्रिंग",
+          "html": "HTML / XML एंटिटीज़",
+          "csv": "CSV फ़ील्ड",
+          "shell": "POSIX शेल",
+          "regex": "रेगेक्स लिटरल"
+        }
+      },
+      "direction": {
+        "label": "मोड",
+        "choices": {
+          "escape": "एस्केप",
+          "unescape": "अनएस्केप"
+        }
+      }
+    }
+  },
+  "json-minify-sort": {
+    "title": "JSON कुंजी सॉर्टर व फ़्लैटनर",
+    "subtitle": "JSON कुंजियों को क्रमबद्ध करें, मिनिफ़ाई करें या dot.path में फ़्लैट करें",
+    "subGroup": "फ़ॉर्मेट",
+    "keywords": [
+      "JSON सॉर्ट"
+    ],
+    "aliases": [
+      "json sort"
+    ],
+    "options": {
+      "op": {
+        "label": "क्रिया / ऑपरेशन",
+        "choices": {
+          "sort_pretty": "कुंजियाँ सजाएं (सुंदर)",
+          "minify": "कुंजियाँ सजाएं व मिनिफ़ाई",
+          "flatten": "dot.notation में फ़्लैट करें"
+        }
+      }
+    }
+  },
+  "subtitle-srt-vtt": {
+    "title": "SRT / VTT सबटाइटल स्टूडियो",
+    "subtitle": ".srt <-> WebVTT बदलें, समय (+/- ms) खिसकाएं या सादा टेक्स्ट निकालें",
+    "subGroup": "सबटाइटल व सिंक",
+    "keywords": [
+      "सबटाइटल",
+      "कैप्शन"
+    ],
+    "aliases": [
+      "subtitle time shift"
+    ],
+    "options": {
+      "action": {
+        "label": "क्रिया",
+        "choices": {
+          "to_vtt": "SRT → WebVTT (.vtt)",
+          "to_srt": "WebVTT → SRT (.srt)",
+          "plain_text": "समय हटाकर ट्रांसक्रिप्ट बनाएं"
+        }
+      },
+      "shift_ms": {
+        "label": "समय ऑफ़सेट (ms)"
+      }
+    }
+  },
+  "password-strength": {
+    "title": "पासवर्ड मजबूती ऑडिट",
+    "subtitle": "एन्ट्रॉपी, कमज़ोर पैटर्न और ऑफ़लाइन क्रैक प्रतिरोध मापें",
+    "safetyNote": "पासवर्ड FLAG_SECURE के भीतर केवल मेमोरी में जांचा जाता है—इतिहास सेव नहीं होता।",
+    "keywords": [
+      "पासवर्ड जांच"
+    ],
+    "aliases": [
+      "password kitna strong"
+    ],
+    "options": {}
+  },
+  "aes-text-cipher": {
+    "title": "AES-256-GCM टेक्स्ट सिफ़र",
+    "subtitle": "निजी नोट्स को AES-256-GCM और PBKDF2-SHA256 से ऑफ़लाइन एन्क्रिप्ट करें",
+    "safetyNote": "210,000 PBKDF2-HMAC-SHA256 राउंड + रैंडम 12-बाइट नॉनस उपयोग होता है; कुंजी बाद में साफ़ होती है।",
+    "keywords": [
+      "गुप्त नोट",
+      "एन्क्रिप्शन"
+    ],
+    "aliases": [
+      "text lock karo"
+    ],
+    "options": {
+      "mode": {
+        "label": "क्रिया / ऑपरेशन",
+        "choices": {
+          "encrypt": "एन्क्रिप्ट करें",
+          "decrypt": "डिक्रिप्ट करें"
+        }
+      },
+      "passphrase": {
+        "label": "पासफ़्रेज़",
+        "placeholder": "गुप्त पासफ़्रेज़ दर्ज करें"
+      }
+    }
+  },
+  "password-generator": {
+    "title": "पासवर्ड जनरेटर",
+    "subtitle": "एन्ट्रॉपी मापन के साथ CSPRNG मजबूत यादृच्छिक पासवर्ड बनाएं",
+    "keywords": [
+      "नया पासवर्ड"
+    ],
+    "aliases": [
+      "password banao"
+    ],
+    "options": {
+      "length": {
+        "label": "लंबाई"
+      },
+      "count": {
+        "label": "बैच संख्या"
+      },
+      "upper": {
+        "label": "बड़े अक्षर (A–Z)"
+      },
+      "lower": {
+        "label": "छोटे अक्षर (a–z)"
+      },
+      "digits": {
+        "label": "अंक (0–9)"
+      },
+      "symbols": {
+        "label": "प्रतीक (!@#$...)"
+      },
+      "noAmbiguous": {
+        "label": "भ्रामक अक्षर टालें (0O1lI)"
+      }
+    }
+  },
+  "passphrase-generator": {
+    "title": "पासफ़्रेज़ जनरेटर",
+    "subtitle": "याद रखने योग्य कई शब्दों के सुरक्षित पासफ़्रेज़ ऑफ़लाइन बनाएं",
+    "keywords": [
+      "पासफ़्रेज़"
+    ],
+    "aliases": [
+      "passphrase banao"
+    ],
+    "options": {
+      "words": {
+        "label": "शब्द संख्या"
+      },
+      "separator": {
+        "label": "विभाजक",
+        "choices": {
+          "-": "हाइफ़न (-)",
+          ".": "बिंदु (.)",
+          "_": "अंडरस्कोर (_)",
+          " ": "खाली स्थान (Space)"
+        }
+      },
+      "capitalize": {
+        "label": "शब्दों का पहला अक्षर बड़ा करें"
+      },
+      "addDigit": {
+        "label": "रैंडम संख्या जोड़ें"
+      }
+    }
+  },
+  "text-redactor": {
+    "title": "टेक्स्ट PII रिडैक्टर",
+    "subtitle": "ईमेल, फ़ोन, कार्ड, आधार/PAN, IP और कस्टम शब्द स्वतः छुपाएं",
+    "keywords": [
+      "निजी जानकारी छुपाएं"
+    ],
+    "aliases": [
+      "text chupao",
+      "aadhaar redact"
+    ],
+    "options": {
+      "emails": {
+        "label": "ईमेल छुपाएं"
+      },
+      "phones": {
+        "label": "फ़ोन नंबर छुपाएं"
+      },
+      "cards": {
+        "label": "कार्ड नंबर छुपाएं (Luhn)"
+      },
+      "ips": {
+        "label": "IPv4 पते छुपाएं"
+      },
+      "customTerms": {
+        "label": "कस्टम शब्द (कॉमा से अलग)",
+        "placeholder": "उदा. गोपनीय शब्द"
+      },
+      "style": {
+        "label": "मास्क शैली",
+        "choices": {
+          "tag": "[REDACTED]",
+          "blocks": "████████"
+        }
+      }
+    }
+  },
+  "totp-2fa-inspector": {
+    "title": "ऑफ़लाइन 2FA TOTP परीक्षक",
+    "subtitle": "Base32 TOTP या otpauth:// कोड पूरी तरह ऑफ़लाइन जांचें (FLAG_SECURE)",
+    "safetyNote": "FLAG_SECURE सक्रिय है और कुंजियाँ बिना सहेजे अस्थायी मेमोरी में रहती हैं।",
+    "subGroup": "कुंजी व प्रमाणीकरण",
+    "keywords": [
+      "OTP",
+      "2FA जांच"
+    ],
+    "aliases": [
+      "2fa code"
+    ],
+    "options": {}
+  },
+  "shamir-secret-share": {
+    "title": "शमीर सीक्रेट शेयरिंग (M-of-N)",
+    "subtitle": "गुप्त पासफ़्रेज़ को N हिस्सों में बांटें जहाँ K हिस्सों से पुनः प्राप्त हो",
+    "safetyNote": "GF(256) बहुपद गणित व FLAG_SECURE सुरक्षा के साथ स्थानीय रूप से चलता है।",
+    "subGroup": "कुंजी व प्रमाणीकरण",
+    "keywords": [
+      "सीक्रेट बांटें"
+    ],
+    "aliases": [
+      "secret split"
+    ],
+    "options": {
+      "mode": {
+        "label": "क्रिया / ऑपरेशन",
+        "choices": {
+          "split": "सीक्रेट → N हिस्सों में बांटें",
+          "combine": "हिस्से जोड़ें → सीक्रेट पाएं"
+        }
+      },
+      "threshold_k": {
+        "label": "न्यूनतम हिस्से K"
+      },
+      "total_n": {
+        "label": "कुल हिस्से N"
+      }
+    }
+  },
+  "utm-link-cleaner": {
+    "title": "ट्रैकिंग लिंक क्लीनर व UTM",
+    "subtitle": "utm_*, fbclid, igshid ट्रैकर हटाएं या कस्टम UTM लिंक बनाएं",
+    "subGroup": "लिंक व कैप्शन",
+    "keywords": [
+      "लिंक साफ़",
+      "ट्रैकिंग हटाएं"
+    ],
+    "aliases": [
+      "link saaf karo"
+    ],
+    "options": {
+      "mode": {
+        "label": "मोड",
+        "choices": {
+          "clean": "ट्रैकिंग पैरामीटर हटाएं",
+          "build": "कस्टम UTM टैग जोड़ें"
+        }
+      },
+      "utm_source": {
+        "label": "UTM स्रोत (निर्माण मोड)"
+      },
+      "utm_medium": {
+        "label": "UTM माध्यम"
+      },
+      "utm_campaign": {
+        "label": "UTM अभियान"
+      }
+    }
+  },
+  "social-bio-formatter": {
+    "title": "सोशल कैप्शन व बायो फ़ॉर्मेटर",
+    "subtitle": "इंस्टाग्राम/लिंक्डइन की खाली लाइनें सुधारें और बोल्ड/इटैलिक स्टाइल लगाएं",
+    "subGroup": "लिंक व कैप्शन",
+    "keywords": [
+      "बायो स्टाइल",
+      "कैप्शन"
+    ],
+    "aliases": [
+      "insta bio style"
+    ],
+    "options": {
+      "style": {
+        "label": "Unicode शैली",
+        "choices": {
+          "line_breaks": "केवल खाली लाइन ब्रेक साफ़ करें",
+          "sans_bold": "𝐒𝐚𝐧𝐬 𝐁𝐨𝐥𝐝 (Mathematical)",
+          "sans_italic": "𝘚𝘢𝘯𝘴 𝘐𝘵𝘢𝘭𝘪𝘤 (Mathematical)",
+          "mono": "𝙼𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎 (Mathematical)"
+        }
+      }
+    }
+  },
+  "hashtag-dedup-manager": {
+    "title": "हैशटैग क्लीनर व क्रमबद्धक",
+    "subtitle": "#टैग साफ़ करें, डुप्लिकेट हटाएं, सॉर्ट करें व 30 टैग सीमा जांचें",
+    "subGroup": "लिंक व कैप्शन",
+    "keywords": [
+      "हैशटैग",
+      "टैग"
+    ],
+    "aliases": [
+      "hashtag saaf karo"
+    ],
+    "options": {
+      "order": {
+        "label": "क्रम",
+        "choices": {
+          "keep": "मूल क्रम बनाए रखें",
+          "az": "A → Z क्रम",
+          "len": "छोटे → बड़े"
+        }
+      },
+      "cap_30": {
+        "label": "अधिकतम 30 टैग सीमा"
+      }
+    }
+  },
+  "text-diff": {
+    "title": "टेक्स्ट अंतर परीक्षक",
+    "subtitle": "दो टेक्स्ट ब्लॉक की पंक्ति-दर-पंक्ति तुलना करें (जोड़ा/हटाया)",
+    "keywords": [
+      "टेक्स्ट तुलना"
+    ],
+    "aliases": [
+      "do text antar"
+    ],
+    "options": {
+      "ignore_case": {
+        "label": "बड़े/छोटे अक्षर का अंतर नज़रअंदाज़ करें"
+      },
+      "trim_lines": {
+        "label": "पंक्ति का खाली स्थान हटाएं"
+      }
+    }
+  },
+  "find-replace": {
+    "title": "खोजें व बदलें (RE2/J)",
+    "subtitle": "लीनियर-टाइम ReDoS-सुरक्षित रेगेक्स या सटीक टेक्स्ट प्रतिस्थापन",
+    "safetyNote": "बिना बैकपैकिंग हैग के गारंटीड लीनियर-टाइम Google RE2/J द्वारा संचालित।",
+    "keywords": [
+      "खोजें बदलें"
+    ],
+    "aliases": [
+      "shabd badlo"
+    ],
+    "options": {
+      "find_pattern": {
+        "label": "खोज पैटर्न",
+        "placeholder": "शब्द या RE2 रेगेक्स"
+      },
+      "replace_with": {
+        "label": "इससे बदलें",
+        "placeholder": "नया टेक्स्ट ($1 समर्थित)"
+      },
+      "use_regex": {
+        "label": "रेगेक्स मोड (RE2/J)"
+      },
+      "ignore_case": {
+        "label": "अक्षर केस नज़रअंदाज़ करें"
+      }
+    }
+  },
+  "word-counter": {
+    "title": "शब्द व पठन समय गणक",
+    "subtitle": "शब्द, अक्षर, वाक्य, विशिष्ट शब्द और अनुमानित पठन समय गिनें",
+    "keywords": [
+      "शब्द गिनती"
+    ],
+    "aliases": [
+      "shabd gino",
+      "word count"
+    ],
+    "options": {}
+  },
+  "character-counter": {
+    "title": "अक्षर व बाइट गणक",
+    "subtitle": "अक्षर, खाली स्थान, अंक, विराम चिह्न और UTF-8 बाइट गिनें",
+    "keywords": [
+      "अक्षर गिनती"
+    ],
+    "aliases": [
+      "akshar gino"
+    ],
+    "options": {}
+  },
+  "case-converter": {
+    "title": "केस परिवर्तक (Case)",
+    "subtitle": "UPPER, lower, Title, camelCase, snake_case में बदलें",
+    "keywords": [
+      "अक्षर केस"
+    ],
+    "aliases": [
+      "capital small letter"
+    ],
+    "options": {
+      "mode": {
+        "label": "लक्ष्य केस",
+        "choices": {
+          "upper": "UPPERCASE (बड़े अक्षर)",
+          "lower": "lowercase",
+          "title": "Title Case",
+          "sentence": "Sentence case",
+          "camel": "camelCase",
+          "pascal": "PascalCase",
+          "snake": "snake_case",
+          "kebab": "kebab-case",
+          "constant": "CONSTANT_CASE"
+        }
+      }
+    }
+  },
+  "text-cleaner": {
+    "title": "टेक्स्ट क्लीनर",
+    "subtitle": "खाली स्थान छांटें, डुप्लिकेट/खाली पंक्तियाँ हटाएं और Unicode सुधारें",
+    "keywords": [
+      "टेक्स्ट सफ़ाई"
+    ],
+    "aliases": [
+      "text saaf karo"
+    ],
+    "options": {
+      "trimLines": {
+        "label": "हर पंक्ति के किनारे साफ़ करें"
+      },
+      "removeEmpty": {
+        "label": "खाली पंक्तियाँ हटाएं"
+      },
+      "dedupe": {
+        "label": "डुप्लिकेट पंक्तियाँ हटाएं"
+      },
+      "sortAsc": {
+        "label": "पंक्तियाँ A–Z क्रम में सजाएं"
+      },
+      "collapseSpaces": {
+        "label": "अतिरिक्त खाली स्थान घटाएं"
+      },
+      "stripHtml": {
+        "label": "HTML टैग हटाएं"
+      },
+      "normalizeUnicode": {
+        "label": "Unicode नॉर्मलाइज़ करें (NFC)"
+      }
+    }
+  },
+  "markdown-preview": {
+    "title": "Markdown प्रीव्यू",
+    "subtitle": "स्क्रिप्ट व बाहरी इमेज ब्लॉक कर सुरक्षित ऑफ़लाइन Markdown प्रीव्यू",
+    "keywords": [
+      "मार्कडाउन देखें"
+    ],
+    "aliases": [
+      "markdown dekho"
+    ],
+    "options": {}
+  },
+  "slugify-text": {
+    "title": "स्लग व फ़ाइल नाम सैनिटाइज़र",
+    "subtitle": "शीर्षकों (हिन्दी सहित) को URL-सुरक्षित kebab-case या snake_case में बदलें",
+    "subGroup": "सफ़ाई व फ़ॉर्मेट",
+    "keywords": [
+      "स्लग बनाएं",
+      "लिप्यंतरण"
+    ],
+    "aliases": [
+      "hindi slug",
+      "url naam"
+    ],
+    "options": {
+      "sep": {
+        "label": "विभाजक",
+        "choices": {
+          "-": "हाइफ़न (kebab-case)",
+          "_": "अंडरस्कोर (snake_case)"
+        }
+      },
+      "lowercase": {
+        "label": "आउटपुट छोटे अक्षरों में"
+      }
+    }
+  },
+  "sort-dedup-lines": {
+    "title": "लाइन सॉर्टर व डुप्लिकेट रिमूवर",
+    "subtitle": "पंक्तियाँ क्रमबद्ध करें, डुप्लिकेट हटाएं, उलटें या यादृच्छिक मिलाएं",
+    "subGroup": "सफ़ाई व फ़ॉर्मेट",
+    "keywords": [
+      "लाइन सॉर्ट"
+    ],
+    "aliases": [
+      "line sort karo"
+    ],
+    "options": {
+      "mode": {
+        "label": "क्रिया",
+        "choices": {
+          "az": "A → Z क्रम",
+          "za": "Z → A क्रम",
+          "num": "संख्यात्मक क्रम",
+          "len": "लंबाई के अनुसार क्रम",
+          "dedup": "डुप्लिकेट हटाएं (क्रम रखें)",
+          "reverse": "पंक्ति क्रम उलटें",
+          "shuffle": "यादृच्छिक मिलाएं"
+        }
+      },
+      "dedup_first": {
+        "label": "डुप्लिकेट पंक्तियाँ भी हटाएं"
+      },
+      "drop_blank": {
+        "label": "खाली पंक्तियाँ हटाएं"
+      }
+    }
+  },
+  "morse-nato-codec": {
+    "title": "मोर्स व NATO फ़ोनेटिक कोडेक",
+    "subtitle": "टेक्स्ट <-> इंटरनेशनल मोर्स कोड या NATO कॉलसाइन में बदलें",
+    "subGroup": "कोडेक व रूपांतरण",
+    "keywords": [
+      "मोर्स कोड"
+    ],
+    "aliases": [
+      "morse code"
+    ],
+    "options": {
+      "mode": {
+        "label": "रूपांतरण",
+        "choices": {
+          "to_morse": "टेक्स्ट → मोर्स कोड",
+          "from_morse": "मोर्स कोड → टेक्स्ट",
+          "to_nato": "टेक्स्ट → NATO फ़ोनेटिक"
+        }
+      }
+    }
+  },
+  "regex-extract-entities": {
+    "title": "एंटीटी एक्सट्रैक्टर (Email/URL/IP)",
+    "subtitle": "RE2/J रेगेक्स से टेक्स्ट से सभी ईमेल, लिंक, IP और #हैशटैग निकालें",
+    "subGroup": "निकालें व विश्लेषण",
+    "keywords": [
+      "ईमेल निकालें"
+    ],
+    "aliases": [
+      "text se email nikalo"
+    ],
+    "options": {
+      "kind": {
+        "label": "क्या निकालना है",
+        "choices": {
+          "email": "ईमेल पते",
+          "url": "HTTP/HTTPS लिंक",
+          "ipv4": "IPv4 पते",
+          "hashtag": "हैशटैग (#tag)",
+          "number": "संख्याएँ / दशमलव"
+        }
+      },
+      "unique": {
+        "label": "डुप्लिकेट परिणाम हटाएं"
+      }
+    }
+  },
+  "invisible-char-cleaner": {
+    "title": "अदृश्य Unicode व ZWSP ऑडिट",
+    "subtitle": "छिपे हुए zero-width, BOM व दिशा चिह्न पहचानें और साफ़ करें",
+    "subGroup": "सफ़ाई व फ़ॉर्मेट",
+    "keywords": [
+      "छिपे अक्षर"
+    ],
+    "aliases": [
+      "hidden char saaf"
+    ],
+    "options": {}
+  },
+  "similarity-levenshtein": {
+    "title": "टेक्स्ट समानता व संपादन दूरी",
+    "subtitle": "Levenshtein दूरी और शब्द Jaccard ओवरलैप से दो टेक्स्ट की समानता नापें",
+    "subGroup": "निकालें व विश्लेषण",
+    "keywords": [
+      "समानता प्रतिशत"
+    ],
+    "aliases": [
+      "text kitna same"
+    ],
+    "options": {}
+  },
+  "unit-converter": {
+    "title": "इकाई परिवर्तक",
+    "subtitle": "लंबाई, वज़न, तापमान, बाइट्स, गति और क्षेत्रफल का सटीक रूपांतरण",
+    "keywords": [
+      "माप बदलें",
+      "किलो मीटर"
+    ],
+    "aliases": [
+      "meter feet kilo",
+      "unit badlo"
+    ],
+    "options": {
+      "dimension": {
+        "label": "माप श्रेणी",
+        "choices": {
+          "length": "लंबाई",
+          "weight": "वज़न",
+          "temp": "तापमान",
+          "bytes": "डिजिटल बाइट्स",
+          "speed": "गति"
+        }
+      },
+      "fromUnit": {
+        "label": "स्रोत इकाई (जैसे km, kg, C, MB)"
+      }
+    }
+  },
+  "percentage-calculator": {
+    "title": "प्रतिशत व GST/मार्जिन",
+    "subtitle": "BigDecimal द्वारा सटीक प्रतिशत, बढ़ोतरी, छूट और टैक्स गणना",
+    "keywords": [
+      "प्रतिशत",
+      "टैक्स"
+    ],
+    "aliases": [
+      "pratishat nikalo",
+      "percentage"
+    ],
+    "options": {
+      "rate": {
+        "label": "प्रतिशत / टैक्स दर (%)"
+      }
+    }
+  },
+  "qr-generator": {
+    "title": "QR कोड जनरेटर",
+    "subtitle": "URL, टेक्स्ट, हिन्दी या Wi-Fi के लिए साफ ऑफ़लाइन PNG QR कोड बनाएं",
+    "keywords": [
+      "क्यूआर बनाएं"
+    ],
+    "aliases": [
+      "qr code banao"
+    ],
+    "options": {
+      "ecc": {
+        "label": "त्रुटि सुधार स्तर",
+        "choices": {
+          "L": "निम्न (7%)",
+          "M": "मध्यम (15%)",
+          "Q": "चतुर्थक (25%)",
+          "H": "उच्च (30%)"
+        }
+      },
+      "sizePx": {
+        "label": "छवि आकार"
+      }
+    }
+  },
+  "date-diff-workdays": {
+    "title": "तिथि अंतर व कार्यदिवस",
+    "subtitle": "दो तिथियों के बीच कुल दिन, सोम–शुक्र कार्यदिवस और सप्ताह गिनें",
+    "subGroup": "तिथि व समय",
+    "keywords": [
+      "दिन गिनें",
+      "कार्यदिवस"
+    ],
+    "aliases": [
+      "tarikh antar",
+      "din gino"
+    ],
+    "options": {
+      "start_date": {
+        "label": "आरंभ तिथि (YYYY-MM-DD)",
+        "placeholder": "खाली होने पर आज की तिथि"
+      },
+      "end_date": {
+        "label": "अंतिम तिथि (YYYY-MM-DD)",
+        "placeholder": "2026-12-31"
+      }
+    }
+  },
+  "timezone-meeting-planner": {
+    "title": "विश्व घड़ी व टाइमज़ोन मैट्रिक्स",
+    "subtitle": "बिना इंटरनेट वैश्विक IANA समय क्षेत्रों में समय रूपांतरण करें",
+    "subGroup": "तिथि व समय",
+    "keywords": [
+      "समय क्षेत्र"
+    ],
+    "aliases": [
+      "time zone india usa"
+    ],
+    "options": {
+      "source_zone": {
+        "label": "स्रोत समय क्षेत्र ID",
+        "placeholder": "local या UTC"
+      }
+    }
+  },
+  "dpi-aspect-ratio-calc": {
+    "title": "आस्पेक्ट रेशियो व Android DP/PPI",
+    "subtitle": "W×H अनुपात, विकर्ण PPI और px <-> Android dp रूपांतरण करें",
+    "subGroup": "मापन व इकाई",
+    "keywords": [
+      "स्क्रीन DPI"
+    ],
+    "aliases": [
+      "screen ppi dp"
+    ],
+    "options": {
+      "diagonal_in": {
+        "label": "स्क्रीन आकार (इंच, वैकल्पिक)"
+      }
+    }
+  },
+  "bmi-health-metrics": {
+    "title": "BMI व दैनिक ऊर्जा बेसलाइन",
+    "subtitle": "मानक BMI सूचकांक और कैलोरी अनुमान गणना (केवल जानकारी हेतु)",
+    "safetyNote": "केवल सूचनात्मक संदर्भ सूत्र—चिकित्सीय सलाह नहीं।",
+    "subGroup": "मापन व इकाई",
+    "keywords": [
+      "बीएमआई",
+      "कैलोरी"
+    ],
+    "aliases": [
+      "bmi vajan check"
+    ],
+    "options": {
+      "height_cm": {
+        "label": "ऊँचाई (सेमी)"
+      },
+      "age": {
+        "label": "आयु (वर्ष)"
+      },
+      "sex": {
+        "label": "संदर्भ प्रोफ़ाइल",
+        "choices": {
+          "male": "पुरुष सूत्र (+5)",
+          "female": "महिला सूत्र (-161)"
+        }
+      }
+    }
+  },
+  "age-milestone-calc": {
+    "title": "उम्र व दिन माइलस्टोन कैलकुलेटर",
+    "subtitle": "वर्ष/माह/दिन में सटीक उम्र, अगला जन्मदिन व 1,000-दिन माइलस्टोन",
+    "subGroup": "तिथि व समय",
+    "keywords": [
+      "आयु गणना",
+      "जन्मदिन"
+    ],
+    "aliases": [
+      "umar hisab",
+      "age calc"
+    ],
+    "options": {}
+  },
+  "random-dice-picker": {
+    "title": "रैंडम पिकर, पासा व सिक्का",
+    "subtitle": "SecureRandom से सूची चयन, पासा (d6–d100) या सिक्का उछालें",
+    "subGroup": "जनरेटर",
+    "keywords": [
+      "पासा",
+      "लॉटरी चयन"
+    ],
+    "aliases": [
+      "dice coin toss"
+    ],
+    "options": {
+      "mode": {
+        "label": "मोड",
+        "choices": {
+          "list": "इनपुट पंक्तियों से चुनें",
+          "d6": "d6 पासा फेंकें",
+          "d20": "d20 पासा फेंकें",
+          "d100": "d100 पासा फेंकें",
+          "coin": "सिक्का उछालें"
+        }
+      },
+      "count": {
+        "label": "गिनती / बार"
+      }
+    }
+  },
+  "roman-numeral-codec": {
+    "title": "रोमन अंक परिवर्तक",
+    "subtitle": "दशमलव (1–3999) <-> मानक रोमन अंकों में रूपांतरण करें",
+    "subGroup": "मापन व इकाई",
+    "keywords": [
+      "रोमन संख्या"
+    ],
+    "aliases": [
+      "roman ank"
+    ],
+    "options": {}
+  }
+}

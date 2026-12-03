@@ -268,6 +268,7 @@ class TextRedactorEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
     private val emailRegex = Regex("""\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b""")
     private val phoneRegex = Regex("""(?<!\d)(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)|\d{2,4})[\s.-]?\d{3,4}[\s.-]?\d{3,4}(?!\d)""")
     private val cardCandidateRegex = Regex("""\b(?:\d[ -]*?){13,19}\b""")
+    private val aadhaarPanRegex = Regex("""\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b|\b[A-Z]{5}\d{4}[A-Z]\b""")
     private val ipv4Regex = Regex("""\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b""")
 
     override suspend fun validate(input: ToolInput, policy: ResourcePolicy): ValidationResult =
@@ -298,6 +299,10 @@ class TextRedactorEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
                 } else {
                     m.value
                 }
+            }
+            text = aadhaarPanRegex.replace(text) { m ->
+                redactions++
+                if (maskBlock) "█".repeat(m.value.length.coerceIn(8, 14)) else "[GOV_ID_REDACTED]"
             }
         }
         if (opts["ips"] != "false") {

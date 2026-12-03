@@ -1,5 +1,6 @@
 package dev.wrapkit.engines.pure.business
 
+import dev.wrapkit.core.i18n.LocaleNumberNormalizer
 import dev.wrapkit.core.model.ChoiceItem
 import dev.wrapkit.core.model.ColumnProfile
 import dev.wrapkit.core.model.InspectorSection
@@ -50,7 +51,9 @@ class LoanAmortizationEngine : ToolEngine<ToolInput, ToolOutput.TableResult> {
     )
 
     override suspend fun validate(input: ToolInput, policy: ResourcePolicy): ValidationResult {
-        if (input is ToolInput.Text && input.text.isNotBlank() && input.text.trim().toBigDecimalOrNull() == null) {
+        if (input is ToolInput.Text && input.text.isNotBlank() &&
+            LocaleNumberNormalizer.parseBigDecimal(input.text) == null
+        ) {
             return ValidationResult.Invalid("Enter loan principal amount (e.g. 250000).")
         }
         return ValidationResult.Valid
@@ -58,12 +61,14 @@ class LoanAmortizationEngine : ToolEngine<ToolInput, ToolOutput.TableResult> {
 
     override suspend fun execute(input: ToolInput, context: ToolExecutionContext): ToolResult<ToolOutput.TableResult> {
         val principalText = (input as? ToolInput.Text)?.text?.trim()?.takeIf { it.isNotEmpty() } ?: "100000"
-        val principal = principalText.toBigDecimalOrNull()
+        val principal = LocaleNumberNormalizer.parseBigDecimal(principalText, context.localeTag)
             ?: return ToolResult.Failure("Invalid principal.", "INVALID_PRINCIPAL")
         if (principal <= BigDecimal.ZERO) return ToolResult.Failure("Principal must be positive.", "INVALID_PRINCIPAL")
         val opts = extractOptions(input)
-        val annualPct = opts["rate_pct"]?.trim()?.toBigDecimalOrNull() ?: BigDecimal("8.5")
-        val months = (opts["months"]?.toIntOrNull() ?: 60).coerceIn(1, 480)
+        val annualPct = opts["rate_pct"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("8.5")
+        val months = (opts["months"]?.let { LocaleNumberNormalizer.toAsciiDigits(it).toIntOrNull() } ?: 60)
+            .coerceIn(1, 480)
         val monthlyRate = annualPct.divide(BigDecimal("1200"), FIN_MC)
 
         val emi: BigDecimal = if (monthlyRate.compareTo(BigDecimal.ZERO) == 0) {
@@ -133,11 +138,14 @@ class RoiBreakEvenEngine : ToolEngine<ToolInput, ToolOutput.StructuredInspectorR
         context: ToolExecutionContext,
     ): ToolResult<ToolOutput.StructuredInspectorResult> {
         val raw = extractTextPayload(input, context).trim().ifEmpty { "10000" }
-        val fixedCost = raw.toBigDecimalOrNull() ?: return ToolResult.Failure("Enter fixed / initial investment cost.", "INVALID_FIXED")
+        val fixedCost = LocaleNumberNormalizer.parseBigDecimal(raw, context.localeTag)
+            ?: return ToolResult.Failure("Enter fixed / initial investment cost.", "INVALID_FIXED")
         val opts = extractOptions(input)
-        val price = opts["unit_price"]?.toBigDecimalOrNull() ?: BigDecimal("49")
-        val varCost = opts["var_cost"]?.toBigDecimalOrNull() ?: BigDecimal("14")
-        val units = BigDecimal(opts["units_sold"]?.toIntOrNull() ?: 500)
+        val price = opts["unit_price"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("49")
+        val varCost = opts["var_cost"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("14")
+        val units = BigDecimal(opts["units_sold"]?.let { LocaleNumberNormalizer.toAsciiDigits(it).toIntOrNull() } ?: 500)
         val contrib = price.subtract(varCost)
         if (contrib <= BigDecimal.ZERO) return ToolResult.Failure("Unit price must exceed variable cost.", "NEGATIVE_CONTRIBUTION")
 
@@ -195,12 +203,15 @@ class FreelanceHourlyRateEngine : ToolEngine<ToolInput, ToolOutput.StructuredIns
         context: ToolExecutionContext,
     ): ToolResult<ToolOutput.StructuredInspectorResult> {
         val raw = extractTextPayload(input, context).trim().ifEmpty { "90000" }
-        val targetNet = raw.toBigDecimalOrNull() ?: return ToolResult.Failure("Enter target annual take-home income.", "INVALID_INCOME")
+        val targetNet = LocaleNumberNormalizer.parseBigDecimal(raw, context.localeTag)
+            ?: return ToolResult.Failure("Enter target annual take-home income.", "INVALID_INCOME")
         val opts = extractOptions(input)
         val hrsWk = (opts["hours_per_week"]?.toIntOrNull() ?: 30).coerceAtLeast(1)
         val pto = (opts["pto_weeks"]?.toIntOrNull() ?: 4).coerceIn(0, 50)
-        val taxPct = (opts["tax_pct"]?.toBigDecimalOrNull() ?: BigDecimal("25")).coerceIn(BigDecimal.ZERO, BigDecimal("80"))
-        val overhead = opts["overhead_year"]?.toBigDecimalOrNull() ?: BigDecimal("6000")
+        val taxPct = (opts["tax_pct"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("25")).coerceIn(BigDecimal.ZERO, BigDecimal("80"))
+        val overhead = opts["overhead_year"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("6000")
 
         val taxKeepFactor = BigDecimal.ONE.subtract(taxPct.divide(BigDecimal("100"), FIN_MC))
         val grossNeeded = targetNet.divide(taxKeepFactor, FIN_MC).add(overhead)
@@ -268,7 +279,8 @@ class OfflineCustomCurrencyEngine : ToolEngine<ToolInput, ToolOutput.StructuredI
         context: ToolExecutionContext,
     ): ToolResult<ToolOutput.StructuredInspectorResult> {
         val raw = extractTextPayload(input, context).trim().ifEmpty { "100" }
-        val amount = raw.toBigDecimalOrNull() ?: return ToolResult.Failure("Enter a numeric amount to convert.", "INVALID_AMOUNT")
+        val amount = LocaleNumberNormalizer.parseBigDecimal(raw, context.localeTag)
+            ?: return ToolResult.Failure("Enter a numeric amount to convert.", "INVALID_AMOUNT")
         val opts = extractOptions(input)
         val ratesRaw = opts["rates"].orEmpty().ifBlank { "USD=1.00, EUR=0.92, GBP=0.79, INR=84.50, JPY=152.00, CAD=1.40" }
         val rates = linkedMapOf<String, BigDecimal>()
@@ -322,11 +334,15 @@ class SaasMrrChurnEngine : ToolEngine<ToolInput, ToolOutput.TableResult> {
 
     override suspend fun execute(input: ToolInput, context: ToolExecutionContext): ToolResult<ToolOutput.TableResult> {
         val raw = extractTextPayload(input, context).trim().ifEmpty { "25000" }
-        var mrr = raw.toBigDecimalOrNull() ?: return ToolResult.Failure("Enter starting MRR (e.g. 25000).", "INVALID_MRR")
+        var mrr = LocaleNumberNormalizer.parseBigDecimal(raw, context.localeTag)
+            ?: return ToolResult.Failure("Enter starting MRR (e.g. 25000).", "INVALID_MRR")
         val opts = extractOptions(input)
-        val newMrr = opts["new_mrr"]?.toBigDecimalOrNull() ?: BigDecimal("2000")
-        val churn = (opts["churn_pct"]?.toBigDecimalOrNull() ?: BigDecimal("3.0")).divide(BigDecimal("100"), FIN_MC)
-        val exp = (opts["exp_pct"]?.toBigDecimalOrNull() ?: BigDecimal("1.5")).divide(BigDecimal("100"), FIN_MC)
+        val newMrr = opts["new_mrr"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("2000")
+        val churn = (opts["churn_pct"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("3.0")).divide(BigDecimal("100"), FIN_MC)
+        val exp = (opts["exp_pct"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal("1.5")).divide(BigDecimal("100"), FIN_MC)
 
         val headers = listOf("Month", "Starting MRR", "Churned", "Expansion", "New MRR", "Ending MRR", "Run-Rate ARR")
         val rows = mutableListOf<List<String>>()

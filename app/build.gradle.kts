@@ -41,6 +41,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -113,6 +117,7 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":core:i18n"))
     implementation(project(":core:security"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:storage"))

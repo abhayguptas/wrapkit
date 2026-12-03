@@ -6,13 +6,20 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.wrapkit.core.i18n.WrapKitStrings
+import dev.wrapkit.core.model.NumeralMode
 import dev.wrapkit.core.model.ThemeMode
 
 val LocalWrapKitColors = staticCompositionLocalOf { DaylightPaperColors }
 val LocalWrapKitTypography = staticCompositionLocalOf { DefaultWrapKitTypography }
+val LocalWrapKitStrings = staticCompositionLocalOf { WrapKitStrings.forTag("en") }
+val LocalWrapKitNumeralMode = staticCompositionLocalOf { NumeralMode.AUTO }
 
 object WrapKitTheme {
     val colors: WrapKitColors
@@ -20,6 +27,15 @@ object WrapKitTheme {
 
     val typography: WrapKitTypography
         @Composable get() = LocalWrapKitTypography.current
+
+    val strings: WrapKitStrings
+        @Composable get() = LocalWrapKitStrings.current
+
+    val languageTag: String
+        @Composable get() = LocalWrapKitStrings.current.languageTag
+
+    val numeralMode: NumeralMode
+        @Composable get() = LocalWrapKitNumeralMode.current
 }
 
 /**
@@ -53,6 +69,8 @@ enum class WrapKitWindowWidthClass {
 @Composable
 fun WrapKitTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    languageTag: String = "system",
+    numeralMode: NumeralMode = NumeralMode.AUTO,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -62,6 +80,10 @@ fun WrapKitTheme(
         ThemeMode.AMOLED -> PureAmoledColors
         ThemeMode.SYSTEM -> if (systemDark) ObsidianStudioColors else DaylightPaperColors
     }
+
+    val strings = remember(languageTag) { WrapKitStrings.forTag(languageTag) }
+    val typography = remember(strings.languageTag) { wrapKitTypographyFor(strings.languageTag) }
+    val layoutDirection = if (strings.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     val materialScheme = if (colors.isDark) {
         darkColorScheme(
@@ -93,7 +115,10 @@ fun WrapKitTheme(
 
     CompositionLocalProvider(
         LocalWrapKitColors provides colors,
-        LocalWrapKitTypography provides DefaultWrapKitTypography,
+        LocalWrapKitTypography provides typography,
+        LocalWrapKitStrings provides strings,
+        LocalWrapKitNumeralMode provides numeralMode,
+        LocalLayoutDirection provides layoutDirection,
     ) {
         MaterialTheme(
             colorScheme = materialScheme,

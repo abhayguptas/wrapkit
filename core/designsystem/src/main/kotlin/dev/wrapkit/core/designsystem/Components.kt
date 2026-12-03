@@ -93,10 +93,11 @@ fun WrapKitLogoMark(
     size: Dp = 32.dp,
 ) {
     val strokeColor = WrapKitTheme.colors.ink
+    val cdLogo = WrapKitTheme.strings.text("cd.logo")
     Canvas(
         modifier = modifier
             .size(size)
-            .semantics { contentDescription = "WrapKit logo" },
+            .semantics { contentDescription = cdLogo },
     ) {
         val w = this.size.width
         val h = this.size.height
@@ -290,7 +291,7 @@ fun CategoryTileIcon(
     ) {
         Icon(
             imageVector = category.iconVector(),
-            contentDescription = category.title,
+            contentDescription = WrapKitTheme.strings.categoryTitle(category),
             tint = category.onAccentInk(),
             modifier = Modifier.size(size * 0.56f),
         )
@@ -331,7 +332,7 @@ fun NetworkIsolationPill(
                     .background(colors.emerald),
             )
             Text(
-                text = "LOCAL · 0 UPLOADS",
+                text = WrapKitTheme.strings.text("pill.local_zero_uploads"),
                 style = WrapKitTheme.typography.monoTag,
                 color = colors.ink,
                 maxLines = 1,
@@ -485,7 +486,7 @@ fun WrapKitOverlayDialog(
                         modifier = Modifier.size(34.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close", tint = colors.ink, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = WrapKitTheme.strings.text("search.close"), tint = colors.ink, modifier = Modifier.size(16.dp))
                         }
                     }
                 }

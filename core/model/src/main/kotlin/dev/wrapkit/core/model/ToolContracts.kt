@@ -217,6 +217,8 @@ interface ToolExecutionContext {
     val workspace: EphemeralJobWorkspace
     val progress: ProgressReporter
     val policy: ResourcePolicy
+    val localeTag: String get() = "en"
+    val numeralMode: NumeralMode get() = NumeralMode.AUTO
     fun checkCancelled()
 }
 

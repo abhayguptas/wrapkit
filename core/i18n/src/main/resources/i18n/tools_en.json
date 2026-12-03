@@ -1,0 +1,3248 @@
+{
+  "zip-creator": {
+    "title": "ZIP Archive Creator",
+    "subtitle": "Package selected local files into a compressed .zip archive cleanly",
+    "keywords": [
+      "zip",
+      "compress",
+      "archive",
+      "bundle",
+      "files"
+    ],
+    "aliases": [],
+    "options": {
+      "level": {
+        "label": "Compression Level",
+        "choices": {
+          "0": "Store (0)",
+          "6": "Balanced (6)",
+          "9": "Maximum (9)"
+        }
+      }
+    }
+  },
+  "zip-inspector": {
+    "title": "ZIP Archive Inspector",
+    "subtitle": "List archive entries, check compression ratios, and detect Zip-Slip/Bombs",
+    "safetyNote": "Audits paths and compressed sizes before extraction to block Zip-Slip & Zip-Bombs.",
+    "keywords": [
+      "zip",
+      "inspect",
+      "list",
+      "zip slip",
+      "zip bomb",
+      "security"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "zip-extractor": {
+    "title": "Safe ZIP Extractor",
+    "subtitle": "Extract ZIP contents via ZipSecurityGuard (Zip-Slip & Zip-Bomb protected)",
+    "safetyNote": "Every path is canonicalized inside an isolated sandbox and extraction stops automatically on high compression bombs.",
+    "keywords": [
+      "unzip",
+      "extract",
+      "zip",
+      "archive",
+      "safe"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "file-compare": {
+    "title": "Binary File Compare",
+    "subtitle": "Compare two files byte-for-byte using streaming SHA-256 and offset search",
+    "keywords": [
+      "compare",
+      "binary",
+      "diff",
+      "checksum",
+      "identical",
+      "file"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "pdf-invoice-generator": {
+    "title": "Offline PDF Invoice Builder",
+    "subtitle": "Turn line items (Item, Qty, Price) into a clean printable A4 PDF invoice",
+    "keywords": [
+      "invoice",
+      "pdf",
+      "receipt",
+      "billing",
+      "business"
+    ],
+    "aliases": [],
+    "options": {
+      "invoice_no": {
+        "label": "Invoice #"
+      },
+      "seller": {
+        "label": "From / Business Name"
+      },
+      "client": {
+        "label": "Bill To / Client"
+      },
+      "tax_rate": {
+        "label": "Tax Rate (%)"
+      },
+      "currency": {
+        "label": "Currency",
+        "choices": {
+          "$": "$ USD",
+          "€": "€ EUR",
+          "£": "£ GBP",
+          "₹": "₹ INR"
+        }
+      }
+    }
+  },
+  "pdf-text-extractor": {
+    "title": "PDF Text & Metadata",
+    "subtitle": "Extract searchable text layers and inspect PDF info dictionary offline",
+    "keywords": [
+      "pdf",
+      "text",
+      "extract",
+      "metadata",
+      "reader",
+      "info"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "pdf-organizer": {
+    "title": "PDF Page Organizer",
+    "subtitle": "Rotate pages, reverse order, or delete unwanted pages locally",
+    "keywords": [
+      "rotate",
+      "reverse",
+      "delete",
+      "pages",
+      "organize",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {
+      "rotate": {
+        "label": "Rotate All Pages",
+        "choices": {
+          "0": "No Rotation",
+          "90": "90° CW",
+          "180": "180°",
+          "270": "270°"
+        }
+      },
+      "reverse": {
+        "label": "Reverse page order"
+      },
+      "delete_pages": {
+        "label": "Delete Pages (1-based)",
+        "placeholder": "e.g. 2, 4"
+      }
+    }
+  },
+  "pdf-watermark": {
+    "title": "PDF Watermark Stamp",
+    "subtitle": "Apply diagonal translucent vector watermark text to every PDF page",
+    "keywords": [
+      "watermark",
+      "stamp",
+      "confidential",
+      "draft",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {
+      "stamp": {
+        "label": "Watermark Text",
+        "placeholder": "DRAFT / CONFIDENTIAL"
+      },
+      "opacity": {
+        "label": "Opacity"
+      }
+    }
+  },
+  "pdf-compressor": {
+    "title": "PDF Size Compressor",
+    "subtitle": "Shrink heavy scanned or image-rich PDFs via bounded DPI & JPEG compression",
+    "keywords": [
+      "compress",
+      "shrink",
+      "reduce",
+      "size",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {
+      "preset": {
+        "label": "Compression Preset",
+        "choices": {
+          "compact": "Small (110 DPI, 65%)",
+          "balanced": "Balanced (144 DPI, 78%)",
+          "high": "Crisp (192 DPI, 86%)"
+        }
+      }
+    }
+  },
+  "pdf-protect": {
+    "title": "PDF Password Protect",
+    "subtitle": "Encrypt a PDF with AES-256 password lock or remove known protection",
+    "safetyNote": "Applies AES-256 PDF Standard Security Handler offline. Passwords are never saved to history.",
+    "keywords": [
+      "encrypt",
+      "password",
+      "lock",
+      "unlock",
+      "aes256",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Action",
+        "choices": {
+          "encrypt": "Lock with AES-256",
+          "unlock": "Unlock PDF"
+        }
+      },
+      "password": {
+        "label": "PDF Password",
+        "placeholder": "Enter passphrase"
+      }
+    }
+  },
+  "pdf-strip-metadata": {
+    "title": "Remove PDF Metadata",
+    "subtitle": "Scrub Author, Software, Creator, and XMP metadata packets locally",
+    "keywords": [
+      "strip",
+      "remove",
+      "metadata",
+      "xmp",
+      "author",
+      "privacy",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "file-inspector": {
+    "title": "File Inspector & Hex",
+    "subtitle": "Magic-byte signature, MIME check, Shannon entropy, SHA-256, and hex header",
+    "keywords": [
+      "file",
+      "magic bytes",
+      "hex",
+      "sha256",
+      "entropy",
+      "signature"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "qr-scanner": {
+    "title": "Offline QR & Barcode Scanner",
+    "subtitle": "Scan live with camera or decode QR codes from local images",
+    "keywords": [
+      "qr",
+      "scan",
+      "camera",
+      "barcode",
+      "decode"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "image-compressor": {
+    "title": "Image Compressor",
+    "subtitle": "Shrink JPEG and WebP file size with live preview and dimension cap",
+    "keywords": [
+      "compress",
+      "shrink",
+      "image",
+      "jpg",
+      "webp",
+      "size"
+    ],
+    "aliases": [],
+    "options": {
+      "quality": {
+        "label": "Quality"
+      },
+      "format": {
+        "label": "Format",
+        "choices": {
+          "webp": "WebP (Smallest)",
+          "jpg": "JPEG (Universal)"
+        }
+      },
+      "maxDimension": {
+        "label": "Max Edge"
+      }
+    }
+  },
+  "image-resizer": {
+    "title": "Image Resizer",
+    "subtitle": "Resize by percentage or exact width/height with aspect-ratio lock",
+    "keywords": [
+      "resize",
+      "scale",
+      "dimensions",
+      "pixels",
+      "width",
+      "height"
+    ],
+    "aliases": [],
+    "options": {
+      "scalePct": {
+        "label": "Scale Percentage"
+      },
+      "targetWidth": {
+        "label": "Exact Width px (optional)",
+        "placeholder": "Leave empty to use %"
+      },
+      "format": {
+        "label": "Output Format",
+        "choices": {
+          "png": "PNG",
+          "jpg": "JPEG",
+          "webp": "WebP"
+        }
+      }
+    }
+  },
+  "image-converter": {
+    "title": "Image Converter",
+    "subtitle": "Convert locally between PNG, JPEG, and WebP formats",
+    "keywords": [
+      "convert",
+      "png",
+      "jpeg",
+      "jpg",
+      "webp"
+    ],
+    "aliases": [],
+    "options": {
+      "format": {
+        "label": "Convert To",
+        "choices": {
+          "png": "PNG (Lossless)",
+          "jpg": "JPEG",
+          "webp": "WebP"
+        }
+      },
+      "quality": {
+        "label": "Quality (JPEG/WebP)"
+      }
+    }
+  },
+  "exif-privacy": {
+    "title": "EXIF Viewer & Stripper",
+    "subtitle": "Inspect camera/GPS/device metadata and strip sensitive tags cleanly",
+    "keywords": [
+      "exif",
+      "gps",
+      "location",
+      "metadata",
+      "privacy",
+      "remove"
+    ],
+    "aliases": [],
+    "options": {
+      "preserveOrientation": {
+        "label": "Keep display rotation only"
+      }
+    }
+  },
+  "image-studio": {
+    "title": "Photo Transform & Filter",
+    "subtitle": "Rotate, flip, aspect-crop, and apply B&W/contrast tones offline",
+    "keywords": [
+      "photo",
+      "edit",
+      "rotate",
+      "flip",
+      "crop",
+      "filter",
+      "noir"
+    ],
+    "aliases": [],
+    "options": {
+      "rotate": {
+        "label": "Rotation",
+        "choices": {
+          "0": "0°",
+          "90": "90°",
+          "180": "180°",
+          "270": "270°"
+        }
+      },
+      "flip_h": {
+        "label": "Flip Horizontal"
+      },
+      "aspect": {
+        "label": "Crop Aspect",
+        "choices": {
+          "original": "Original",
+          "1:1": "1:1 Square",
+          "4:5": "4:5 Portrait",
+          "16:9": "16:9 Wide"
+        }
+      },
+      "filter": {
+        "label": "Tone Filter",
+        "choices": {
+          "none": "Original",
+          "bw": "B&W Noir",
+          "contrast": "Punch Contrast",
+          "warm": "Warm Paper"
+        }
+      }
+    }
+  },
+  "image-blur-pixelate": {
+    "title": "Image Privacy Pixelate",
+    "subtitle": "Mask sensitive strips or full photos cleanly using irreversible block pixelation",
+    "safetyNote": "Pixelation averages coarse blocks over original pixels before encoding a fresh PNG with metadata stripped.",
+    "keywords": [
+      "pixelate",
+      "blur",
+      "redact",
+      "censor",
+      "mask",
+      "privacy",
+      "face"
+    ],
+    "aliases": [],
+    "options": {
+      "region": {
+        "label": "Mask Region",
+        "choices": {
+          "center": "Center Band (40%)",
+          "top": "Top Strip (30%)",
+          "bottom": "Bottom Strip (30%)",
+          "full": "Full Image"
+        }
+      },
+      "block": {
+        "label": "Block Size"
+      }
+    }
+  },
+  "batch-image-optimize": {
+    "title": "Batch Image Optimizer",
+    "subtitle": "Compress & resize dozens of local photos in one offline run",
+    "keywords": [
+      "batch",
+      "compress",
+      "optimize",
+      "multiple",
+      "images"
+    ],
+    "aliases": [],
+    "options": {
+      "quality": {
+        "label": "Quality"
+      },
+      "format": {
+        "label": "Output Format",
+        "choices": {
+          "webp": "WebP",
+          "jpg": "JPEG"
+        }
+      }
+    }
+  },
+  "image-palette-extractor": {
+    "title": "Palette from Image",
+    "subtitle": "Extract dominant color swatches (HEX & RGB) from photos offline",
+    "keywords": [
+      "palette",
+      "colors",
+      "dominant",
+      "extract",
+      "hex",
+      "swatch",
+      "image"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "social-frame-studio": {
+    "title": "Social Screenshot Studio",
+    "subtitle": "Frame screenshots & photos into 1:1, 4:5, 9:16, or 16:9 social studio presets",
+    "keywords": [
+      "social",
+      "screenshot",
+      "studio",
+      "instagram",
+      "story",
+      "frame",
+      "mockup"
+    ],
+    "aliases": [],
+    "options": {
+      "preset": {
+        "label": "Canvas Preset",
+        "choices": {
+          "square": "Square 1080×1080",
+          "portrait": "IG Portrait 1080×1350",
+          "story": "Story 1080×1920",
+          "wide": "Wide 1600×900"
+        }
+      },
+      "backdrop": {
+        "label": "Studio Backdrop",
+        "choices": {
+          "paper": "Warm Paper",
+          "obsidian": "Obsidian Ink",
+          "yellow": "Studio Yellow",
+          "pine": "Botanical Pine"
+        }
+      },
+      "padding": {
+        "label": "Padding"
+      }
+    }
+  },
+  "media-inspector": {
+    "title": "Audio & Video Inspector",
+    "subtitle": "Inspect tracks, codecs, resolution, FPS, bitrate, and location tags locally",
+    "keywords": [
+      "video",
+      "audio",
+      "codec",
+      "metadata",
+      "fps",
+      "bitrate",
+      "location"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "video-studio": {
+    "title": "Video Trim & Compress",
+    "subtitle": "Trim duration, downscale resolution (480p/720p/1080p), rotate, or mute audio offline",
+    "safetyNote": "Transcodes strictly on-device via AndroidX Media3 hardware/codec pipelines with zero uploads.",
+    "keywords": [
+      "video",
+      "trim",
+      "compress",
+      "resize",
+      "rotate",
+      "mute",
+      "mp4",
+      "media3"
+    ],
+    "aliases": [],
+    "options": {
+      "height": {
+        "label": "Max Resolution Height",
+        "choices": {
+          "orig": "Keep Original",
+          "1080": "1080p HD",
+          "720": "720p Compact",
+          "480": "480p Small"
+        }
+      },
+      "rotate": {
+        "label": "Rotate Video",
+        "choices": {
+          "0": "0°",
+          "90": "90°",
+          "180": "180°",
+          "270": "270°"
+        }
+      },
+      "start_sec": {
+        "label": "Trim Start (sec)",
+        "placeholder": "0"
+      },
+      "end_sec": {
+        "label": "Trim End (sec, blank = full)",
+        "placeholder": "e.g. 15"
+      },
+      "mute": {
+        "label": "Mute / Remove audio track"
+      }
+    }
+  },
+  "audio-extract-trim": {
+    "title": "Audio Extractor & Trimmer",
+    "subtitle": "Extract AAC audio from video or trim audio clips offline cleanly",
+    "keywords": [
+      "audio",
+      "extract",
+      "m4a",
+      "aac",
+      "mp3",
+      "trim",
+      "music"
+    ],
+    "aliases": [],
+    "options": {
+      "start_sec": {
+        "label": "Trim Start (sec)",
+        "placeholder": "0"
+      },
+      "end_sec": {
+        "label": "Trim End (sec, blank = full)",
+        "placeholder": "e.g. 30"
+      }
+    }
+  },
+  "video-frame-grab": {
+    "title": "Video Frame Extractor",
+    "subtitle": "Capture a clean metadata-free PNG frame at any second of a video",
+    "keywords": [
+      "frame",
+      "screenshot",
+      "thumbnail",
+      "grab",
+      "video",
+      "png"
+    ],
+    "aliases": [],
+    "options": {
+      "timestamp_sec": {
+        "label": "Timestamp (seconds)",
+        "placeholder": "e.g. 2.5"
+      }
+    }
+  },
+  "media-strip-metadata": {
+    "title": "Strip Video/Audio Metadata",
+    "subtitle": "Losslessly remux MP4/M4A containers to scrub GPS, camera tags, and creation atoms",
+    "safetyNote": "Copies encoded media frames directly into a brand-new MP4/M4A container with zero quality loss, dropping GPS location and device atoms.",
+    "keywords": [
+      "strip",
+      "metadata",
+      "gps",
+      "privacy",
+      "remux",
+      "video",
+      "audio",
+      "mp4"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "merge-pdf": {
+    "title": "Merge PDF",
+    "subtitle": "Combine multiple PDF documents in order locally",
+    "keywords": [
+      "merge",
+      "combine",
+      "join",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "split-pdf": {
+    "title": "Split & Extract PDF",
+    "subtitle": "Extract selected pages or ranges (e.g. 1-3, 5) into a new PDF",
+    "keywords": [
+      "split",
+      "extract",
+      "pages",
+      "range",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {
+      "ranges": {
+        "label": "Page Ranges (1-based)",
+        "placeholder": "e.g. 1-3, 5, 8"
+      }
+    }
+  },
+  "images-to-pdf": {
+    "title": "Images to PDF",
+    "subtitle": "Combine one or more photos into a crisp A4 or fit-to-image PDF",
+    "keywords": [
+      "images to pdf",
+      "scan",
+      "photos",
+      "pdf",
+      "combine"
+    ],
+    "aliases": [],
+    "options": {
+      "pageSize": {
+        "label": "Page Size",
+        "choices": {
+          "a4": "A4 (Fit with margin)",
+          "fit": "Exact Image Size"
+        }
+      }
+    }
+  },
+  "pdf-redact": {
+    "title": "Secure PDF Redactor",
+    "subtitle": "Permanently scrub matching text/PII, flatten pages, and verify zero recovery",
+    "safetyNote": "Unlike visual black boxes, this regenerates a brand-new flattened PDF with underlying text operators, comments, form fields, hidden OCG layers, XMP, and incremental history completely purged and audited.",
+    "keywords": [
+      "redact",
+      "redaction",
+      "censor",
+      "scrub",
+      "pii",
+      "flatten",
+      "pdf",
+      "security"
+    ],
+    "aliases": [],
+    "options": {
+      "terms": {
+        "label": "Custom Terms to Redact (comma-separated)",
+        "placeholder": "e.g. John Doe, ACCT-1234, Confidential"
+      },
+      "redact_emails": {
+        "label": "Auto-redact email addresses"
+      },
+      "redact_phones": {
+        "label": "Auto-redact phone numbers"
+      },
+      "redact_ids": {
+        "label": "Auto-redact SSN / card numbers"
+      },
+      "region_band": {
+        "label": "Extra Blackout Band",
+        "choices": {
+          "none": "None",
+          "top": "Top Header (20%)",
+          "bottom": "Bottom Footer (20%)"
+        }
+      },
+      "fidelity": {
+        "label": "Rasterization Fidelity",
+        "choices": {
+          "150": "Compact (150 DPI)",
+          "200": "Standard Print (200 DPI)",
+          "260": "High Crisp (260 DPI)"
+        }
+      }
+    }
+  },
+  "file-checksum-verify": {
+    "title": "Checksum Verifier",
+    "subtitle": "Verify a local file against pasted SHA-256, SHA-512, MD5, or CRC32 digests",
+    "subGroup": "Checksums & Diff",
+    "keywords": [
+      "checksum",
+      "verify",
+      "sha256",
+      "md5",
+      "crc32",
+      "integrity"
+    ],
+    "aliases": [],
+    "options": {
+      "expected": {
+        "label": "Expected Hash (optional)",
+        "placeholder": "Paste hex digest or SHA256SUMS line"
+      }
+    }
+  },
+  "duplicate-file-finder": {
+    "title": "Duplicate File Detector",
+    "subtitle": "Compare multi-selected files by byte size and SHA-256 to flag exact copies",
+    "subGroup": "Archives & Cleanup",
+    "keywords": [
+      "duplicate",
+      "dedup",
+      "identical",
+      "sha256",
+      "files"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "zip-tree-viewer": {
+    "title": "ZIP Directory Tree",
+    "subtitle": "Build a clean hierarchical ASCII tree and file-extension size audit of any ZIP",
+    "subGroup": "Archives & Cleanup",
+    "keywords": [
+      "zip",
+      "tree",
+      "directory",
+      "structure",
+      "archive"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "line-ending-bom-fixer": {
+    "title": "Line Ending & BOM Normalizer",
+    "subtitle": "Audit UTF-8 BOMs and convert CRLF <-> LF line endings on code/text files cleanly",
+    "subGroup": "Archives & Cleanup",
+    "keywords": [
+      "crlf",
+      "lf",
+      "bom",
+      "utf8",
+      "line ending",
+      "unix",
+      "windows"
+    ],
+    "aliases": [],
+    "options": {
+      "eol": {
+        "label": "Target Line Ending",
+        "choices": {
+          "lf": "LF (Unix / Android / macOS)",
+          "crlf": "CRLF (Windows)"
+        }
+      },
+      "strip_bom": {
+        "label": "Remove UTF-8 BOM (EF BB BF)"
+      },
+      "trim_trailing": {
+        "label": "Trim trailing whitespace"
+      }
+    }
+  },
+  "batch-rename-preview": {
+    "title": "Batch File Renamer & Zipper",
+    "subtitle": "Apply prefix, numbering (001_), and RE2/J regex renaming into a renamed ZIP",
+    "subGroup": "Archives & Cleanup",
+    "keywords": [
+      "rename",
+      "batch",
+      "prefix",
+      "sequence",
+      "regex",
+      "zip"
+    ],
+    "aliases": [],
+    "options": {
+      "prefix": {
+        "label": "Prefix",
+        "placeholder": "e.g. scan_"
+      },
+      "find_regex": {
+        "label": "RE2/J Find Pattern (optional)",
+        "placeholder": "e.g. \\\\s+"
+      },
+      "replace_with": {
+        "label": "Replace With",
+        "placeholder": "_"
+      },
+      "add_index": {
+        "label": "Append 3-digit counter (_001)"
+      }
+    }
+  },
+  "pdf-draw-sign": {
+    "title": "Draw & Sign PDF",
+    "subtitle": "Sketch a handwritten signature directly on-device and stamp vector ink onto a PDF",
+    "subGroup": "Annotate & Sign",
+    "keywords": [
+      "sign",
+      "signature",
+      "draw",
+      "ink",
+      "pdf",
+      "contract"
+    ],
+    "aliases": [],
+    "options": {
+      "page_num": {
+        "label": "Page Number"
+      },
+      "corner": {
+        "label": "Placement Position",
+        "choices": {
+          "bottom_right": "Bottom Right",
+          "bottom_left": "Bottom Left",
+          "bottom_center": "Bottom Center"
+        }
+      },
+      "width_pt": {
+        "label": "Signature Width (pt)"
+      }
+    }
+  },
+  "pdf-page-numbers": {
+    "title": "PDF Page Numbers & Bates",
+    "subtitle": "Add vector page numbering or sequential Bates stamps across every PDF page",
+    "subGroup": "Annotate & Sign",
+    "keywords": [
+      "page number",
+      "bates",
+      "pdf",
+      "footer",
+      "header"
+    ],
+    "aliases": [],
+    "options": {
+      "format": {
+        "label": "Label Style",
+        "choices": {
+          "page_of": "Page 1 of N",
+          "num_only": "1 / N",
+          "bates": "Bates Prefix-0001"
+        }
+      },
+      "prefix": {
+        "label": "Bates Prefix",
+        "placeholder": "DOC"
+      }
+    }
+  },
+  "pdf-extract-images": {
+    "title": "Extract PDF Images",
+    "subtitle": "Dump embedded raster image objects out of a PDF directly to PNG + ZIP",
+    "subGroup": "Extract & Convert",
+    "keywords": [
+      "extract",
+      "images",
+      "pdf",
+      "dump",
+      "pictures"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "pdf-nup-sheet": {
+    "title": "PDF 2-Up / 4-Up Handout",
+    "subtitle": "Combine 2 or 4 pages onto a single A4 sheet for compact printing",
+    "subGroup": "Organize & Compress",
+    "keywords": [
+      "nup",
+      "2-up",
+      "4-up",
+      "handout",
+      "booklet",
+      "print",
+      "pdf"
+    ],
+    "aliases": [],
+    "options": {
+      "layout": {
+        "label": "Pages per Sheet",
+        "choices": {
+          "2": "2-Up Landscape",
+          "4": "4-Up Portrait (2×2)"
+        }
+      }
+    }
+  },
+  "html-markdown-to-pdf": {
+    "title": "Markdown / HTML to PDF",
+    "subtitle": "Convert clean Markdown headings, bullets & code or sanitized text into A4 PDF",
+    "subGroup": "Extract & Convert",
+    "keywords": [
+      "markdown",
+      "html",
+      "pdf",
+      "render",
+      "document",
+      "export"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "file-aes-encryptor": {
+    "title": "File Vault AES-256-GCM",
+    "subtitle": "Encrypt or decrypt any local file via PBKDF2-SHA256 + AES-256-GCM (.wkitenc)",
+    "safetyNote": "FLAG_SECURE is locked active. Uses PBKDF2-HMAC-SHA256 (210,000 iterations) + 12-byte GCM nonce.",
+    "subGroup": "File Encryption",
+    "keywords": [
+      "encrypt",
+      "decrypt",
+      "aes",
+      "gcm",
+      "pbkdf2",
+      "password",
+      "file"
+    ],
+    "aliases": [],
+    "options": {
+      "passphrase": {
+        "label": "Encryption / Decryption Passphrase",
+        "placeholder": "Enter strong passphrase"
+      }
+    }
+  },
+  "pem-cert-inspector": {
+    "title": "X.509 SSL Certificate Inspector",
+    "subtitle": "Decode pasted .pem or local .crt/.cer certificates offline (Subject, SANs, SHA-256)",
+    "subGroup": "Keys & Auth",
+    "keywords": [
+      "x509",
+      "ssl",
+      "tls",
+      "pem",
+      "crt",
+      "certificate",
+      "asn1"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "video-crop-aspect": {
+    "title": "Video Aspect Crop (9:16 / 1:1)",
+    "subtitle": "Center-crop local video clips to 9:16 Reels, 1:1 Square, 4:5 Portrait, or 16:9",
+    "subGroup": "Video Editing",
+    "keywords": [
+      "video",
+      "crop",
+      "aspect",
+      "reels",
+      "shorts",
+      "square",
+      "9:16"
+    ],
+    "aliases": [],
+    "options": {
+      "ratio": {
+        "label": "Target Aspect Ratio",
+        "choices": {
+          "9:16": "9:16 Vertical (Reels/Shorts)",
+          "1:1": "1:1 Square",
+          "4:5": "4:5 Portrait Post",
+          "16:9": "16:9 Widescreen"
+        }
+      },
+      "mute": {
+        "label": "Mute audio track"
+      }
+    }
+  },
+  "video-speed": {
+    "title": "Video Speed (0.5× – 2.0×)",
+    "subtitle": "Speed up or slow down MP4/MOV clips on-device using Media3 + Sonic pitch lock",
+    "subGroup": "Video Editing",
+    "keywords": [
+      "speed",
+      "slowmo",
+      "timelapse",
+      "fast",
+      "video"
+    ],
+    "aliases": [],
+    "options": {
+      "speed": {
+        "label": "Playback Speed",
+        "choices": {
+          "0.5": "0.5× Half Speed",
+          "0.75": "0.75× Slower",
+          "1.25": "1.25× Crisp",
+          "1.5": "1.5× Fast",
+          "2.0": "2.0× Double Speed"
+        }
+      },
+      "mute": {
+        "label": "Mute audio track"
+      }
+    }
+  },
+  "video-to-gif": {
+    "title": "Video to Animated GIF",
+    "subtitle": "Convert a video clip window into a looping GIF89a purely on-device",
+    "subGroup": "Video Editing",
+    "keywords": [
+      "gif",
+      "animated",
+      "loop",
+      "video",
+      "meme"
+    ],
+    "aliases": [],
+    "options": {
+      "duration_sec": {
+        "label": "Clip Length (sec)"
+      },
+      "fps": {
+        "label": "Frame Rate (FPS)"
+      },
+      "width_px": {
+        "label": "Output Width (px)"
+      }
+    }
+  },
+  "audio-gain-fade": {
+    "title": "Audio Normalize, Gain & Fade",
+    "subtitle": "Normalize peak dBFS, boost/cut gain, apply smooth fades, and export 16-bit WAV",
+    "subGroup": "Audio DSP",
+    "keywords": [
+      "audio",
+      "normalize",
+      "gain",
+      "fade",
+      "wav",
+      "volume"
+    ],
+    "aliases": [],
+    "options": {
+      "normalize": {
+        "label": "Peak Normalize (-1 dBFS)"
+      },
+      "gain_db": {
+        "label": "Extra Gain (dB)"
+      },
+      "fade_sec": {
+        "label": "Fade-In & Fade-Out (sec)"
+      }
+    }
+  },
+  "audio-waveform": {
+    "title": "Audio Waveform & Loudness",
+    "subtitle": "Visualize peak/RMS waveform bars and measure dBFS loudness offline",
+    "subGroup": "Audio DSP",
+    "keywords": [
+      "waveform",
+      "audio",
+      "spectrogram",
+      "loudness",
+      "dbfs",
+      "rms"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "social-grid-splitter": {
+    "title": "Social 3×3 Grid & Carousel",
+    "subtitle": "Slice a high-res photo into crisp 3×3 grid squares or multi-slide carousel panes",
+    "subGroup": "Grids & Layouts",
+    "keywords": [
+      "grid",
+      "instagram",
+      "3x3",
+      "carousel",
+      "split",
+      "tiles"
+    ],
+    "aliases": [],
+    "options": {
+      "layout": {
+        "label": "Grid Layout",
+        "choices": {
+          "3x3": "3 × 3 Profile Grid (9 tiles)",
+          "3x2": "3 × 2 Banner Grid (6 tiles)",
+          "3x1": "3 × 1 Banner Row (3 tiles)",
+          "carousel_4": "4-Slide Seamless Carousel"
+        }
+      }
+    }
+  },
+  "social-safe-zone": {
+    "title": "Reels & Shorts Safe-Zone",
+    "subtitle": "Check whether UI buttons and captions cover key text on vertical 9:16 covers",
+    "subGroup": "Grids & Layouts",
+    "keywords": [
+      "safe zone",
+      "reels",
+      "shorts",
+      "tiktok",
+      "overlay",
+      "vertical"
+    ],
+    "aliases": [],
+    "options": {
+      "platform": {
+        "label": "Platform Chrome Guide",
+        "choices": {
+          "reels": "Instagram Reels",
+          "shorts": "YouTube Shorts",
+          "tiktok": "TikTok UI"
+        }
+      }
+    }
+  },
+  "svg-to-png": {
+    "title": "SVG to PNG Rasterizer",
+    "subtitle": "Sanitize SVG markup cleanly and render crisp transparent PNGs up to 4× scale",
+    "subGroup": "Convert & Icons",
+    "keywords": [
+      "svg",
+      "png",
+      "rasterize",
+      "vector",
+      "export",
+      "transparent"
+    ],
+    "aliases": [],
+    "options": {
+      "scale": {
+        "label": "Scale Multiplier",
+        "choices": {
+          "1": "1× Native (or 512px)",
+          "2": "2× Retina",
+          "4": "4× Print Crisp"
+        }
+      },
+      "white_bg": {
+        "label": "Fill white background (off = transparent)"
+      }
+    }
+  },
+  "app-icon-favicon-pack": {
+    "title": "App Icon & Favicon Pack Gen",
+    "subtitle": "Generate Android mipmap densities (mdpi..xxxhdpi), 512px store icon & favicons",
+    "subGroup": "Convert & Icons",
+    "keywords": [
+      "icon",
+      "mipmap",
+      "favicon",
+      "launcher",
+      "android",
+      "512"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "image-collage-stitch": {
+    "title": "Photo Stitch & Grid Collage",
+    "subtitle": "Combine multiple screenshots vertically, horizontally, or in a 2×2 collage",
+    "subGroup": "Edit & Stitch",
+    "keywords": [
+      "stitch",
+      "collage",
+      "long screenshot",
+      "combine",
+      "grid"
+    ],
+    "aliases": [],
+    "options": {
+      "layout": {
+        "label": "Layout",
+        "choices": {
+          "vertical": "Vertical Long Screenshot",
+          "horizontal": "Side-by-Side Horizontal",
+          "grid2x2": "2 × 2 Grid Collage"
+        }
+      },
+      "gap": {
+        "label": "Gap Spacing (px)"
+      }
+    }
+  },
+  "colorblind-image-sim": {
+    "title": "Colorblindness Vision Sim",
+    "subtitle": "Simulate Protanopia, Deuteranopia, Tritanopia, or Achromatopsia on UI screenshots",
+    "subGroup": "Color Systems",
+    "keywords": [
+      "colorblind",
+      "accessibility",
+      "deuteranopia",
+      "protanopia",
+      "tritanopia",
+      "wcag"
+    ],
+    "aliases": [],
+    "options": {
+      "vision": {
+        "label": "Simulation Type",
+        "choices": {
+          "deuteranopia": "Deuteranopia (Red-Green, most common)",
+          "protanopia": "Protanopia (Red-blind)",
+          "tritanopia": "Tritanopia (Blue-Yellow)",
+          "achromatopsia": "Achromatopsia (Monochrome)"
+        }
+      }
+    }
+  },
+  "image-ascii-art": {
+    "title": "Image to ASCII Art",
+    "subtitle": "Downsample any photo or icon into monospace character art",
+    "subGroup": "Convert & Icons",
+    "keywords": [
+      "ascii",
+      "art",
+      "monochrome",
+      "text",
+      "terminal"
+    ],
+    "aliases": [],
+    "options": {
+      "width_cols": {
+        "label": "Width (Characters)"
+      },
+      "invert": {
+        "label": "Invert dark/light ramp"
+      }
+    }
+  },
+  "png-steganography": {
+    "title": "PNG Steganography (LSB)",
+    "subtitle": "Embed or extract hidden UTF-8 text inside lossless PNG pixel LSBs (FLAG_SECURE)",
+    "safetyNote": "PNG compression must remain lossless when transmitting stego PNGs; JPEG re-encoding destroys LSB bits.",
+    "subGroup": "Data Hiding",
+    "keywords": [
+      "steganography",
+      "lsb",
+      "png",
+      "hide",
+      "secret",
+      "watermark"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Mode",
+        "choices": {
+          "hide": "Hide Message inside PNG",
+          "extract": "Extract Hidden Message to .txt"
+        }
+      },
+      "secret_text": {
+        "label": "Hidden Message",
+        "placeholder": "Secret message to hide"
+      }
+    }
+  },
+  "tax-discount-calculator": {
+    "title": "Tax & Discount Calculator",
+    "subtitle": "Exact BigDecimal VAT/GST, tax-inclusive extraction, and stacked discounts",
+    "keywords": [
+      "tax",
+      "vat",
+      "gst",
+      "sales tax",
+      "discount",
+      "price"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Mode",
+        "choices": {
+          "exclusive": "Add Tax",
+          "inclusive": "Extract Tax",
+          "discount_tax": "Discount + Tax"
+        }
+      },
+      "tax_rate": {
+        "label": "Tax Rate (%)",
+        "placeholder": "e.g. 18"
+      },
+      "discount_rate": {
+        "label": "Discount (%)",
+        "placeholder": "e.g. 10"
+      },
+      "currency": {
+        "label": "Currency",
+        "choices": {
+          "$": "$ USD",
+          "€": "€ EUR",
+          "£": "£ GBP",
+          "₹": "₹ INR"
+        }
+      }
+    }
+  },
+  "margin-markup-calculator": {
+    "title": "Margin & Markup Calculator",
+    "subtitle": "Calculate gross profit, profit margin %, markup %, and revenue multiples",
+    "keywords": [
+      "margin",
+      "markup",
+      "profit",
+      "cost",
+      "pricing"
+    ],
+    "aliases": [],
+    "options": {
+      "sell_price": {
+        "label": "Selling Price (or Target Margin % if blank)",
+        "placeholder": "e.g. 100"
+      },
+      "target_margin": {
+        "label": "Target Margin % (optional)",
+        "placeholder": "e.g. 35"
+      },
+      "currency": {
+        "label": "Currency",
+        "choices": {
+          "$": "$ USD",
+          "€": "€ EUR",
+          "£": "£ GBP",
+          "₹": "₹ INR"
+        }
+      }
+    }
+  },
+  "compound-interest": {
+    "title": "Compound Interest Calculator",
+    "subtitle": "Project principal + monthly contributions over years using BigDecimal math",
+    "keywords": [
+      "compound",
+      "interest",
+      "savings",
+      "investment",
+      "apy"
+    ],
+    "aliases": [],
+    "options": {
+      "rate": {
+        "label": "Annual Rate (%)",
+        "placeholder": "e.g. 8.0"
+      },
+      "years": {
+        "label": "Years"
+      },
+      "monthly_add": {
+        "label": "Monthly Contribution",
+        "placeholder": "0"
+      },
+      "currency": {
+        "label": "Currency",
+        "choices": {
+          "$": "$",
+          "€": "€",
+          "£": "£",
+          "₹": "₹"
+        }
+      }
+    }
+  },
+  "split-bill-calculator": {
+    "title": "Split Bill & Tip Calculator",
+    "subtitle": "Split subtotal + tax + tip evenly with exact cent distribution",
+    "keywords": [
+      "split",
+      "bill",
+      "tip",
+      "dining",
+      "restaurant"
+    ],
+    "aliases": [],
+    "options": {
+      "people": {
+        "label": "People"
+      },
+      "tip_pct": {
+        "label": "Tip"
+      },
+      "tax_pct": {
+        "label": "Tax (%)",
+        "placeholder": "0"
+      },
+      "currency": {
+        "label": "Currency",
+        "choices": {
+          "$": "$",
+          "€": "€",
+          "£": "£",
+          "₹": "₹"
+        }
+      }
+    }
+  },
+  "loan-amortization": {
+    "title": "Loan & EMI Amortization",
+    "subtitle": "Compute exact EMI, total interest, and month-by-month amortization CSV",
+    "subGroup": "Finance & Loans",
+    "keywords": [
+      "loan",
+      "emi",
+      "mortgage",
+      "amortization",
+      "interest"
+    ],
+    "aliases": [],
+    "options": {
+      "rate_pct": {
+        "label": "Annual Interest Rate (%)"
+      },
+      "months": {
+        "label": "Loan Term (Months)"
+      }
+    }
+  },
+  "roi-break-even": {
+    "title": "Break-Even & ROI Calculator",
+    "subtitle": "Calculate contribution margin, break-even volume, and BigDecimal ROI%",
+    "subGroup": "Pricing & Growth",
+    "keywords": [
+      "roi",
+      "break-even",
+      "profit",
+      "fixed cost",
+      "margin"
+    ],
+    "aliases": [],
+    "options": {
+      "unit_price": {
+        "label": "Selling Price / Unit"
+      },
+      "var_cost": {
+        "label": "Variable Cost / Unit"
+      },
+      "units_sold": {
+        "label": "Projected Units"
+      }
+    }
+  },
+  "freelance-hourly-rate": {
+    "title": "Freelance Hourly Rate Calc",
+    "subtitle": "Compute target hourly/day rates after PTO weeks, non-billable time, overhead & taxes",
+    "subGroup": "Pricing & Growth",
+    "keywords": [
+      "freelance",
+      "hourly",
+      "rate",
+      "salary",
+      "consulting"
+    ],
+    "aliases": [],
+    "options": {
+      "hours_per_week": {
+        "label": "Billable Hours / Week"
+      },
+      "pto_weeks": {
+        "label": "Vacation + Holiday Weeks"
+      },
+      "tax_pct": {
+        "label": "Tax Reserve (%)"
+      },
+      "overhead_year": {
+        "label": "Annual Business Expenses"
+      }
+    }
+  },
+  "currency-custom-converter": {
+    "title": "Offline Currency Converter",
+    "subtitle": "Convert amounts across editable local FX rate tables (strictly 0 network calls)",
+    "safetyNote": "Rates are strictly user-editable offline valuesâWrapKit never fetches live internet FX feeds.",
+    "subGroup": "Finance & Loans",
+    "keywords": [
+      "currency",
+      "fx",
+      "exchange",
+      "offline",
+      "usd",
+      "eur",
+      "inr"
+    ],
+    "aliases": [],
+    "options": {
+      "rates": {
+        "label": "Rates per 1 Base Unit (CODE=RATE, ...)"
+      },
+      "from_code": {
+        "label": "Source Currency",
+        "choices": {
+          "USD": "USD",
+          "EUR": "EUR",
+          "GBP": "GBP",
+          "INR": "INR",
+          "JPY": "JPY",
+          "CAD": "CAD"
+        }
+      }
+    }
+  },
+  "saas-mrr-churn": {
+    "title": "SaaS MRR / ARR & Churn",
+    "subtitle": "Forecast 12-month recurring revenue, LTV, and NRR under churn/expansion",
+    "subGroup": "Pricing & Growth",
+    "keywords": [
+      "saas",
+      "mrr",
+      "arr",
+      "churn",
+      "ltv",
+      "nrr",
+      "retention"
+    ],
+    "aliases": [],
+    "options": {
+      "new_mrr": {
+        "label": "New MRR Added / Month"
+      },
+      "churn_pct": {
+        "label": "Monthly Logo Churn (%)"
+      },
+      "exp_pct": {
+        "label": "Monthly Expansion (%)"
+      }
+    }
+  },
+  "csv-viewer": {
+    "title": "CSV Studio & Viewer",
+    "subtitle": "Explore virtualized tables, sort columns, and profile column types",
+    "keywords": [
+      "csv",
+      "tsv",
+      "spreadsheet",
+      "table",
+      "profile"
+    ],
+    "aliases": [],
+    "options": {
+      "delimiter": {
+        "label": "Delimiter",
+        "choices": {
+          "auto": "Auto-detect",
+          ",": "Comma (,)",
+          ";": "Semicolon (;)",
+          "\\t": "Tab (TSV)",
+          "|": "Pipe (|)"
+        }
+      }
+    }
+  },
+  "csv-cleaner": {
+    "title": "CSV Cleaner & Normalizer",
+    "subtitle": "Trim cells, remove duplicate/blank rows, and normalize quoting",
+    "keywords": [
+      "csv",
+      "clean",
+      "dedupe",
+      "trim",
+      "normalize"
+    ],
+    "aliases": [],
+    "options": {
+      "trimCells": {
+        "label": "Trim whitespace in cells"
+      },
+      "dedupeRows": {
+        "label": "Remove exact duplicate rows"
+      },
+      "dropBlankRows": {
+        "label": "Drop all-empty rows"
+      }
+    }
+  },
+  "json-to-csv": {
+    "title": "JSON to CSV Table",
+    "subtitle": "Convert a JSON array of objects into RFC-4180 CSV & open in CSV Studio",
+    "keywords": [
+      "json",
+      "csv",
+      "flatten",
+      "table",
+      "export"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "csv-to-json": {
+    "title": "CSV to JSON Converter",
+    "subtitle": "Convert CSV or TSV rows into structured JSON object arrays locally",
+    "keywords": [
+      "csv",
+      "tsv",
+      "json",
+      "convert",
+      "array"
+    ],
+    "aliases": [],
+    "options": {
+      "infer_types": {
+        "label": "Infer numbers & booleans"
+      }
+    }
+  },
+  "stats-calculator": {
+    "title": "Statistics & Quartiles",
+    "subtitle": "Mean, median, mode, min/max, quartiles, and std dev over datasets",
+    "keywords": [
+      "stats",
+      "statistics",
+      "mean",
+      "median",
+      "stddev",
+      "variance",
+      "quartiles"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "list-set-ops": {
+    "title": "List Set Operations (A ∩ B)",
+    "subtitle": "Compute Union, Intersection, A-B, B-A, and Symmetric Diff between two lists",
+    "subGroup": "Tables & Sets",
+    "keywords": [
+      "union",
+      "intersection",
+      "diff",
+      "set",
+      "compare",
+      "lists"
+    ],
+    "aliases": [],
+    "options": {
+      "op": {
+        "label": "Set Operation",
+        "choices": {
+          "intersect": "Intersection (A ∩ B)",
+          "union": "Union (A ∪ B)",
+          "a_minus_b": "Only in A (A - B)",
+          "b_minus_a": "Only in B (B - A)",
+          "sym_diff": "Symmetric Diff (A Δ B)"
+        }
+      },
+      "ignore_case": {
+        "label": "Ignore case"
+      }
+    }
+  },
+  "markdown-table-csv": {
+    "title": "Markdown Table <-> CSV",
+    "subtitle": "Convert GFM Markdown pipe tables cleanly to/from CSV or TSV",
+    "subGroup": "Tables & Sets",
+    "keywords": [
+      "markdown",
+      "table",
+      "csv",
+      "gfm",
+      "pipe"
+    ],
+    "aliases": [],
+    "options": {
+      "direction": {
+        "label": "Direction",
+        "choices": {
+          "csv_to_md": "CSV → Markdown Table",
+          "md_to_csv": "Markdown Table → CSV"
+        }
+      }
+    }
+  },
+  "sql-insert-from-csv": {
+    "title": "CSV to SQL INSERTs",
+    "subtitle": "Convert CSV headers & rows into clean parameterized SQL INSERT INTO statements",
+    "subGroup": "Tables & Sets",
+    "keywords": [
+      "sql",
+      "insert",
+      "csv",
+      "database",
+      "seed"
+    ],
+    "aliases": [],
+    "options": {
+      "table_name": {
+        "label": "SQL Table Name",
+        "placeholder": "records"
+      },
+      "infer_numbers": {
+        "label": "Unquote numeric & boolean literals"
+      }
+    }
+  },
+  "csv-frequency-histogram": {
+    "title": "CSV Column Histogram",
+    "subtitle": "Compute value frequency distribution, top values, and bar breakdown for a column",
+    "subGroup": "Analytics",
+    "keywords": [
+      "frequency",
+      "histogram",
+      "distribution",
+      "csv",
+      "count"
+    ],
+    "aliases": [],
+    "options": {
+      "col_index": {
+        "label": "Column Index (0-based)"
+      }
+    }
+  },
+  "unit-vector-matrix": {
+    "title": "Linear Regression (OLS & R²)",
+    "subtitle": "Fit y = mx + b, Pearson r, R², and RMSE from 'x, y' pairs or sequential series",
+    "subGroup": "Analytics",
+    "keywords": [
+      "regression",
+      "slope",
+      "r2",
+      "correlation",
+      "pearson",
+      "trend"
+    ],
+    "aliases": [],
+    "options": {
+      "predict_x": {
+        "label": "Predict Y at X =",
+        "placeholder": "e.g. 12"
+      }
+    }
+  },
+  "color-contrast-checker": {
+    "title": "Color & WCAG Contrast",
+    "subtitle": "Convert HEX/RGB to OKLCH & HSL and audit WCAG 2.1 AA/AAA contrast",
+    "keywords": [
+      "color",
+      "hex",
+      "rgb",
+      "oklch",
+      "hsl",
+      "wcag",
+      "contrast",
+      "a11y"
+    ],
+    "aliases": [],
+    "options": {
+      "bg_color": {
+        "label": "Background Color (when 1 color entered)",
+        "placeholder": "#FFFDF9"
+      }
+    }
+  },
+  "css-gradient-generator": {
+    "title": "CSS & Compose Gradient",
+    "subtitle": "Build CSS linear/radial gradients and Jetpack Compose Brush code locally",
+    "keywords": [
+      "css",
+      "gradient",
+      "linear",
+      "radial",
+      "compose",
+      "brush"
+    ],
+    "aliases": [],
+    "options": {
+      "type": {
+        "label": "Gradient Type",
+        "choices": {
+          "linear": "Linear",
+          "radial": "Radial"
+        }
+      },
+      "angle": {
+        "label": "Angle"
+      }
+    }
+  },
+  "svg-sanitizer": {
+    "title": "SVG Sanitizer & Audit",
+    "subtitle": "Strip scripts, event handlers, foreignObject, and unsafe URIs from SVGs",
+    "safetyNote": "Parses SVG XML with XXE/DOCTYPE disabled and removes active script vectors locally.",
+    "keywords": [
+      "svg",
+      "sanitize",
+      "xss",
+      "strip",
+      "script",
+      "clean"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "type-scale-generator": {
+    "title": "Type Scale & Font Tokens",
+    "subtitle": "Generate modular sp/px/rem heading-to-caption scales for CSS and Compose",
+    "subGroup": "Design Tokens",
+    "keywords": [
+      "typography",
+      "scale",
+      "font",
+      "rem",
+      "sp",
+      "compose",
+      "css"
+    ],
+    "aliases": [],
+    "options": {
+      "ratio": {
+        "label": "Scale Ratio",
+        "choices": {
+          "1.125": "Major Second (1.125)",
+          "1.200": "Minor Third (1.200)",
+          "1.25": "Major Third (1.250)",
+          "1.333": "Perfect Fourth (1.333)",
+          "1.618": "Golden Ratio (1.618)"
+        }
+      }
+    }
+  },
+  "color-shades-palette": {
+    "title": "50–950 Color Shade Generator",
+    "subtitle": "Expand any #HEX or RGB color into 11 Tailwind/Material shades with WCAG ratios",
+    "subGroup": "Color Systems",
+    "keywords": [
+      "palette",
+      "shades",
+      "tints",
+      "tailwind",
+      "hex",
+      "wcag"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "tactile-box-shadow-tokens": {
+    "title": "Shadow & Border Code Gen",
+    "subtitle": "Build CSS box-shadow and Jetpack Compose border/elevation code snippets",
+    "subGroup": "Design Tokens",
+    "keywords": [
+      "shadow",
+      "box-shadow",
+      "elevation",
+      "tactile",
+      "compose",
+      "css"
+    ],
+    "aliases": [],
+    "options": {
+      "offset_x": {
+        "label": "Offset X (px)"
+      },
+      "offset_y": {
+        "label": "Offset Y (px)"
+      },
+      "blur": {
+        "label": "Blur Radius (px)"
+      },
+      "opacity": {
+        "label": "Opacity (%)"
+      },
+      "radius": {
+        "label": "Corner Radius (dp/px)"
+      }
+    }
+  },
+  "bezier-spring-easing": {
+    "title": "Cubic-Bezier & Spring Easing",
+    "subtitle": "Evaluate CSS cubic-bezier(x1,y1,x2,y2) control points and Compose Spring curves",
+    "subGroup": "Design Tokens",
+    "keywords": [
+      "bezier",
+      "easing",
+      "animation",
+      "spring",
+      "cubic",
+      "motion"
+    ],
+    "aliases": [],
+    "options": {
+      "preset": {
+        "label": "Animation Preset",
+        "choices": {
+          "custom": "Use Input (x1, y1, x2, y2)",
+          "standard": "M3 Standard (0.2, 0.0, 0.0, 1.0)",
+          "emphasized": "M3 Emphasized Decel (0.05, 0.7, 0.1, 1.0)",
+          "bounce": "Tactile Overshoot (0.34, 1.56, 0.64, 1.0)"
+        }
+      }
+    }
+  },
+  "svg-path-optimizer": {
+    "title": "SVG Path & Vector Audit",
+    "subtitle": "Sanitize SVG XML, inspect path d= command metrics, and compute coordinate bounds",
+    "subGroup": "Vector & SVG",
+    "keywords": [
+      "svg",
+      "path",
+      "vector",
+      "commands",
+      "bounds"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "json-formatter": {
+    "title": "JSON Formatter",
+    "subtitle": "Pretty-print or minify JSON locally with indentation control",
+    "keywords": [
+      "json",
+      "pretty",
+      "beautify",
+      "minify",
+      "format"
+    ],
+    "aliases": [],
+    "options": {
+      "indent": {
+        "label": "Indentation",
+        "choices": {
+          "2": "2 spaces",
+          "4": "4 spaces",
+          "minify": "Minify"
+        }
+      }
+    }
+  },
+  "json-validator": {
+    "title": "JSON Validator",
+    "subtitle": "Validate syntax and inspect root type, nesting depth, and key count",
+    "keywords": [
+      "json",
+      "lint",
+      "validate",
+      "syntax"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "base64-codec": {
+    "title": "Base64 Encoder / Decoder",
+    "subtitle": "Encode or decode Base64 and URL-safe Base64 for text or files",
+    "keywords": [
+      "base64",
+      "encode",
+      "decode",
+      "url safe"
+    ],
+    "aliases": [],
+    "options": {
+      "direction": {
+        "label": "Mode",
+        "choices": {
+          "encode": "Encode → Base64",
+          "decode": "Decode ← Base64"
+        }
+      },
+      "urlSafe": {
+        "label": "URL-safe alphabet (-_)"
+      },
+      "stripPadding": {
+        "label": "Omit '=' padding"
+      }
+    }
+  },
+  "url-codec": {
+    "title": "URL Encoder / Decoder",
+    "subtitle": "Percent-encode, decode, and inspect URL query parameters",
+    "keywords": [
+      "url",
+      "uri",
+      "percent",
+      "query",
+      "decode"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Operation",
+        "choices": {
+          "decode": "Decode & Parse",
+          "encode": "Encode Component"
+        }
+      }
+    }
+  },
+  "uuid-generator": {
+    "title": "UUID Generator",
+    "subtitle": "Generate cryptographic UUID v4 and time-ordered RFC 9562 UUID v7 IDs",
+    "keywords": [
+      "uuid",
+      "v4",
+      "v7",
+      "guid",
+      "identifier"
+    ],
+    "aliases": [],
+    "options": {
+      "version": {
+        "label": "UUID Version",
+        "choices": {
+          "v7": "v7 (Time-ordered)",
+          "v4": "v4 (Random)"
+        }
+      },
+      "count": {
+        "label": "Count"
+      },
+      "uppercase": {
+        "label": "Uppercase"
+      },
+      "noHyphens": {
+        "label": "Remove hyphens"
+      }
+    }
+  },
+  "timestamp-converter": {
+    "title": "Timestamp Converter",
+    "subtitle": "Convert Unix epoch seconds/millis and ISO-8601 dates across zones",
+    "keywords": [
+      "unix",
+      "epoch",
+      "iso8601",
+      "timestamp",
+      "date"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "hash-generator": {
+    "title": "Hash & Checksum Generator",
+    "subtitle": "SHA-256, SHA-384, SHA-512, SHA-1, MD5, and HMAC for text or files",
+    "keywords": [
+      "sha256",
+      "sha512",
+      "checksum",
+      "hmac",
+      "digest",
+      "md5"
+    ],
+    "aliases": [],
+    "options": {
+      "hmacKey": {
+        "label": "Optional HMAC Key",
+        "placeholder": "Leave empty for plain hashes"
+      }
+    }
+  },
+  "regex-tester": {
+    "title": "Regex Tester (ReDoS-Safe)",
+    "subtitle": "Linear-time RE2 engine with capture groups and live replace",
+    "safetyNote": "Powered by Google RE2/J linear-time matching (no backtracking ReDoS). Backreferences and lookarounds are unsupported.",
+    "keywords": [
+      "regex",
+      "re2",
+      "pattern",
+      "match",
+      "capture",
+      "redos"
+    ],
+    "aliases": [],
+    "options": {
+      "pattern": {
+        "label": "Regex Pattern"
+      },
+      "replacement": {
+        "label": "Optional Replace String"
+      },
+      "caseInsensitive": {
+        "label": "Case-insensitive (i)"
+      },
+      "multiline": {
+        "label": "Multiline anchors (^/$)"
+      }
+    }
+  },
+  "json-diff": {
+    "title": "JSON Semantic Diff",
+    "subtitle": "Compare two JSON documents recursively while ignoring object key order",
+    "keywords": [
+      "json",
+      "diff",
+      "compare",
+      "patch",
+      "changes"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "jwt-inspector": {
+    "title": "JWT Decoder & HMAC Verify",
+    "subtitle": "Decode JWT header/claims, check expiry, and verify HS256/384/512 offline",
+    "safetyNote": "Decodes & verifies tokens strictly in local memory with FLAG_SECURE active.",
+    "keywords": [
+      "jwt",
+      "token",
+      "bearer",
+      "hmac",
+      "hs256",
+      "claims"
+    ],
+    "aliases": [],
+    "options": {
+      "hmac_secret": {
+        "label": "Optional HMAC Secret (verify HS256/384/512)",
+        "placeholder": "Leave blank to decode only"
+      }
+    }
+  },
+  "xml-formatter": {
+    "title": "XML Formatter & Audit",
+    "subtitle": "Pretty-print or minify XML locally with XXE protection enabled",
+    "keywords": [
+      "xml",
+      "format",
+      "pretty",
+      "validate",
+      "xxe",
+      "svg"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Format",
+        "choices": {
+          "2": "2 spaces",
+          "4": "4 spaces",
+          "minify": "Minify"
+        }
+      }
+    }
+  },
+  "sql-formatter": {
+    "title": "SQL Formatter & Minifier",
+    "subtitle": "Beautify or collapse SQL queries locally without altering string literals",
+    "keywords": [
+      "sql",
+      "query",
+      "select",
+      "join",
+      "format",
+      "minify"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Mode",
+        "choices": {
+          "pretty": "Pretty Clauses",
+          "minify": "Single Line"
+        }
+      },
+      "uppercase": {
+        "label": "Uppercase SQL keywords"
+      }
+    }
+  },
+  "yaml-json-converter": {
+    "title": "YAML <-> JSON Converter",
+    "subtitle": "Convert indentation-based YAML to JSON or JSON back to clean YAML",
+    "keywords": [
+      "yaml",
+      "yml",
+      "json",
+      "convert",
+      "config"
+    ],
+    "aliases": [],
+    "options": {
+      "direction": {
+        "label": "Direction",
+        "choices": {
+          "auto": "Auto-detect",
+          "yaml_to_json": "YAML -> JSON",
+          "json_to_yaml": "JSON -> YAML"
+        }
+      }
+    }
+  },
+  "cron-explainer": {
+    "title": "Cron Schedule Explainer",
+    "subtitle": "Decode 5-field cron expressions and preview next 10 run times",
+    "subGroup": "Time & IDs",
+    "keywords": [
+      "cron",
+      "crontab",
+      "schedule",
+      "timer",
+      "interval"
+    ],
+    "aliases": [],
+    "options": {
+      "tz": {
+        "label": "Preview Zone",
+        "choices": {
+          "utc": "UTC",
+          "local": "Device Local"
+        }
+      }
+    }
+  },
+  "cidr-subnet-calc": {
+    "title": "CIDR & IP Subnet Calc",
+    "subtitle": "Compute IPv4/IPv6 network, broadcast, mask, usable host range, and subnet splits",
+    "subGroup": "Networking",
+    "keywords": [
+      "ip",
+      "ipv4",
+      "ipv6",
+      "cidr",
+      "subnet",
+      "netmask",
+      "network"
+    ],
+    "aliases": [],
+    "options": {
+      "split_bits": {
+        "label": "Subnet Split Preview",
+        "choices": {
+          "0": "None",
+          "1": "Split into 2 subnets (+1 bit)",
+          "2": "Split into 4 subnets (+2 bits)"
+        }
+      }
+    }
+  },
+  "chmod-calculator": {
+    "title": "Chmod Permission Calc",
+    "subtitle": "Convert Unix octal (755), symbolic (rwxr-xr-x), and chmod shell flags",
+    "subGroup": "Networking",
+    "keywords": [
+      "chmod",
+      "unix",
+      "linux",
+      "permissions",
+      "octal",
+      "rwx"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "env-ini-toml-converter": {
+    "title": ".env / INI / TOML Converter",
+    "subtitle": "Convert key-value config files between .env, INI, TOML, and JSON",
+    "subGroup": "Formats",
+    "keywords": [
+      "env",
+      "dotenv",
+      "ini",
+      "toml",
+      "properties",
+      "config"
+    ],
+    "aliases": [],
+    "options": {
+      "target": {
+        "label": "Output Format",
+        "choices": {
+          "json": "JSON",
+          "env": ".env",
+          "ini": "INI",
+          "toml": "TOML"
+        }
+      }
+    }
+  },
+  "curl-command-parser": {
+    "title": "cURL Command Inspector",
+    "subtitle": "Parse pasted curl commands offline into URL, headers, query args, and JSON body",
+    "subGroup": "Networking",
+    "keywords": [
+      "curl",
+      "http",
+      "headers",
+      "api",
+      "request",
+      "parse"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "http-status-mime-ref": {
+    "title": "HTTP Status & MIME Guide",
+    "subtitle": "Instant offline filterable lookup for HTTP status codes and MIME types",
+    "subGroup": "Networking",
+    "keywords": [
+      "http",
+      "status",
+      "mime",
+      "404",
+      "429",
+      "502",
+      "content-type"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "number-base-ascii": {
+    "title": "Base Converter & ASCII/UTF-8",
+    "subtitle": "Convert Dec/Hex/Bin/Oct values and inspect UTF-8 byte encodings",
+    "subGroup": "Encoding",
+    "keywords": [
+      "binary",
+      "hex",
+      "octal",
+      "decimal",
+      "ascii",
+      "utf8",
+      "radix"
+    ],
+    "aliases": [],
+    "options": {
+      "input_mode": {
+        "label": "Interpret Input As",
+        "choices": {
+          "auto": "Auto Number (0x / 0b / dec) or Text",
+          "dec": "Decimal Integer",
+          "hex": "Hexadecimal",
+          "bin": "Binary",
+          "oct": "Octal",
+          "utf8": "UTF-8 Text Bytes"
+        }
+      }
+    }
+  },
+  "escape-unescape-codec": {
+    "title": "Escape & Unescape Codec",
+    "subtitle": "Escape or unescape JSON, HTML/XML, CSV RFC-4180, Shell, and Regex strings",
+    "subGroup": "Encoding",
+    "keywords": [
+      "escape",
+      "unescape",
+      "html",
+      "json",
+      "csv",
+      "shell",
+      "regex"
+    ],
+    "aliases": [],
+    "options": {
+      "flavor": {
+        "label": "Format",
+        "choices": {
+          "json": "JSON String",
+          "html": "HTML / XML Entities",
+          "csv": "CSV Field",
+          "shell": "POSIX Shell",
+          "regex": "Regex Literal"
+        }
+      },
+      "direction": {
+        "label": "Mode",
+        "choices": {
+          "escape": "Escape",
+          "unescape": "Unescape"
+        }
+      }
+    }
+  },
+  "json-minify-sort": {
+    "title": "JSON Key Sorter & Flattener",
+    "subtitle": "Sort JSON object keys recursively, compact minify, or flatten dot.paths",
+    "subGroup": "Formats",
+    "keywords": [
+      "json",
+      "sort",
+      "minify",
+      "flatten",
+      "canonical"
+    ],
+    "aliases": [],
+    "options": {
+      "op": {
+        "label": "Operation",
+        "choices": {
+          "sort_pretty": "Sort Keys (Pretty)",
+          "minify": "Sort Keys & Minify",
+          "flatten": "Flatten to dot.notation"
+        }
+      }
+    }
+  },
+  "subtitle-srt-vtt": {
+    "title": "SRT / VTT Subtitle Studio",
+    "subtitle": "Convert .srt <-> WebVTT, shift timing offset (+/- ms), or strip to plain script",
+    "subGroup": "Subtitles & Sync",
+    "keywords": [
+      "srt",
+      "vtt",
+      "webvtt",
+      "subtitles",
+      "captions",
+      "shift",
+      "sync"
+    ],
+    "aliases": [],
+    "options": {
+      "action": {
+        "label": "Action",
+        "choices": {
+          "to_vtt": "SRT → WebVTT (.vtt)",
+          "to_srt": "WebVTT → SRT (.srt)",
+          "plain_text": "Strip Timestamps → Transcript"
+        }
+      },
+      "shift_ms": {
+        "label": "Timing Offset (ms)"
+      }
+    }
+  },
+  "password-strength": {
+    "title": "Password Strength Audit",
+    "subtitle": "Measure keyspace entropy, pattern weaknesses, and offline crack resistance",
+    "safetyNote": "Password stays strictly in local memory with FLAG_SECURE active and zero history logged.",
+    "keywords": [
+      "password",
+      "strength",
+      "entropy",
+      "audit",
+      "crack",
+      "security"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "aes-text-cipher": {
+    "title": "AES-256-GCM Text Cipher",
+    "subtitle": "Encrypt or decrypt private notes locally with AES-256-GCM and PBKDF2-SHA256",
+    "safetyNote": "Uses 210,000-iteration PBKDF2-HMAC-SHA256 + random 12-byte GCM IV + 128-bit auth tag. Key buffers are cleared after use.",
+    "keywords": [
+      "aes",
+      "encrypt",
+      "decrypt",
+      "gcm",
+      "cipher",
+      "vault",
+      "note"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Operation",
+        "choices": {
+          "encrypt": "Encrypt",
+          "decrypt": "Decrypt"
+        }
+      },
+      "passphrase": {
+        "label": "Passphrase",
+        "placeholder": "Enter secret passphrase"
+      }
+    }
+  },
+  "password-generator": {
+    "title": "Password Generator",
+    "subtitle": "CSPRNG strong random passwords with entropy estimation",
+    "keywords": [
+      "password",
+      "random",
+      "entropy",
+      "csprng"
+    ],
+    "aliases": [],
+    "options": {
+      "length": {
+        "label": "Length"
+      },
+      "count": {
+        "label": "Batch Count"
+      },
+      "upper": {
+        "label": "Uppercase (A–Z)"
+      },
+      "lower": {
+        "label": "Lowercase (a–z)"
+      },
+      "digits": {
+        "label": "Digits (0–9)"
+      },
+      "symbols": {
+        "label": "Symbols (!@#\\$...)"
+      },
+      "noAmbiguous": {
+        "label": "Avoid ambiguous (0O1lI)"
+      }
+    }
+  },
+  "passphrase-generator": {
+    "title": "Passphrase Generator",
+    "subtitle": "Memorable multi-word CSPRNG passphrases generated offline",
+    "keywords": [
+      "passphrase",
+      "diceware",
+      "words",
+      "memorable"
+    ],
+    "aliases": [],
+    "options": {
+      "words": {
+        "label": "Words"
+      },
+      "separator": {
+        "label": "Separator",
+        "choices": {
+          "-": "Hyphen (-)",
+          ".": "Dot (.)",
+          "_": "Underscore (_)",
+          " ": "Space"
+        }
+      },
+      "capitalize": {
+        "label": "Capitalize Words"
+      },
+      "addDigit": {
+        "label": "Append Random Number"
+      }
+    }
+  },
+  "text-redactor": {
+    "title": "Text Redactor",
+    "subtitle": "Mask emails, phones, payment cards, IP addresses, and custom keywords",
+    "keywords": [
+      "redact",
+      "pii",
+      "mask",
+      "email",
+      "phone",
+      "credit card"
+    ],
+    "aliases": [],
+    "options": {
+      "emails": {
+        "label": "Redact Emails"
+      },
+      "phones": {
+        "label": "Redact Phone Numbers"
+      },
+      "cards": {
+        "label": "Redact Card Numbers (Luhn)"
+      },
+      "ips": {
+        "label": "Redact IPv4 Addresses"
+      },
+      "customTerms": {
+        "label": "Custom Terms (comma-separated)",
+        "placeholder": "e.g. secret, ACME Corp"
+      },
+      "style": {
+        "label": "Mask Style",
+        "choices": {
+          "tag": "[REDACTED]",
+          "blocks": "████████"
+        }
+      }
+    }
+  },
+  "totp-2fa-inspector": {
+    "title": "Offline 2FA TOTP Tester",
+    "subtitle": "Test Base32 TOTP or otpauth:// secrets strictly offline (FLAG_SECURE active)",
+    "safetyNote": "FLAG_SECURE is enabled and secrets stay strictly in temporary memory without persistence.",
+    "subGroup": "Keys & Auth",
+    "keywords": [
+      "totp",
+      "2fa",
+      "otpauth",
+      "authenticator",
+      "hmac",
+      "mfa"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "shamir-secret-share": {
+    "title": "Shamir Secret Splitter (M-of-N)",
+    "subtitle": "Split recovery passphrases across N shares needing K to reconstruct over GF(256)",
+    "safetyNote": "Operates locally over GF(256) with AES-modulus (0x11B) polynomials and FLAG_SECURE window protection.",
+    "subGroup": "Keys & Auth",
+    "keywords": [
+      "shamir",
+      "secret",
+      "split",
+      "threshold",
+      "backup",
+      "sss",
+      "recovery"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Operation",
+        "choices": {
+          "split": "Split Secret → N Shares",
+          "combine": "Combine Share Lines → Secret"
+        }
+      },
+      "threshold_k": {
+        "label": "Threshold K Required"
+      },
+      "total_n": {
+        "label": "Total Shares N"
+      }
+    }
+  },
+  "utm-link-cleaner": {
+    "title": "Tracking Link Cleaner & UTM",
+    "subtitle": "Strip utm_*, fbclid, gclid, igshid, and si trackers offline or build UTM links",
+    "subGroup": "Links & Captions",
+    "keywords": [
+      "utm",
+      "tracking",
+      "fbclid",
+      "gclid",
+      "link",
+      "clean",
+      "url"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Mode",
+        "choices": {
+          "clean": "Strip Tracking Query Params",
+          "build": "Append Custom UTM Tags"
+        }
+      },
+      "utm_source": {
+        "label": "UTM Source (Build mode)"
+      },
+      "utm_medium": {
+        "label": "UTM Medium"
+      },
+      "utm_campaign": {
+        "label": "UTM Campaign"
+      }
+    }
+  },
+  "social-bio-formatter": {
+    "title": "Social Caption & Bio Formatter",
+    "subtitle": "Clean awkward Instagram/LinkedIn line breaks and apply Unicode bold/italic styles",
+    "subGroup": "Links & Captions",
+    "keywords": [
+      "bio",
+      "caption",
+      "instagram",
+      "linkedin",
+      "unicode",
+      "bold"
+    ],
+    "aliases": [],
+    "options": {
+      "style": {
+        "label": "Unicode Style",
+        "choices": {
+          "line_breaks": "Clean Blank-Line Breaks Only",
+          "sans_bold": "𝐒𝐚𝐧𝐬 𝐁𝐨𝐥𝐝 (Mathematical)",
+          "sans_italic": "𝘚𝘢𝘯𝘴 𝘐𝘵𝘢𝘭𝘪𝘤 (Mathematical)",
+          "mono": "𝙼𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎 (Mathematical)"
+        }
+      }
+    }
+  },
+  "hashtag-dedup-manager": {
+    "title": "Hashtag Cleaner & Organizer",
+    "subtitle": "Normalize #tags, deduplicate sets, sort, and verify platform tag limits (30 max)",
+    "subGroup": "Links & Captions",
+    "keywords": [
+      "hashtag",
+      "tags",
+      "instagram",
+      "tiktok",
+      "youtube",
+      "dedup"
+    ],
+    "aliases": [],
+    "options": {
+      "order": {
+        "label": "Order",
+        "choices": {
+          "keep": "Keep First Seen",
+          "az": "Sort A → Z",
+          "len": "Short → Long"
+        }
+      },
+      "cap_30": {
+        "label": "Limit to 30 tags"
+      }
+    }
+  },
+  "text-diff": {
+    "title": "Text Diff Checker",
+    "subtitle": "Compare two text blocks line by line with additions and deletions",
+    "keywords": [
+      "diff",
+      "compare",
+      "text",
+      "patch",
+      "lines"
+    ],
+    "aliases": [],
+    "options": {
+      "ignore_case": {
+        "label": "Ignore case differences"
+      },
+      "trim_lines": {
+        "label": "Trim line whitespace"
+      }
+    }
+  },
+  "find-replace": {
+    "title": "Find & Replace (RE2/J)",
+    "subtitle": "Linear-time ReDoS-safe regex or literal text replacement",
+    "safetyNote": "Powered by Google RE2/J for guaranteed linear-time execution without backtracking.",
+    "keywords": [
+      "find",
+      "replace",
+      "regex",
+      "substitute",
+      "text"
+    ],
+    "aliases": [],
+    "options": {
+      "find_pattern": {
+        "label": "Find Pattern",
+        "placeholder": "word or RE2 regex"
+      },
+      "replace_with": {
+        "label": "Replace With",
+        "placeholder": "replacement ($1 supported)"
+      },
+      "use_regex": {
+        "label": "Regex mode (RE2/J)"
+      },
+      "ignore_case": {
+        "label": "Case-insensitive"
+      }
+    }
+  },
+  "word-counter": {
+    "title": "Word Counter",
+    "subtitle": "Words, characters, sentences, unique terms, and reading time",
+    "keywords": [
+      "words",
+      "reading time",
+      "count",
+      "analytics"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "character-counter": {
+    "title": "Character Counter",
+    "subtitle": "Characters, whitespace, digits, punctuation, and UTF-8 bytes",
+    "keywords": [
+      "characters",
+      "bytes",
+      "length",
+      "social limit"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "case-converter": {
+    "title": "Case Converter",
+    "subtitle": "UPPER, lower, Title, Sentence, camelCase, PascalCase, snake_case",
+    "keywords": [
+      "case",
+      "camelCase",
+      "snake_case",
+      "PascalCase",
+      "kebab"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Target Case",
+        "choices": {
+          "upper": "UPPERCASE",
+          "lower": "lowercase",
+          "title": "Title Case",
+          "sentence": "Sentence case",
+          "camel": "camelCase",
+          "pascal": "PascalCase",
+          "snake": "snake_case",
+          "kebab": "kebab-case",
+          "constant": "CONSTANT_CASE"
+        }
+      }
+    }
+  },
+  "text-cleaner": {
+    "title": "Text Cleaner",
+    "subtitle": "Trim, dedupe, sort lines, collapse whitespace, and normalize",
+    "keywords": [
+      "clean",
+      "dedupe",
+      "trim",
+      "sort lines",
+      "whitespace"
+    ],
+    "aliases": [],
+    "options": {
+      "trimLines": {
+        "label": "Trim each line"
+      },
+      "removeEmpty": {
+        "label": "Remove empty lines"
+      },
+      "dedupe": {
+        "label": "Remove duplicate lines"
+      },
+      "sortAsc": {
+        "label": "Sort lines A–Z"
+      },
+      "collapseSpaces": {
+        "label": "Collapse repeated spaces"
+      },
+      "stripHtml": {
+        "label": "Strip HTML tags"
+      },
+      "normalizeUnicode": {
+        "label": "Normalize Unicode (NFC)"
+      }
+    }
+  },
+  "markdown-preview": {
+    "title": "Markdown Preview",
+    "subtitle": "Sanitized offline Markdown preview blocking scripts and remote images",
+    "keywords": [
+      "markdown",
+      "md",
+      "preview",
+      "sanitized",
+      "readme"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "slugify-text": {
+    "title": "Slug & Filename Sanitizer",
+    "subtitle": "Convert titles or batch lines into clean kebab-case, snake_case, or safe filenames",
+    "subGroup": "Clean & Format",
+    "keywords": [
+      "slug",
+      "url",
+      "kebab",
+      "filename",
+      "sanitize",
+      "ascii"
+    ],
+    "aliases": [],
+    "options": {
+      "sep": {
+        "label": "Separator",
+        "choices": {
+          "-": "Hyphen (kebab-case)",
+          "_": "Underscore (snake_case)"
+        }
+      },
+      "lowercase": {
+        "label": "Lowercase output"
+      }
+    }
+  },
+  "sort-dedup-lines": {
+    "title": "Line Sorter & Deduplicator",
+    "subtitle": "Sort A–Z, numeric, deduplicate lines, reverse order, wrap width, or shuffle",
+    "subGroup": "Clean & Format",
+    "keywords": [
+      "sort",
+      "unique",
+      "dedup",
+      "shuffle",
+      "lines",
+      "reverse"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Action",
+        "choices": {
+          "az": "Sort A → Z",
+          "za": "Sort Z → A",
+          "num": "Numeric Sort",
+          "len": "Sort by Length",
+          "dedup": "Deduplicate (Keep Order)",
+          "reverse": "Reverse Line Order",
+          "shuffle": "Random Shuffle"
+        }
+      },
+      "dedup_first": {
+        "label": "Also deduplicate lines"
+      },
+      "drop_blank": {
+        "label": "Remove empty lines"
+      }
+    }
+  },
+  "morse-nato-codec": {
+    "title": "Morse & NATO Phonetic Codec",
+    "subtitle": "Convert plain text <-> International Morse Code or NATO phonetic callsigns",
+    "subGroup": "Translate & Codecs",
+    "keywords": [
+      "morse",
+      "nato",
+      "phonetic",
+      "alpha",
+      "bravo",
+      "sos"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Conversion",
+        "choices": {
+          "to_morse": "Text → Morse Code",
+          "from_morse": "Morse Code → Text",
+          "to_nato": "Text → NATO Phonetic"
+        }
+      }
+    }
+  },
+  "regex-extract-entities": {
+    "title": "Entity Extractor (Emails/URLs/IPs)",
+    "subtitle": "Extract structured entities offline using ReDoS-safe RE2/J linear regexes",
+    "subGroup": "Extract & Analyze",
+    "keywords": [
+      "extract",
+      "email",
+      "url",
+      "ipv4",
+      "hashtag",
+      "numbers",
+      "re2j"
+    ],
+    "aliases": [],
+    "options": {
+      "kind": {
+        "label": "Extract Target",
+        "choices": {
+          "email": "Email Addresses",
+          "url": "HTTP/HTTPS URLs",
+          "ipv4": "IPv4 Addresses",
+          "hashtag": "Hashtags (#tag)",
+          "number": "Numbers / Decimals"
+        }
+      },
+      "unique": {
+        "label": "Deduplicate matches"
+      }
+    }
+  },
+  "invisible-char-cleaner": {
+    "title": "Invisible Unicode & ZWSP Audit",
+    "subtitle": "Detect hidden zero-width, BOM, RTL-override characters and clean pasted text",
+    "subGroup": "Clean & Format",
+    "keywords": [
+      "zero-width",
+      "zwsp",
+      "unicode",
+      "invisible",
+      "bidi",
+      "spoof"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "similarity-levenshtein": {
+    "title": "Text Similarity & Edit Distance",
+    "subtitle": "Compare two strings with Levenshtein distance and word Jaccard overlap",
+    "subGroup": "Extract & Analyze",
+    "keywords": [
+      "levenshtein",
+      "similarity",
+      "distance",
+      "jaccard",
+      "fuzzy"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "unit-converter": {
+    "title": "Unit Converter",
+    "subtitle": "High-precision length, weight, temperature, bytes, speed, and area",
+    "keywords": [
+      "unit",
+      "convert",
+      "length",
+      "weight",
+      "temperature",
+      "bytes",
+      "kg",
+      "mb"
+    ],
+    "aliases": [],
+    "options": {
+      "dimension": {
+        "label": "Dimension",
+        "choices": {
+          "length": "Length",
+          "weight": "Weight",
+          "temp": "Temperature",
+          "bytes": "Digital Bytes",
+          "speed": "Speed"
+        }
+      },
+      "fromUnit": {
+        "label": "Source Unit (e.g. km, lb, C, MB, mph)"
+      }
+    }
+  },
+  "percentage-calculator": {
+    "title": "Percentage & GST/Margin",
+    "subtitle": "Exact BigDecimal percentage, change, discount, and tax add/remove",
+    "keywords": [
+      "percentage",
+      "discount",
+      "gst",
+      "vat",
+      "tax",
+      "margin",
+      "change"
+    ],
+    "aliases": [],
+    "options": {
+      "rate": {
+        "label": "Percentage / Tax Rate (%)"
+      }
+    }
+  },
+  "qr-generator": {
+    "title": "QR Code Generator",
+    "subtitle": "Generate crisp offline PNG QR codes for URLs, text, or Wi-Fi config",
+    "keywords": [
+      "qr",
+      "barcode",
+      "wifi",
+      "generator",
+      "png"
+    ],
+    "aliases": [],
+    "options": {
+      "ecc": {
+        "label": "Error Correction",
+        "choices": {
+          "L": "Low (7%)",
+          "M": "Medium (15%)",
+          "Q": "Quartile (25%)",
+          "H": "High (30%)"
+        }
+      },
+      "sizePx": {
+        "label": "Image Size"
+      }
+    }
+  },
+  "date-diff-workdays": {
+    "title": "Date & Business Days Calc",
+    "subtitle": "Count exact calendar days, Mon–Fri business days, and ISO week metrics between dates",
+    "subGroup": "Date & Time",
+    "keywords": [
+      "date",
+      "days",
+      "workdays",
+      "business",
+      "duration",
+      "calendar"
+    ],
+    "aliases": [],
+    "options": {
+      "start_date": {
+        "label": "Start Date (YYYY-MM-DD)",
+        "placeholder": "Today if empty"
+      },
+      "end_date": {
+        "label": "End Date (YYYY-MM-DD)",
+        "placeholder": "2026-12-31"
+      }
+    }
+  },
+  "timezone-meeting-planner": {
+    "title": "World Clock & Timezone Matrix",
+    "subtitle": "Convert any time across global IANA zones offline without network APIs",
+    "subGroup": "Date & Time",
+    "keywords": [
+      "timezone",
+      "utc",
+      "est",
+      "pst",
+      "ist",
+      "jst",
+      "clock",
+      "meeting"
+    ],
+    "aliases": [],
+    "options": {
+      "source_zone": {
+        "label": "Source Zone ID",
+        "placeholder": "local or UTC"
+      }
+    }
+  },
+  "dpi-aspect-ratio-calc": {
+    "title": "Aspect Ratio & Android DP/PPI",
+    "subtitle": "Reduce W×H aspect ratios, compute diagonal PPI, and map px <-> Android dp buckets",
+    "subGroup": "Measurement",
+    "keywords": [
+      "aspect",
+      "ratio",
+      "dpi",
+      "ppi",
+      "dp",
+      "px",
+      "resolution"
+    ],
+    "aliases": [],
+    "options": {
+      "diagonal_in": {
+        "label": "Physical Diagonal (Inches, optional)"
+      }
+    }
+  },
+  "bmi-health-metrics": {
+    "title": "BMI & Daily Energy Baseline",
+    "subtitle": "Compute standard BMI index and Mifflin-St Jeor calorie estimates (informational)",
+    "safetyNote": "Informational reference formulas onlyânot medical advice.",
+    "subGroup": "Measurement",
+    "keywords": [
+      "bmi",
+      "bmr",
+      "tdee",
+      "calories",
+      "weight",
+      "height"
+    ],
+    "aliases": [],
+    "options": {
+      "height_cm": {
+        "label": "Height (cm)"
+      },
+      "age": {
+        "label": "Age (yrs)"
+      },
+      "sex": {
+        "label": "Reference Profile",
+        "choices": {
+          "male": "Mifflin Male (+5)",
+          "female": "Mifflin Female (-161)"
+        }
+      }
+    }
+  },
+  "age-milestone-calc": {
+    "title": "Age & Day Milestone Calc",
+    "subtitle": "Exact age in Y/M/D, days alive, next birthday countdown, and 1,000-day milestones",
+    "subGroup": "Date & Time",
+    "keywords": [
+      "age",
+      "birthday",
+      "milestone",
+      "days",
+      "date"
+    ],
+    "aliases": [],
+    "options": {}
+  },
+  "random-dice-picker": {
+    "title": "Random Picker & Dice Roller",
+    "subtitle": "Fair SecureRandom picks from custom line items, weighted dice (d6–d100), or coins",
+    "subGroup": "Generators",
+    "keywords": [
+      "random",
+      "dice",
+      "coin",
+      "wheel",
+      "pick",
+      "sample",
+      "d20"
+    ],
+    "aliases": [],
+    "options": {
+      "mode": {
+        "label": "Mode",
+        "choices": {
+          "list": "Pick from Input Lines",
+          "d6": "Roll d6 Dice",
+          "d20": "Roll d20 Dice",
+          "d100": "Roll d100",
+          "coin": "Flip Coin(s)"
+        }
+      },
+      "count": {
+        "label": "Count / Draws"
+      }
+    }
+  },
+  "roman-numeral-codec": {
+    "title": "Roman Numeral Converter",
+    "subtitle": "Convert decimal numbers (1–3999) <-> standard subtractive Roman numerals",
+    "subGroup": "Measurement",
+    "keywords": [
+      "roman",
+      "numeral",
+      "mcm",
+      "decimal",
+      "integer"
+    ],
+    "aliases": [],
+    "options": {}
+  }
+}

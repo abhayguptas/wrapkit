@@ -255,22 +255,19 @@ class PdfWatermarkEngine(
             var pages = 0
             PDDocument.load(tempPdf, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
                 pages = doc.numberOfPages
-                val font = PDType1Font.HELVETICA_BOLD
-                val gs = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = alpha }
-
                 for (i in 0 until pages) {
                     context.checkCancelled()
                     val page = doc.getPage(i)
-                    val box = page.mediaBox
                     PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
-                        cs.setGraphicsStateParameters(gs)
-                        cs.setNonStrokingColor(0.35f, 0.38f, 0.42f)
-                        cs.beginText()
-                        cs.setFont(font, 46f)
-                        val textMatrix = Matrix.getRotateInstance(Math.toRadians(35.0), box.width * 0.20f, box.height * 0.35f)
-                        cs.setTextMatrix(textMatrix)
-                        cs.showText(stamp)
-                        cs.endText()
+                        PdfUnicodeStampHelper.drawRotatedWatermark(
+                            doc = doc,
+                            page = page,
+                            cs = cs,
+                            text = stamp,
+                            fontSizePt = 46f,
+                            alpha = alpha,
+                            angleDeg = 35.0,
+                        )
                     }
                 }
                 doc.save(outFile)

@@ -1,6 +1,7 @@
 package dev.wrapkit.engines.pure.text
 
 import com.google.re2j.Pattern
+import dev.wrapkit.core.i18n.IndicTransliterator
 import dev.wrapkit.core.model.ChoiceItem
 import dev.wrapkit.core.model.InspectorSection
 import dev.wrapkit.core.model.MetricItem
@@ -61,7 +62,8 @@ class SlugifyTextEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
         val sep = if (opts["sep"] == "_") "_" else "-"
         val lower = opts["lowercase"]?.toBooleanStrictOrNull() ?: true
         val lines = raw.lines().map { line ->
-            val nfd = Normalizer.normalize(line, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            val transliterated = IndicTransliterator.toLatin(line)
+            val nfd = Normalizer.normalize(transliterated, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
             val spacedCamel = nfd.replace(Regex("([a-z0-9])([A-Z])"), "$1 $2")
             val cased = if (lower) spacedCamel.lowercase(Locale.US) else spacedCamel
             cased.replace(Regex("[^A-Za-z0-9]+"), sep).trim(sep.first())

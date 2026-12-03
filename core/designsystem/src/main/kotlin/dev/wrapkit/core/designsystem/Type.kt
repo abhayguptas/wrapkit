@@ -3,10 +3,12 @@
 package dev.wrapkit.core.designsystem
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import dev.wrapkit.core.i18n.LanguageCatalog
 
 @Immutable
 data class WrapKitTypography(
@@ -98,3 +100,71 @@ val DefaultWrapKitTypography = WrapKitTypography(
         letterSpacing = 0.6.sp,
     ),
 )
+
+private val INDIC_PLATFORM_STYLE = PlatformTextStyle(includeFontPadding = true)
+
+private val IndicWrapKitTypography = WrapKitTypography(
+    displayHero = DefaultWrapKitTypography.displayHero.copy(
+        lineHeight = 44.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    headlineLarge = DefaultWrapKitTypography.headlineLarge.copy(
+        lineHeight = 34.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    titleLarge = DefaultWrapKitTypography.titleLarge.copy(
+        lineHeight = 27.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    titleMedium = DefaultWrapKitTypography.titleMedium.copy(
+        lineHeight = 23.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    bodyLarge = DefaultWrapKitTypography.bodyLarge.copy(
+        lineHeight = 26.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    bodyMedium = DefaultWrapKitTypography.bodyMedium.copy(
+        lineHeight = 23.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    bodySmall = DefaultWrapKitTypography.bodySmall.copy(
+        lineHeight = 19.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    labelCaps = DefaultWrapKitTypography.labelCaps.copy(
+        lineHeight = 17.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    monoStat = DefaultWrapKitTypography.monoStat.copy(
+        lineHeight = 34.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    monoCode = DefaultWrapKitTypography.monoCode.copy(
+        lineHeight = 22.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+    monoTag = DefaultWrapKitTypography.monoTag.copy(
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp,
+        platformStyle = INDIC_PLATFORM_STYLE,
+    ),
+)
+
+/**
+ * Selects script-safe typography preventing Devanagari/Indic matra clipping and conjunct breaking.
+ */
+fun wrapKitTypographyFor(languageTag: String): WrapKitTypography =
+    if (LanguageCatalog.usesComplexIndicMetrics(languageTag)) {
+        IndicWrapKitTypography
+    } else {
+        DefaultWrapKitTypography
+    }

@@ -1,7 +1,10 @@
 package dev.wrapkit.core.workbench
 
+import dev.wrapkit.core.i18n.LanguageCatalog
+import dev.wrapkit.core.i18n.WrapKitStrings
 import dev.wrapkit.core.model.EphemeralJobWorkspace
 import dev.wrapkit.core.model.InputStreamSource
+import dev.wrapkit.core.model.NumeralMode
 import dev.wrapkit.core.model.ProgressReporter
 import dev.wrapkit.core.model.RecentFileMetadata
 import dev.wrapkit.core.model.ToolDefinition
@@ -111,6 +114,9 @@ class ToolExecutionCoordinator(
     ) {
         activeJob?.cancel()
         activeJob = scope.launch {
+            val activePrefs = storageRepository.preferences.first()
+            val effectiveLocale = LanguageCatalog.resolveEffectiveTag(activePrefs.appLanguageTag)
+            val effectiveNumerals = activePrefs.numeralMode
             val def = engine.definition
             val typedEngine = engine as ToolEngine<ToolInput, ToolOutput>
             val validation = withContext(Dispatchers.Default) {
@@ -121,7 +127,7 @@ class ToolExecutionCoordinator(
                 return@launch
             }
 
-            _state.value = ExecutionUiState.Running(0f, "Processing locally…")
+            _state.value = ExecutionUiState.Running(0f, WrapKitStrings.forTag(effectiveLocale).text("workbench.processing"))
             val started = System.currentTimeMillis()
             try {
                 // Keep output artifacts in a managed workspace cleaned when superseded or app stops
@@ -130,6 +136,8 @@ class ToolExecutionCoordinator(
                         override val coroutineContext: CoroutineContext = this@launch.coroutineContext
                         override val workspace: EphemeralJobWorkspace = session
                         override val policy = def.resourcePolicy
+                        override val localeTag: String = effectiveLocale
+                        override val numeralMode: NumeralMode = effectiveNumerals
                         override val progress = ProgressReporter { fraction, msg ->
                             _state.value = ExecutionUiState.Running(fraction.coerceIn(0f, 1f), msg)
                         }

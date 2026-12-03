@@ -611,13 +611,17 @@ class PdfPageNumbersEngine(
                         else -> "Page ${i + 1} of $total"
                     }
                     PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
-                        cs.beginText()
-                        cs.setFont(PDType1Font.HELVETICA, 10f)
-                        cs.setNonStrokingColor(60, 65, 75)
-                        val textW = PDType1Font.HELVETICA.getStringWidth(label) / 1000f * 10f
-                        cs.newLineAtOffset(box.lowerLeftX + (box.width - textW) / 2f, box.lowerLeftY + 22f)
-                        cs.showText(label)
-                        cs.endText()
+                        PdfUnicodeStampHelper.drawCenteredHorizontal(
+                            doc = doc,
+                            cs = cs,
+                            text = label,
+                            fontSizePt = 10f,
+                            r = 60,
+                            g = 65,
+                            b = 75,
+                            centerX = box.lowerLeftX + box.width / 2f,
+                            baselineY = box.lowerLeftY + 22f,
+                        )
                     }
                 }
                 doc.save(outFile)
@@ -856,11 +860,13 @@ class MarkdownHtmlToPdfEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
         }
 
         val doc = PdfDocument()
-        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#14161A"); textSize = 11f }
-        val h1Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val bodyPaint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#14161A"); textSize = 11f
+        }
+        val h1Paint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#14161A"); textSize = 18f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        val h2Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val h2Paint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#215A44"); textSize = 14f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
 
@@ -871,7 +877,7 @@ class MarkdownHtmlToPdfEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
         var pageNum = 1
         var page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
         var canvas = page.canvas
-        var y = margin + 12f
+        var y = margin + 4f
 
         for (rawLine in safeText.lines()) {
             context.checkCancelled()
@@ -882,23 +888,27 @@ class MarkdownHtmlToPdfEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
                 trimmed.startsWith("- ") || trimmed.startsWith("* ") -> Triple(bodyPaint, "• ${trimmed.drop(2).trim()}", 12f)
                 else -> Triple(bodyPaint, trimmed, 0f)
             }
-            val lineStep = paint.textSize * 1.45f
             if (content.isEmpty()) {
-                y += lineStep * 0.65f
+                y += paint.textSize * 0.9f
                 continue
             }
-            val wrapped = wrapLine(content, paint, maxW - indent)
-            for (wLine in wrapped) {
-                if (y > pageH - margin) {
-                    doc.finishPage(page)
-                    pageNum++
-                    page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
-                    canvas = page.canvas
-                    y = margin + 12f
-                }
-                canvas.drawText(wLine, margin + indent, y, paint)
-                y += lineStep
+            val availW = (maxW - indent).toInt().coerceAtLeast(100)
+            val shapedLayout = android.text.StaticLayout.Builder
+                .obtain(content, 0, content.length, paint, availW)
+                .setIncludePad(true)
+                .build()
+            if (y + shapedLayout.height > pageH - margin) {
+                doc.finishPage(page)
+                pageNum++
+                page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
+                canvas = page.canvas
+                y = margin + 4f
             }
+            canvas.save()
+            canvas.translate(margin + indent, y)
+            shapedLayout.draw(canvas)
+            canvas.restore()
+            y += shapedLayout.height + 4f
         }
         doc.finishPage(page)
 
@@ -914,23 +924,6 @@ class MarkdownHtmlToPdfEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
                 details = listOf(MetricItem("Pages", "$pageNum"), MetricItem("Size", formatBytes(outFile.length()))),
             ),
         )
-    }
-
-    private fun wrapLine(text: String, paint: Paint, maxW: Float): List<String> {
-        val words = text.split(' ')
-        val out = mutableListOf<String>()
-        var line = ""
-        for (w in words) {
-            val cand = if (line.isEmpty()) w else "$line $w"
-            if (paint.measureText(cand) <= maxW) {
-                line = cand
-            } else {
-                if (line.isNotEmpty()) out += line
-                line = w
-            }
-        }
-        if (line.isNotEmpty()) out += line
-        return out
     }
 }
 

@@ -1,5 +1,6 @@
 package dev.wrapkit.engines.pure.business
 
+import dev.wrapkit.core.i18n.LocaleNumberNormalizer
 import dev.wrapkit.core.model.ChoiceItem
 import dev.wrapkit.core.model.InspectorSection
 import dev.wrapkit.core.model.MetricItem
@@ -32,18 +33,16 @@ internal object MoneyMath {
     private val ONE = BigDecimal.ONE
     private val formatter = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US))
 
-    fun parseDecimal(raw: String): BigDecimal? =
-        raw.trim()
-            .replace(",", "")
-            .removePrefix("$")
-            .removePrefix("€")
-            .removePrefix("£")
-            .removePrefix("₹")
-            .toBigDecimalOrNull()
+    fun parseDecimal(raw: String, localeTag: String = "en"): BigDecimal? =
+        LocaleNumberNormalizer.parseBigDecimal(raw, localeTag)
 
     fun fmt(value: BigDecimal, currency: String = "$"): String {
         val scaled = value.setScale(2, RoundingMode.HALF_UP)
-        val formatted = synchronized(formatter) { formatter.format(scaled) }
+        val formatted = if (currency == "₹") {
+            LocaleNumberNormalizer.formatNumber(scaled, 2, "hi")
+        } else {
+            synchronized(formatter) { formatter.format(scaled) }
+        }
         return if (currency.isEmpty()) formatted else "$currency$formatted"
     }
 

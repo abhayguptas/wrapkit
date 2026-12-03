@@ -37,6 +37,7 @@ android {
 
 dependencies {
     api(project(":core:model"))
+    api(project(":core:i18n"))
     api(project(":core:catalog"))
     implementation(project(":core:security"))
     implementation(project(":core:storage"))

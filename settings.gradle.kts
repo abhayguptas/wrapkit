@@ -28,6 +28,7 @@ rootProject.name = "WrapKit"
 
 include(":app")
 include(":core:model")
+include(":core:i18n")
 include(":core:security")
 include(":core:designsystem")
 include(":core:storage")

@@ -8,7 +8,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.wrapkit.core.catalog.ToolRegistry
 import dev.wrapkit.core.catalog.ToolSortOrder
+import dev.wrapkit.core.i18n.LanguageCatalog
 import dev.wrapkit.core.model.InputStreamSource
+import dev.wrapkit.core.model.NumeralMode
 import dev.wrapkit.core.model.RecentFileMetadata
 import dev.wrapkit.core.model.RecentToolUsage
 import dev.wrapkit.core.model.ThemeMode
@@ -51,6 +53,7 @@ data class ActiveToolSession(
     val initialFiles: List<InputStreamSource> = emptyList(),
 )
 
+@Suppress("TooManyFunctions")
 @HiltViewModel
 class WrapKitViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
@@ -107,7 +110,10 @@ class WrapKitViewModel @Inject constructor(
     val storageBytes: StateFlow<Long> = _storageBytes
 
     val preferences: StateFlow<UserPreferences> = storageRepository.preferences
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserPreferences())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferences())
+
+    val loadedPreferences: StateFlow<UserPreferences?> = storageRepository.preferences
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val favoriteIds: StateFlow<Set<String>> = storageRepository.favoriteToolIds
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
@@ -121,9 +127,11 @@ class WrapKitViewModel @Inject constructor(
     val searchResults: StateFlow<List<ToolDefinition>> = combine(
         _globalSearchQuery,
         recentTools,
-    ) { q, recents ->
+        preferences,
+    ) { q, recents, prefs ->
         val usageMap = recents.associateBy { it.toolId }
-        registry.search(q, recentUsage = usageMap)
+        val lang = LanguageCatalog.resolveEffectiveTag(prefs.appLanguageTag)
+        registry.search(q, recentUsage = usageMap, languageTag = lang)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), registry.definitions)
 
     init {
@@ -260,6 +268,22 @@ class WrapKitViewModel @Inject constructor(
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { storageRepository.setThemeMode(mode) }
+    }
+
+    fun setAppLanguageTag(tag: String) {
+        viewModelScope.launch { storageRepository.setAppLanguageTag(tag) }
+    }
+
+    fun setNumeralMode(mode: NumeralMode) {
+        viewModelScope.launch { storageRepository.setNumeralMode(mode) }
+    }
+
+    fun completeOnboarding() {
+        viewModelScope.launch { storageRepository.setOnboardingCompleted(true) }
+    }
+
+    fun replayOnboarding() {
+        viewModelScope.launch { storageRepository.setOnboardingCompleted(false) }
     }
 
     fun setRememberRecentFiles(enabled: Boolean) {

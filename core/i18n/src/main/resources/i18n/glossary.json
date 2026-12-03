@@ -1,0 +1,29 @@
+{
+  "protected_anchors": [
+    "PDF", "JSON", "CSV", "TSV", "XML", "YAML", "TOML", "INI", "SQL",
+    "ZIP", "SVG", "PNG", "JPEG", "WebP", "GIF", "WAV", "MP4", "M4A",
+    "QR", "AES-256", "AES-256-GCM", "PBKDF2", "SHA-256", "SHA-384",
+    "SHA-512", "MD5", "CRC32", "HMAC", "JWT", "RE2/J", "CIDR", "IPv4",
+    "IPv6", "EXIF", "WCAG", "OKLCH", "RGB", "HSL", "UUID", "TOTP",
+    "GF(256)", "Media3", "FLAG_SECURE", "XMP", "OFL", "USB", "MIME",
+    "HTTP", "UTM", "SRT", "VTT", "ASCII", "UTF-8", "BOM", "CRLF", "LF",
+    "cURL", "Bates", "OLS", "MRR", "ARR", "ROI", "EMI", "BMI", "DPI", "PPI",
+    "LSB", "X.509", "SSL", "PKCS", "GPL-3.0"
+  ],
+  "preferred_hindi_terminology": {
+    "Offline": "ऑफ़लाइन",
+    "Device": "डिवाइस",
+    "Upload": "अपलोड",
+    "Encrypt": "एन्क्रिप्ट",
+    "Decrypt": "डिक्रिप्ट",
+    "Redact": "रिडैक्ट",
+    "Watermark": "वॉटरमार्क",
+    "Compress": "कॉम्प्रेस",
+    "Invoice": "चालान (इनवॉइस)",
+    "Signature": "हस्ताक्षर",
+    "Metadata": "मेटाडेटा",
+    "Privacy": "गोपनीयता",
+    "Local": "स्थानीय",
+    "Checksum": "चेकसम"
+  }
+}

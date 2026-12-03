@@ -20,7 +20,9 @@ import dev.wrapkit.engines.pure.successText
 import dev.wrapkit.engines.pure.validateTextInput
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import java.text.BreakIterator
 import java.text.Normalizer
+import java.util.Locale
 import kotlin.math.ceil
 
 class WordCounterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
@@ -47,13 +49,13 @@ class WordCounterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
     ): ToolResult<ToolOutput.TextResult> {
         val text = extractTextPayload(input, context)
         context.checkCancelled()
-        val words = Regex("""\b[\p{L}\p{N}’'-]+\b""").findAll(text).map { it.value }.toList()
+        val words = Regex("""[\p{L}\p{N}][\p{L}\p{M}\p{N}’'-]*""").findAll(text).map { it.value }.toList()
         val uniqueWords = words.map { it.lowercase() }.toSet().size
-        val chars = text.length
-        val charsNoSpaces = text.count { !it.isWhitespace() }
+        val graphemes = countGraphemes(text)
+        val charsNoSpaces = countGraphemes(text.filterNot { it.isWhitespace() })
         val lines = if (text.isEmpty()) 0 else text.lines().size
         val paragraphs = text.split(Regex("""\r?\n\s*\r?\n""")).count { it.isNotBlank() }
-        val sentences = Regex("""[^.!?]+[.!?]+""").findAll(text).count().let {
+        val sentences = Regex("""[^.!?।॥]+[.!?।॥]+""").findAll(text).count().let {
             if (it == 0 && text.isNotBlank()) 1 else it
         }
         val readMinutes = if (words.isEmpty()) "0s" else formatDurationSeconds(ceil(words.size / 225.0 * 60.0).toInt())
@@ -63,7 +65,7 @@ class WordCounterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
         val summary = buildString {
             appendLine("Words: ${words.size}")
             appendLine("Unique words: $uniqueWords")
-            appendLine("Characters (with spaces): $chars")
+            appendLine("Graphemes (visual chars): $graphemes (UTF-16 units: ${text.length})")
             appendLine("Characters (no spaces): $charsNoSpaces")
             appendLine("Sentences: $sentences")
             appendLine("Paragraphs: $paragraphs")
@@ -78,11 +80,20 @@ class WordCounterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
             format = "STATS",
             metrics = listOf(
                 MetricItem("Words", words.size.toString()),
-                MetricItem("Chars", chars.toString()),
+                MetricItem("Chars", graphemes.toString()),
                 MetricItem("Read time", readMinutes),
                 MetricItem("Unique", uniqueWords.toString()),
             ),
         )
+    }
+
+    private fun countGraphemes(text: String): Int {
+        if (text.isEmpty()) return 0
+        val it = BreakIterator.getCharacterInstance(Locale.ROOT)
+        it.setText(text)
+        var count = 0
+        while (it.next() != BreakIterator.DONE) count++
+        return count
     }
 
     private fun formatDurationSeconds(totalSeconds: Int): String {

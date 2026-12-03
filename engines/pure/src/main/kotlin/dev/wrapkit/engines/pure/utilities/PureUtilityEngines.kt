@@ -4,6 +4,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import dev.wrapkit.core.i18n.LocaleNumberNormalizer
 import dev.wrapkit.core.model.ChoiceItem
 import dev.wrapkit.core.model.GeneratedArtifact
 import dev.wrapkit.core.model.MetricItem
@@ -69,7 +70,7 @@ class UnitConverterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
             is ToolInput.Text -> input.text.trim()
             else -> return ValidationResult.Invalid("Enter a numeric value.")
         }
-        return if (text.toBigDecimalOrNull() == null) {
+        return if (LocaleNumberNormalizer.parseBigDecimal(text) == null) {
             ValidationResult.Invalid("Enter a valid number (e.g. 42.5).")
         } else {
             ValidationResult.Valid
@@ -81,7 +82,7 @@ class UnitConverterEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
         context: ToolExecutionContext,
     ): ToolResult<ToolOutput.TextResult> {
         val raw = extractTextPayload(input, context).trim()
-        val value = raw.toBigDecimalOrNull()
+        val value = LocaleNumberNormalizer.parseBigDecimal(raw, context.localeTag)
             ?: return ToolResult.Failure("Enter a valid numeric value.", "INVALID_NUMBER")
         val opts = extractOptions(input)
         val dim = opts["dimension"] ?: "length"
@@ -187,7 +188,7 @@ class PercentageCalculatorEngine : ToolEngine<ToolInput, ToolOutput.TextResult> 
     override suspend fun validate(input: ToolInput, policy: ResourcePolicy): ValidationResult {
         val text = (input as? ToolInput.Text)?.text?.trim()
             ?: return ValidationResult.Invalid("Enter base amount.")
-        return if (text.toBigDecimalOrNull() == null) {
+        return if (LocaleNumberNormalizer.parseBigDecimal(text) == null) {
             ValidationResult.Invalid("Enter a valid numeric base amount.")
         } else {
             ValidationResult.Valid
@@ -198,9 +199,11 @@ class PercentageCalculatorEngine : ToolEngine<ToolInput, ToolOutput.TextResult> 
         input: ToolInput,
         context: ToolExecutionContext,
     ): ToolResult<ToolOutput.TextResult> {
-        val base = extractTextPayload(input, context).trim().toBigDecimalOrNull()
+        val base = LocaleNumberNormalizer.parseBigDecimal(extractTextPayload(input, context), context.localeTag)
             ?: return ToolResult.Failure("Invalid base number.", "INVALID_NUMBER")
-        val rate = extractOptions(input)["rate"]?.trim()?.toBigDecimalOrNull() ?: BigDecimal("18")
+        val rate = extractOptions(input)["rate"]?.let {
+            LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag)
+        } ?: BigDecimal("18")
         val hundred = BigDecimal("100")
         val fraction = rate.divide(hundred, mc)
         val amount = base.multiply(fraction, mc)

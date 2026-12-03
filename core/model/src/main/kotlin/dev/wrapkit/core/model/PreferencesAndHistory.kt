@@ -1,10 +1,26 @@
 package dev.wrapkit.core.model
 
+import kotlinx.serialization.Serializable
+
+/**
+ * Controls digit script and regional grouping across calculators, finance tables, and UI counters.
+ */
+@Serializable
+enum class NumeralMode {
+    AUTO,
+    LATIN_WESTERN,
+    LATIN_INDIAN,
+    NATIVE_SCRIPT,
+}
+
 /**
  * Strictly separated user preferences, recent file metadata, and optional retained file copies.
  */
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val appLanguageTag: String = "system",
+    val numeralMode: NumeralMode = NumeralMode.AUTO,
+    val hasCompletedOnboarding: Boolean = false,
     val rememberRecentFilesMetadata: Boolean = true,
     val keepEncryptedCopiesOfRecentFiles: Boolean = false,
     val enforceScreenshotShieldEverywhere: Boolean = false,

@@ -55,11 +55,13 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -114,6 +116,9 @@ import dev.wrapkit.core.designsystem.WrapKitSearchField
 import dev.wrapkit.core.designsystem.WrapKitSheetDragHandle
 import dev.wrapkit.core.designsystem.WrapKitTheme
 import dev.wrapkit.core.designsystem.WrapKitWindowWidthClass
+import dev.wrapkit.core.i18n.LanguageCatalog
+import dev.wrapkit.core.i18n.LocaleNumberNormalizer
+import dev.wrapkit.core.model.NumeralMode
 import dev.wrapkit.core.model.RecentFileMetadata
 import dev.wrapkit.core.model.RecentToolUsage
 import dev.wrapkit.core.model.ThemeMode
@@ -133,7 +138,8 @@ fun WrapKitAppRoot(
     viewModel: WrapKitViewModel,
     activity: FragmentActivity,
 ) {
-    val preferences by viewModel.preferences.collectAsStateWithLifecycle()
+    val loadedPreferences by viewModel.loadedPreferences.collectAsStateWithLifecycle()
+    val preferences = loadedPreferences ?: viewModel.preferences.collectAsStateWithLifecycle().value
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val activeTool by viewModel.activeTool.collectAsStateWithLifecycle()
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
@@ -156,6 +162,10 @@ fun WrapKitAppRoot(
         ScreenSecurityController.setSecureFlag(activity, shouldShieldScreen)
     }
 
+    LaunchedEffect(preferences.appLanguageTag) {
+        (activity as? MainActivity)?.applyPlatformAppLocale(preferences.appLanguageTag)
+    }
+
     val context = LocalContext.current
     val universalPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
@@ -163,8 +173,13 @@ fun WrapKitAppRoot(
         viewModel.handlePickedUris(uris)
     }
 
-    WrapKitTheme(themeMode = preferences.themeMode) {
+    WrapKitTheme(
+        themeMode = preferences.themeMode,
+        languageTag = preferences.appLanguageTag,
+        numeralMode = preferences.numeralMode,
+    ) {
         val colors = WrapKitTheme.colors
+        val strings = WrapKitTheme.strings
         val view = LocalView.current
         LaunchedEffect(colors.isDark) {
             val controller = WindowCompat.getInsetsController(activity.window, view)
@@ -179,6 +194,26 @@ fun WrapKitAppRoot(
                 .safeDrawingPadding(),
         ) {
             val widthClass = WrapKitWindowWidthClass.fromWidthDp(maxWidth)
+            val showOnboarding = loadedPreferences != null &&
+                !preferences.hasCompletedOnboarding &&
+                activeTool == null &&
+                dropSheet == null
+
+            if (showOnboarding) {
+                val biometricAvail = remember { BiometricGate.checkAvailability(activity) }
+                WrapKitOnboardingStudio(
+                    preferences = preferences,
+                    biometricAvailability = biometricAvail,
+                    widthClass = widthClass,
+                    onSelectLanguage = viewModel::setAppLanguageTag,
+                    onSelectNumeralMode = viewModel::setNumeralMode,
+                    onSelectTheme = viewModel::setThemeMode,
+                    onToggleScreenshotShield = viewModel::setScreenshotShield,
+                    onToggleBiometricLock = viewModel::setBiometricLock,
+                    onFinishOnboarding = viewModel::completeOnboarding,
+                )
+                return@BoxWithConstraints
+            }
 
             // Smooth AnimatedContent between main 4-tab shell and active studio workbench
             val currentSession = activeTool
@@ -201,14 +236,15 @@ fun WrapKitAppRoot(
                         session.engine.definition.isSensitive &&
                         !biometricUnlocked
                     ) {
+                        val toolTitle = strings.resolveTool(session.engine.definition).title
                         BiometricGatePromptScreen(
-                            toolTitle = session.engine.definition.title,
+                            toolTitle = toolTitle,
                             onUnlock = {
                                 if (BiometricGate.checkAvailability(activity) == BiometricGate.Availability.AVAILABLE) {
                                     BiometricGate.authenticate(
                                         activity = activity,
-                                        title = "Unlock Sensitive Tool",
-                                        subtitle = "Authenticate to open ${session.engine.definition.title}",
+                                        title = strings.text("biometric.title"),
+                                        subtitle = strings.text("biometric.subtitle", toolTitle),
                                         onSuccess = { biometricUnlocked = true },
                                         onError = { msg -> Toast.makeText(context, msg, Toast.LENGTH_SHORT).show() },
                                     )
@@ -251,7 +287,7 @@ fun WrapKitAppRoot(
                                     )
                                     Toast.makeText(
                                         context,
-                                        "Queued background media job in notification tray.",
+                                        strings.text("toast.bg_enqueued"),
                                         Toast.LENGTH_LONG,
                                     ).show()
                                 }
@@ -260,10 +296,10 @@ fun WrapKitAppRoot(
                     }
                 } else {
                     val navItems = listOf(
-                        Triple(AppTab.HOME, "Home", Icons.Rounded.Home),
-                        Triple(AppTab.TOOLS, "Tools", Icons.Rounded.Apps),
-                        Triple(AppTab.RECENT, "Recent", Icons.Rounded.History),
-                        Triple(AppTab.SETTINGS, "Settings", Icons.Rounded.Settings),
+                        Triple(AppTab.HOME, strings.text("nav.home"), Icons.Rounded.Home),
+                        Triple(AppTab.TOOLS, strings.text("nav.tools"), Icons.Rounded.Apps),
+                        Triple(AppTab.RECENT, strings.text("nav.recent"), Icons.Rounded.History),
+                        Triple(AppTab.SETTINGS, strings.text("nav.settings"), Icons.Rounded.Settings),
                     )
 
                     val mainContent: @Composable (Modifier) -> Unit = { mod ->
@@ -288,7 +324,7 @@ fun WrapKitAppRoot(
                                         onPickFile = { universalPicker.launch(arrayOf("*/*")) },
                                         onPasteText = {
                                             if (!viewModel.handleManualPasteDrop()) {
-                                                Toast.makeText(context, "Clipboard has no plain text.", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, strings.text("workbench.clipboard_empty_toast"), Toast.LENGTH_SHORT).show()
                                             }
                                         },
                                     )
@@ -432,15 +468,15 @@ fun WrapKitAppRoot(
 
         if (showNetworkAuditDialog) {
             WrapKitOverlayDialog(
-                eyebrow = "PRIVACY ARCHITECTURE",
-                title = "Network Isolation Policy",
+                eyebrow = strings.text("dialog.privacy.title"),
+                title = strings.text("settings.trust.network_button"),
                 icon = Icons.Rounded.Shield,
                 iconContainerColor = colors.emeraldSoft,
                 iconTint = colors.emerald,
                 onDismiss = { showNetworkAuditDialog = false },
                 actions = {
                     TactileButton(
-                        label = "Got it",
+                        label = strings.text("dialog.privacy.got_it"),
                         onClick = { showNetworkAuditDialog = false },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -453,13 +489,13 @@ fun WrapKitAppRoot(
                     contentPadding = PaddingValues(12.dp),
                 ) {
                     Text(
-                        text = NetworkIsolationPolicy.PROMISE_HEADLINE,
+                        text = strings.text("home.promise_headline"),
                         style = WrapKitTheme.typography.titleMedium,
                         color = colors.ink,
                     )
                 }
                 Text(
-                    text = NetworkIsolationPolicy.PROMISE_DETAIL,
+                    text = strings.text("dialog.privacy.detail"),
                     style = WrapKitTheme.typography.bodyMedium,
                     color = colors.inkSecondary,
                 )
@@ -469,10 +505,10 @@ fun WrapKitAppRoot(
                     cornerRadius = 10.dp,
                     contentPadding = PaddingValues(12.dp),
                 ) {
-                    Text("TRUST BOUNDARY", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                    Text(strings.text("dialog.privacy.trust_boundary_title"), style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = NetworkIsolationPolicy.TRUST_BOUNDARY_NOTE,
+                        text = strings.text("dialog.privacy.trust_boundary_detail"),
                         style = WrapKitTheme.typography.bodySmall,
                         color = colors.inkMuted,
                     )
@@ -482,22 +518,22 @@ fun WrapKitAppRoot(
 
         if (pendingEraseConfirm) {
             WrapKitOverlayDialog(
-                eyebrow = "DESTRUCTIVE ACTION",
-                title = "Erase All Local Data?",
+                eyebrow = strings.text("settings.section.security"),
+                title = strings.text("dialog.erase.title"),
                 icon = Icons.Rounded.DeleteForever,
                 iconContainerColor = colors.dangerSoft,
                 iconTint = colors.danger,
                 onDismiss = { pendingEraseConfirm = false },
                 actions = {
                     TactileButton(
-                        label = "Cancel",
+                        label = strings.text("dialog.erase.cancel"),
                         onClick = { pendingEraseConfirm = false },
                         containerColor = colors.paperSecondary,
                         contentColor = colors.ink,
                         modifier = Modifier.weight(1f),
                     )
                     TactileButton(
-                        label = "Erase All",
+                        label = strings.text("dialog.erase.confirm"),
                         onClick = {
                             pendingEraseConfirm = false
                             viewModel.eraseAllLocalData()
@@ -510,7 +546,7 @@ fun WrapKitAppRoot(
                 },
             ) {
                 Text(
-                    text = "This permanently removes favorites, recent tool history, recent file metadata, optional encrypted copies, and preferences on this device.",
+                    text = strings.text("dialog.erase.body"),
                     style = WrapKitTheme.typography.bodyMedium,
                     color = colors.inkSecondary,
                 )
@@ -533,7 +569,7 @@ fun WrapKitAppRoot(
             val clipboard = LocalClipboardManager.current
 
             WrapKitOverlayDialog(
-                eyebrow = "OPEN SOURCE & BUILD",
+                eyebrow = strings.text("dialog.licenses.title"),
                 title = "WrapKit v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                 icon = Icons.Rounded.Info,
                 iconContainerColor = colors.paperSecondary,
@@ -541,14 +577,19 @@ fun WrapKitAppRoot(
                 onDismiss = { showLicensesDialog = false },
                 actions = {
                     TactileButton(
-                        label = "Close",
+                        label = strings.text("dialog.licenses.close"),
                         onClick = { showLicensesDialog = false },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 },
             ) {
+                val toolsBadge = LocaleNumberNormalizer.localizeDigits(
+                    viewModel.registry.definitions.size.toString(),
+                    strings.languageTag,
+                    WrapKitTheme.numeralMode,
+                )
                 Text(
-                    text = "GNU GPL-3.0 · ${viewModel.registry.definitions.size} offline tools across ${ToolCategory.entries.size} categories.",
+                    text = "GNU GPL-3.0 · $toolsBadge · ${ToolCategory.entries.size}",
                     style = WrapKitTheme.typography.bodySmall,
                     color = colors.inkSecondary,
                 )
@@ -564,17 +605,17 @@ fun WrapKitAppRoot(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("APK SIGNING SHA-256", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
-                            TagPill(if (sigInfo.matchesOfficialReleaseKey) "OFFICIAL RELEASE KEY" else "LOCAL / DEBUG KEY")
+                            Text(strings.text("dialog.licenses.sig_label"), style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                            TagPill(strings.text(if (sigInfo.matchesOfficialReleaseKey) "dialog.licenses.official_key" else "dialog.licenses.debug_key"))
                         }
                         IconButton(
                             onClick = {
                                 clipboard.setText(AnnotatedString(sigInfo.signingSha256))
-                                Toast.makeText(context, "SHA-256 fingerprint copied", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, strings.text("dialog.licenses.copied_toast"), Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy SHA-256 fingerprint", tint = colors.ink, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = strings.text("dialog.licenses.copy_cd"), tint = colors.ink, modifier = Modifier.size(16.dp))
                         }
                     }
                     Spacer(Modifier.height(4.dp))
@@ -590,8 +631,13 @@ fun WrapKitAppRoot(
                     cornerRadius = 10.dp,
                     contentPadding = PaddingValues(10.dp),
                 ) {
+                    val auditedCount = LocaleNumberNormalizer.localizeDigits(
+                        notices.size.toString(),
+                        strings.languageTag,
+                        WrapKitTheme.numeralMode,
+                    )
                     Text(
-                        text = "AUDITED LIBRARIES (${notices.size})",
+                        text = strings.text("dialog.licenses.audited_libs", auditedCount),
                         style = WrapKitTheme.typography.monoTag,
                         color = colors.inkMuted,
                     )
@@ -659,7 +705,7 @@ private fun WrapKitTopAppBar(
                         modifier = Modifier.size(40.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Search, contentDescription = "Search tools", tint = colors.ink, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Search, contentDescription = WrapKitTheme.strings.text("cd.search_tools"), tint = colors.ink, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -679,6 +725,8 @@ private fun HomeScreen(
     onPasteText: () -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    val numeralMode = WrapKitTheme.numeralMode
     val allTools = viewModel.registry.definitions
     val activeCategories = remember(allTools) {
         ToolCategory.entries.filter { cat -> viewModel.registry.countForCategory(cat) > 0 }
@@ -695,7 +743,7 @@ private fun HomeScreen(
         // Hero Heading
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("EVERYTHING YOU NEED.", style = WrapKitTheme.typography.displayHero, color = colors.ink)
+                Text(strings.text("home.hero_top"), style = WrapKitTheme.typography.displayHero, color = colors.ink)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         color = colors.heroYellow,
@@ -703,7 +751,7 @@ private fun HomeScreen(
                         shape = RoundedCornerShape(8.dp),
                     ) {
                         Text(
-                            text = "ON YOUR DEVICE.",
+                            text = strings.text("home.hero_badge"),
                             style = WrapKitTheme.typography.headlineLarge,
                             color = Color(0xFF14161A),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -711,7 +759,7 @@ private fun HomeScreen(
                     }
                 }
                 Text(
-                    text = NetworkIsolationPolicy.PROMISE_HEADLINE,
+                    text = strings.text("home.promise_headline"),
                     style = WrapKitTheme.typography.bodyMedium,
                     color = colors.inkSecondary,
                 )
@@ -733,7 +781,7 @@ private fun HomeScreen(
                         modifier = Modifier.size(44.dp).clickable(onClick = onPickFile),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Add, contentDescription = "Pick any file", tint = Color(0xFF14161A))
+                            Icon(Icons.Rounded.Add, contentDescription = strings.text("cd.pick_file"), tint = Color(0xFF14161A))
                         }
                     }
                     Surface(
@@ -742,7 +790,7 @@ private fun HomeScreen(
                         border = BorderStroke(1.25.dp, Color(0xFF14161A)),
                     ) {
                         Text(
-                            text = "UNIVERSAL DROP",
+                            text = strings.text("home.drop.tag"),
                             style = WrapKitTheme.typography.monoTag,
                             color = Color(0xFF14161A),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -750,9 +798,9 @@ private fun HomeScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("PICK OR SHARE ANYTHING", style = WrapKitTheme.typography.headlineLarge, color = Color(0xFF14161A))
+                Text(strings.text("home.drop.title"), style = WrapKitTheme.typography.headlineLarge, color = Color(0xFF14161A))
                 Text(
-                    text = "Share from any app or pick locally. WrapKit sniffs magic bytes to match tools.",
+                    text = strings.text("home.drop.subtitle"),
                     style = WrapKitTheme.typography.bodySmall,
                     color = Color(0xFF2B2823),
                 )
@@ -776,7 +824,7 @@ private fun HomeScreen(
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     TactileButton(
-                        label = "Choose File",
+                        label = strings.text("home.action.choose_file"),
                         onClick = onPickFile,
                         containerColor = Color(0xFF14161A),
                         contentColor = Color(0xFFFFFDF9),
@@ -785,7 +833,7 @@ private fun HomeScreen(
                         modifier = Modifier.weight(1f),
                     )
                     TactileButton(
-                        label = "Paste",
+                        label = strings.text("home.action.paste"),
                         onClick = onPasteText,
                         containerColor = Color(0xFFFFFDF9),
                         contentColor = Color(0xFF14161A),
@@ -800,9 +848,21 @@ private fun HomeScreen(
         // Telemetry Strip
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCell(Modifier.weight(1f), "ACTIVE TOOLS", allTools.size.toString())
-                StatCell(Modifier.weight(1f), "CATEGORIES", activeCategories.size.toString())
-                StatCell(Modifier.weight(1f), "UPLOADS", "0")
+                StatCell(
+                    Modifier.weight(1f),
+                    strings.text("home.stat.active_tools"),
+                    LocaleNumberNormalizer.localizeDigits(allTools.size.toString(), strings.languageTag, numeralMode),
+                )
+                StatCell(
+                    Modifier.weight(1f),
+                    strings.text("home.stat.categories"),
+                    LocaleNumberNormalizer.localizeDigits(activeCategories.size.toString(), strings.languageTag, numeralMode),
+                )
+                StatCell(
+                    Modifier.weight(1f),
+                    strings.text("home.stat.uploads"),
+                    LocaleNumberNormalizer.localizeDigits("0", strings.languageTag, numeralMode),
+                )
             }
         }
 
@@ -810,9 +870,10 @@ private fun HomeScreen(
         if (favoriteTools.isNotEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("FAVORITES", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                    Text(strings.text("home.section.favorites"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(favoriteTools, key = { it.id }) { def ->
+                            val resolved = strings.resolveTool(def)
                             TactileCard(
                                 modifier = Modifier.width(210.dp),
                                 onClick = { viewModel.openTool(def.id) },
@@ -820,8 +881,8 @@ private fun HomeScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     CategoryTileIcon(def.primaryCategory, size = 30.dp)
                                     Column {
-                                        Text(def.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(def.primaryCategory.title, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted)
+                                        Text(resolved.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(strings.categoryTitle(def.primaryCategory), style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted)
                                     }
                                 }
                             }
@@ -837,9 +898,10 @@ private fun HomeScreen(
             val quickTools = remember(allTools) { quickIds.mapNotNull { viewModel.registry.getDefinition(it) } }
             if (quickTools.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("POPULAR WORKFLOWS", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                    Text(strings.text("home.section.popular_workflows"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(quickTools, key = { "quick_${it.id}" }) { def ->
+                            val resolved = strings.resolveTool(def)
                             TactileCard(
                                 modifier = Modifier.width(210.dp),
                                 onClick = { viewModel.openTool(def.id) },
@@ -847,8 +909,18 @@ private fun HomeScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     CategoryTileIcon(def.primaryCategory, size = 30.dp)
                                     Column {
-                                        Text(def.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(def.subGroup ?: def.primaryCategory.title, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted)
+                                        Text(
+                                            text = resolved.title,
+                                            style = WrapKitTheme.typography.titleMedium,
+                                            color = colors.ink,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = resolved.subGroup ?: strings.categoryTitle(def.primaryCategory),
+                                            style = WrapKitTheme.typography.bodySmall,
+                                            color = colors.inkMuted,
+                                        )
                                     }
                                 }
                             }
@@ -860,14 +932,18 @@ private fun HomeScreen(
 
         // Active Categories Grid
         item {
-            Text("TOOL CATEGORIES", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            Text(strings.text("home.section.categories"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
         }
 
         val cols = if (widthClass == WrapKitWindowWidthClass.COMPACT) 2 else 3
         items(activeCategories.chunked(cols)) { rowCats ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 rowCats.forEach { category ->
-                    val count = viewModel.registry.countForCategory(category)
+                    val count = LocaleNumberNormalizer.localizeDigits(
+                        viewModel.registry.countForCategory(category).toString(),
+                        strings.languageTag,
+                        numeralMode,
+                    )
                     TactileCard(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.openCategoryInTools(category) },
@@ -878,11 +954,21 @@ private fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             CategoryTileIcon(category, size = 34.dp)
-                            TagPill("$count")
+                            TagPill(count)
                         }
                         Spacer(Modifier.height(10.dp))
-                        Text(category.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink)
-                        Text(category.description, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = strings.categoryTitle(category),
+                            style = WrapKitTheme.typography.titleMedium,
+                            color = colors.ink,
+                        )
+                        Text(
+                            text = strings.categoryDescription(category),
+                            style = WrapKitTheme.typography.bodySmall,
+                            color = colors.inkMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 repeat(cols - rowCats.size) {
@@ -911,6 +997,8 @@ private fun ToolsBrowserScreen(
     widthClass: WrapKitWindowWidthClass,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    val numeralMode = WrapKitTheme.numeralMode
     val selectedCategory by viewModel.selectedCategory.collectAsStateWithLifecycle()
     val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val filterType by viewModel.filterType.collectAsStateWithLifecycle()
@@ -925,18 +1013,24 @@ private fun ToolsBrowserScreen(
         selectedCategory?.let { viewModel.registry.subGroupsForCategory(it) }.orEmpty()
     }
 
-    val tools = remember(selectedCategory, sortOrder, filterType, filterSubGroup, filterQuery, recentMap) {
+    val tools = remember(selectedCategory, sortOrder, filterType, filterSubGroup, filterQuery, recentMap, strings.languageTag) {
         val cat = selectedCategory
         if (cat == null) {
-            val base = viewModel.registry.search(filterQuery, recentUsage = recentMap)
+            val base = viewModel.registry.search(filterQuery, recentUsage = recentMap, languageTag = strings.languageTag)
             val typed = if (filterType == null) base else base.filter { filterType in it.acceptedInputTypes }
             when (sortOrder) {
-                ToolSortOrder.RECOMMENDED -> typed.sortedWith(compareByDescending<ToolDefinition> { it.isFeatured }.thenBy { it.title })
-                ToolSortOrder.RECENTLY_USED -> typed.sortedWith(compareByDescending<ToolDefinition> { recentMap[it.id]?.lastUsedEpochMs ?: 0L }.thenBy { it.title })
-                ToolSortOrder.A_Z -> typed.sortedBy { it.title }
+                ToolSortOrder.RECOMMENDED -> typed.sortedWith(
+                    compareByDescending<ToolDefinition> { it.isFeatured }
+                        .thenBy { strings.resolveTool(it).title },
+                )
+                ToolSortOrder.RECENTLY_USED -> typed.sortedWith(
+                    compareByDescending<ToolDefinition> { recentMap[it.id]?.lastUsedEpochMs ?: 0L }
+                        .thenBy { strings.resolveTool(it).title },
+                )
+                ToolSortOrder.A_Z -> typed.sortedBy { strings.resolveTool(it).title }
             }
         } else {
-            viewModel.registry.queryCategory(cat, sortOrder, filterType, filterQuery, recentMap, filterSubGroup)
+            viewModel.registry.queryCategory(cat, sortOrder, filterType, filterQuery, recentMap, filterSubGroup, strings.languageTag)
         }
     }
 
@@ -958,14 +1052,20 @@ private fun ToolsBrowserScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                val totalToolsStr = LocaleNumberNormalizer.localizeDigits(
+                    viewModel.registry.definitions.size.toString(),
+                    strings.languageTag,
+                    numeralMode,
+                )
                 FilterChipPill(
-                    label = "All (${viewModel.registry.definitions.size})",
+                    label = strings.text("tools.all_chip", totalToolsStr),
                     selected = selectedCategory == null,
                     onClick = { viewModel.openCategoryInTools(null) },
                 )
                 activeCategories.forEach { cat ->
+                    val catCount = LocaleNumberNormalizer.localizeDigits(viewModel.registry.countForCategory(cat).toString(), strings.languageTag, numeralMode)
                     FilterChipPill(
-                        label = "${cat.title} (${viewModel.registry.countForCategory(cat)})",
+                        label = strings.text("tools.category_chip", strings.categoryTitle(cat), catCount),
                         selected = selectedCategory == cat,
                         onClick = { viewModel.openCategoryInTools(cat) },
                     )
@@ -980,15 +1080,15 @@ private fun ToolsBrowserScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("FOCUS", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                    Text(strings.text("tools.focus_label"), style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
                     FilterChipPill(
-                        label = "All",
+                        label = strings.text("tools.focus_all"),
                         selected = filterSubGroup == null,
                         onClick = { viewModel.setFilterSubGroup(null) },
                     )
                     subGroups.forEach { sg ->
                         FilterChipPill(
-                            label = sg,
+                            label = strings.subGroupLabel(sg),
                             selected = filterSubGroup == sg,
                             onClick = { viewModel.setFilterSubGroup(if (filterSubGroup == sg) null else sg) },
                         )
@@ -1003,7 +1103,9 @@ private fun ToolsBrowserScreen(
                 WrapKitSearchField(
                     value = filterQuery,
                     onValueChange = viewModel::setCategoryFilterQuery,
-                    placeholder = "Filter ${selectedCategory?.title?.lowercase() ?: "all"} tools…",
+                    placeholder = selectedCategory?.let {
+                        strings.text("tools.filter_cat_placeholder", strings.categoryTitle(it))
+                    } ?: strings.text("tools.filter_all_placeholder"),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
@@ -1011,10 +1113,10 @@ private fun ToolsBrowserScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("SORT", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                    Text(strings.text("tools.sort_label"), style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
                     ToolSortOrder.entries.forEach { order ->
                         FilterChipPill(
-                            label = order.label,
+                            label = strings.sortOrderLabel(order.name, order.label),
                             selected = sortOrder == order,
                             onClick = { viewModel.setSortOrder(order) },
                         )
@@ -1026,7 +1128,7 @@ private fun ToolsBrowserScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     FilterChipPill(
-                        label = "All inputs",
+                        label = strings.text("tools.filter_all_inputs"),
                         selected = filterType == null,
                         onClick = { viewModel.setFilterType(null) },
                     )
@@ -1041,7 +1143,7 @@ private fun ToolsBrowserScreen(
                         WrapKitFileType.TEXT,
                     ).forEach { ft ->
                         FilterChipPill(
-                            label = "Works with ${ft.label}",
+                            label = strings.text("tools.filter_works_with", strings.fileTypeLabel(ft)),
                             selected = filterType == ft,
                             onClick = { viewModel.setFilterType(if (filterType == ft) null else ft) },
                         )
@@ -1053,7 +1155,7 @@ private fun ToolsBrowserScreen(
         if (featured.isNotEmpty() && filterQuery.isBlank() && filterType == null) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("FEATURED", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                    Text(strings.text("tools.section.featured"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(featured, key = { "feat_${it.id}" }) { def ->
                             ToolCatalogCard(
@@ -1071,7 +1173,7 @@ private fun ToolsBrowserScreen(
 
         item {
             Text(
-                text = "ALL TOOLS (${tools.size})",
+                text = strings.text("tools.section.all_count", LocaleNumberNormalizer.localizeDigits(tools.size.toString(), strings.languageTag, numeralMode)),
                 style = WrapKitTheme.typography.labelCaps,
                 color = colors.inkMuted,
             )
@@ -1104,6 +1206,8 @@ private fun ToolCatalogCard(
     onToggleFavorite: () -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    val resolved = remember(def.id, strings.languageTag) { strings.resolveTool(def) }
     TactileCard(modifier = modifier, onClick = onClick) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1112,10 +1216,11 @@ private fun ToolCatalogCard(
         ) {
             CategoryTileIcon(def.primaryCategory, size = 32.dp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val inputBadge = def.acceptedInputTypes.firstOrNull()?.label ?: "TOOL"
+                val inputBadge = def.acceptedInputTypes.firstOrNull()?.let { strings.fileTypeLabel(it) }
+                    ?: strings.text("tools.category_fallback")
                 TagPill(inputBadge)
                 if (def.isSensitive) {
-                    Icon(Icons.Rounded.Lock, contentDescription = "Protected screen", tint = colors.emerald, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Lock, contentDescription = strings.text("biometric.title"), tint = colors.emerald, modifier = Modifier.size(15.dp))
                 }
                 IconButton(
                     onClick = onToggleFavorite,
@@ -1123,7 +1228,7 @@ private fun ToolCatalogCard(
                 ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        contentDescription = "Favorite",
+                        contentDescription = strings.text(if (isFavorite) "cd.favorite_remove" else "cd.favorite_add"),
                         tint = if (isFavorite) colors.heroYellowDeep else colors.inkMuted,
                         modifier = Modifier.size(18.dp),
                     )
@@ -1131,9 +1236,15 @@ private fun ToolCatalogCard(
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text(def.title.uppercase(), style = WrapKitTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = if (strings.languageTag == "en") resolved.title.uppercase() else resolved.title,
+            style = WrapKitTheme.typography.titleMedium,
+            color = colors.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         Spacer(Modifier.height(3.dp))
-        Text(def.subtitle, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(resolved.subtitle, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1166,6 +1277,7 @@ private fun RecentScreen(
     recentFiles: List<RecentFileMetadata>,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -1177,10 +1289,10 @@ private fun RecentScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("RECENTLY USED TOOLS", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                Text(strings.text("recent.section.tools"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                 if (recentTools.isNotEmpty()) {
                     TextButton(onClick = viewModel::clearRecentTools) {
-                        Text("Clear history", color = colors.danger)
+                        Text(strings.text("recent.clear_history"), color = colors.danger)
                     }
                 }
             }
@@ -1192,19 +1304,20 @@ private fun RecentScreen(
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = colors.paperSecondary,
                 ) {
-                    Text("No tools run yet. Pick any tool from Home or Tools to begin.", style = WrapKitTheme.typography.bodyMedium, color = colors.inkMuted)
+                    Text(strings.text("recent.empty_tools"), style = WrapKitTheme.typography.bodyMedium, color = colors.inkMuted)
                 }
             }
         } else {
             items(recentTools, key = { it.toolId }) { usage ->
                 val def = viewModel.registry.getDefinition(usage.toolId)
                 if (def != null) {
+                    val resolved = strings.resolveTool(def)
                     TactileCard(onClick = { viewModel.openTool(def.id) }) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             CategoryTileIcon(def.primaryCategory, size = 34.dp)
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(def.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink)
-                                Text("Used ${usage.useCount} time(s)", style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted)
+                                Text(resolved.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink)
+                                Text(strings.plural("tools.used_times", usage.useCount.toLong()), style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted)
                             }
                             Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = colors.inkMuted)
                         }
@@ -1220,15 +1333,15 @@ private fun RecentScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("RECENT FILE METADATA", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                Text(strings.text("recent.section.files"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                 if (recentFiles.isNotEmpty()) {
                     TextButton(onClick = viewModel::clearRecentFiles) {
-                        Text("Clear files", color = colors.danger)
+                        Text(strings.text("recent.clear_files"), color = colors.danger)
                     }
                 }
             }
             Text(
-                text = "File names and sizes only. Actual copies are retained only if explicitly enabled in Settings.",
+                text = strings.text("recent.files_note"),
                 style = WrapKitTheme.typography.bodySmall,
                 color = colors.inkMuted,
             )
@@ -1240,18 +1353,22 @@ private fun RecentScreen(
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = colors.paperSecondary,
                 ) {
-                    Text("No recent file records stored.", style = WrapKitTheme.typography.bodyMedium, color = colors.inkMuted)
+                    Text(strings.text("recent.empty_files"), style = WrapKitTheme.typography.bodyMedium, color = colors.inkMuted)
                 }
             }
         } else {
             items(recentFiles, key = { it.id }) { file ->
                 TactileCard {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        TagPill(file.detectedType.label)
+                        TagPill(strings.fileTypeLabel(file.detectedType))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(file.displayName, style = WrapKitTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                text = "${file.byteSize / 1024} KB · ${if (file.hasRetainedCopy) "Encrypted local copy" else "Metadata only"}",
+                                text = strings.text(
+                                    "recent.file_meta",
+                                    file.byteSize / 1024,
+                                    strings.text(if (file.hasRetainedCopy) "recent.file_retained" else "recent.file_metadata_only"),
+                                ),
                                 style = WrapKitTheme.typography.bodySmall,
                                 color = colors.inkMuted,
                             )
@@ -1273,6 +1390,8 @@ private fun SettingsScreen(
     onShowLicenses: () -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    val numeralMode = WrapKitTheme.numeralMode
     val storageBytes by viewModel.storageBytes.collectAsStateWithLifecycle()
     val biometricAvail = remember { BiometricGate.checkAvailability(activity) }
 
@@ -1283,20 +1402,86 @@ private fun SettingsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("SETTINGS & PRIVACY AUDIT", style = WrapKitTheme.typography.headlineLarge, color = colors.ink)
+        Text(strings.text("settings.title"), style = WrapKitTheme.typography.headlineLarge, color = colors.ink)
         Text(
-            text = "Stored strictly on this device. Never synced, backed up, or uploaded.",
+            text = strings.text("settings.subtitle"),
             style = WrapKitTheme.typography.bodyMedium,
             color = colors.inkMuted,
         )
 
+        // Apple-style Language & Regional Number Formatting Selector
+        TactileCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.Translate, contentDescription = null, tint = colors.ink, modifier = Modifier.size(18.dp))
+                Text(strings.text("settings.section.language"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LanguageCatalog.activeLanguages.forEach { lang ->
+                    val selected = strings.languageTag == lang.tag
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) colors.ink else colors.paperSecondary,
+                        border = BorderStroke(1.5.dp, if (selected) colors.heroYellow else colors.stroke),
+                        modifier = Modifier.weight(1f).clickable { viewModel.setAppLanguageTag(lang.tag) },
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                text = lang.nativeName,
+                                style = WrapKitTheme.typography.titleMedium,
+                                color = if (selected) colors.paper else colors.ink,
+                            )
+                            Text(
+                                text = lang.englishName,
+                                style = WrapKitTheme.typography.monoTag,
+                                color = if (selected) colors.heroYellow else colors.inkMuted,
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(strings.text("settings.language.numeral_style"), style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(
+                    NumeralMode.AUTO to strings.text("settings.numeral.auto"),
+                    NumeralMode.LATIN_INDIAN to strings.text("settings.numeral.indian"),
+                    NumeralMode.LATIN_WESTERN to strings.text("settings.numeral.western"),
+                    NumeralMode.NATIVE_SCRIPT to strings.text("settings.numeral.devanagari"),
+                ).forEach { (mode, label) ->
+                    FilterChipPill(
+                        label = label,
+                        selected = preferences.numeralMode == mode,
+                        onClick = { viewModel.setNumeralMode(mode) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            TactileButton(
+                label = strings.text("settings.language.replay_tour"),
+                onClick = viewModel::replayOnboarding,
+                containerColor = colors.paperSecondary,
+                contentColor = colors.ink,
+                leadingIcon = Icons.Rounded.Replay,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
         // Theme Selector
         TactileCard {
-            Text("THEME", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            Text(strings.text("settings.section.theme"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     val selected = preferences.themeMode == mode
+                    val labelKey = "settings.theme.${mode.name.lowercase()}"
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = if (selected) colors.ink else colors.paperSecondary,
@@ -1308,7 +1493,7 @@ private fun SettingsScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
-                                text = mode.name,
+                                text = strings.text(labelKey),
                                 style = WrapKitTheme.typography.monoTag,
                                 color = if (selected) colors.paper else colors.ink,
                             )
@@ -1320,39 +1505,39 @@ private fun SettingsScreen(
 
         // Data Retention & Security Controls
         TactileCard {
-            Text("DATA & SECURITY CONTROLS", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            Text(strings.text("settings.section.security"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
             Spacer(Modifier.height(8.dp))
 
             SettingsSwitchRow(
-                title = "Remember recent file metadata",
-                subtitle = "Stores file names, sizes, and detected types locally only.",
+                title = strings.text("settings.remember_files.title"),
+                subtitle = strings.text("settings.remember_files.sub"),
                 checked = preferences.rememberRecentFilesMetadata,
                 onCheckedChange = viewModel::setRememberRecentFiles,
             )
             HorizontalDivider(color = colors.strokeSoft, modifier = Modifier.padding(vertical = 8.dp))
 
             SettingsSwitchRow(
-                title = "Keep encrypted copies of recent files",
-                subtitle = "Off by default. Encrypts copies up to 25 MB via Android Keystore AES-256-GCM.",
+                title = strings.text("settings.keep_copies.title"),
+                subtitle = strings.text("settings.keep_copies.sub"),
                 checked = preferences.keepEncryptedCopiesOfRecentFiles,
                 onCheckedChange = viewModel::setKeepRetainedCopies,
             )
             HorizontalDivider(color = colors.strokeSoft, modifier = Modifier.padding(vertical = 8.dp))
 
             SettingsSwitchRow(
-                title = "Screenshot shield everywhere (FLAG_SECURE)",
-                subtitle = "Always enabled inside Security tools; turn on globally for Recents privacy.",
+                title = strings.text("settings.flag_secure.title"),
+                subtitle = strings.text("settings.flag_secure.sub"),
                 checked = preferences.enforceScreenshotShieldEverywhere,
                 onCheckedChange = viewModel::setScreenshotShield,
             )
             HorizontalDivider(color = colors.strokeSoft, modifier = Modifier.padding(vertical = 8.dp))
 
             SettingsSwitchRow(
-                title = "Biometric lock for sensitive tools",
+                title = strings.text("settings.biometric.title"),
                 subtitle = if (biometricAvail == BiometricGate.Availability.AVAILABLE) {
-                    "Require fingerprint/face/PIN before opening Security tools."
+                    strings.text("settings.biometric.available")
                 } else {
-                    "Requires device screen lock / biometrics enrolled in Android settings."
+                    strings.text("settings.biometric.unavailable")
                 },
                 checked = preferences.biometricLockForSensitiveTools,
                 onCheckedChange = viewModel::setBiometricLock,
@@ -1367,7 +1552,7 @@ private fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "NETWORK ISOLATION & CAPABILITIES",
+                    text = strings.text("settings.section.trust"),
                     style = WrapKitTheme.typography.labelCaps,
                     color = colors.inkMuted,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
@@ -1382,7 +1567,7 @@ private fun SettingsScreen(
             CapabilityCheckRow("PDFBox & Bitmap Bounds Guards", "Temp-file & pixel limits enforced")
             Spacer(Modifier.height(8.dp))
             Text(
-                text = NetworkIsolationPolicy.TRUST_BOUNDARY_NOTE,
+                text = strings.text("dialog.privacy.trust_boundary_detail"),
                 style = WrapKitTheme.typography.bodySmall,
                 color = colors.inkMuted,
             )
@@ -1390,16 +1575,21 @@ private fun SettingsScreen(
 
         // Storage Meter & Nuclear Erase
         TactileCard {
-            Text("LOCAL STORAGE ON THIS DEVICE", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            Text(strings.text("settings.storage.title"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "${"%.1f".format(storageBytes / 1024.0)} KB used locally (0 KB synced)",
+                text = "${"%.1f".format(storageBytes / 1024.0)} KB",
                 style = WrapKitTheme.typography.titleMedium,
                 color = colors.ink,
             )
+            Text(
+                text = strings.text("settings.storage.sub"),
+                style = WrapKitTheme.typography.bodySmall,
+                color = colors.inkMuted,
+            )
             Spacer(Modifier.height(12.dp))
             TactileButton(
-                label = "Erase All Local Data",
+                label = strings.text("settings.storage.erase_all"),
                 onClick = onRequestEraseAll,
                 containerColor = colors.danger,
                 contentColor = Color(0xFFFFFDF9),
@@ -1417,15 +1607,25 @@ private fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("ABOUT & OPEN SOURCE LICENSES", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                    Text(strings.text("settings.trust.licenses_button"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                     Spacer(Modifier.height(4.dp))
+                    val toolsDigits = LocaleNumberNormalizer.localizeDigits(
+                        viewModel.registry.definitions.size.toString(),
+                        strings.languageTag,
+                        numeralMode,
+                    )
+                    val catsDigits = LocaleNumberNormalizer.localizeDigits(
+                        ToolCategory.entries.size.toString(),
+                        strings.languageTag,
+                        numeralMode,
+                    )
                     Text(
-                        text = "WrapKit v${BuildConfig.VERSION_NAME} · ${viewModel.registry.definitions.size} tools across ${ToolCategory.entries.size} categories",
+                        text = "WrapKit v${BuildConfig.VERSION_NAME} · $toolsDigits / $catsDigits",
                         style = WrapKitTheme.typography.titleMedium,
                         color = colors.ink,
                     )
                 }
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "Open build & license details", tint = colors.ink)
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = strings.text("settings.trust.licenses_button"), tint = colors.ink)
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -1473,6 +1673,7 @@ private fun UniversalDropMatchesSheet(
     onPickTool: (ToolDefinition) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1480,11 +1681,11 @@ private fun UniversalDropMatchesSheet(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("DETECTED PAYLOAD", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+        Text(strings.text("home.drop.tag"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
         if (drop.files.isNotEmpty()) {
             drop.files.forEach { src ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TagPill(src.detectedType.label)
+                    TagPill(strings.fileTypeLabel(src.detectedType))
                     Text(
                         text = "${src.displayName} (${src.byteSize / 1024} KB)",
                         style = WrapKitTheme.typography.bodyMedium,
@@ -1496,21 +1697,22 @@ private fun UniversalDropMatchesSheet(
             }
         } else if (drop.pastedText != null) {
             Text(
-                text = "Clipboard text (${drop.pastedText.length} chars): \"${drop.pastedText.take(80)}…\"",
+                text = strings.text("drop.pasted_preview", drop.pastedText.length),
                 style = WrapKitTheme.typography.monoCode,
                 color = colors.inkSecondary,
             )
         }
 
         HorizontalDivider(color = colors.strokeSoft)
-        Text("OPEN IN TOOL", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+        Text(strings.text("drop.title"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
         drop.suggestedTools.forEach { def ->
+            val resolved = strings.resolveTool(def)
             TactileCard(onClick = { onPickTool(def) }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CategoryTileIcon(def.primaryCategory, size = 34.dp)
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(def.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink)
-                        Text(def.subtitle, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(resolved.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink)
+                        Text(resolved.subtitle, style = WrapKitTheme.typography.bodySmall, color = colors.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = colors.ink)
                 }
@@ -1531,6 +1733,8 @@ private fun GlobalSearchOverlay(
     onDismiss: () -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    val numeralMode = WrapKitTheme.numeralMode
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     Surface(
@@ -1542,7 +1746,7 @@ private fun GlobalSearchOverlay(
                 WrapKitSearchField(
                     value = query,
                     onValueChange = onQueryChange,
-                    placeholder = "Search tools, formats…",
+                    placeholder = strings.text("search.placeholder"),
                     modifier = Modifier.weight(1f),
                 )
                 Surface(
@@ -1559,12 +1763,19 @@ private fun GlobalSearchOverlay(
                         },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close search", tint = colors.ink, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = strings.text("search.close"), tint = colors.ink, modifier = Modifier.size(20.dp))
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text("${results.size} MATCHING TOOLS", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            Text(
+                text = strings.plural(
+                    "search.results_count",
+                    results.size.toLong(),
+                ),
+                style = WrapKitTheme.typography.labelCaps,
+                color = colors.inkMuted,
+            )
             Spacer(Modifier.height(8.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(results, key = { it.id }) { def ->
@@ -1591,6 +1802,7 @@ private fun BiometricGatePromptScreen(
     onCancel: () -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     Column(
         modifier = Modifier.fillMaxSize().background(colors.paper).padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -1598,13 +1810,13 @@ private fun BiometricGatePromptScreen(
     ) {
         Icon(Icons.Rounded.Lock, contentDescription = null, tint = colors.ink, modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(14.dp))
-        Text("PROTECTED TOOL", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+        Text(strings.text("biometric.title"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
         Spacer(Modifier.height(6.dp))
-        Text("Authenticate to open $toolTitle", style = WrapKitTheme.typography.titleLarge, color = colors.ink)
+        Text(strings.text("biometric.subtitle", toolTitle), style = WrapKitTheme.typography.titleLarge, color = colors.ink)
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TactileButton(label = "Cancel", onClick = onCancel, containerColor = colors.surface, contentColor = colors.ink)
-            TactileButton(label = "Unlock", onClick = onUnlock)
+            TactileButton(label = strings.text("biometric.cancel"), onClick = onCancel, containerColor = colors.surface, contentColor = colors.ink)
+            TactileButton(label = strings.text("biometric.button"), onClick = onUnlock)
         }
     }
 }

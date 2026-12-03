@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import dev.wrapkit.core.i18n.LanguageCatalog
+import dev.wrapkit.core.i18n.LocaleNumberNormalizer
 import dev.wrapkit.core.model.ChoiceItem
 import dev.wrapkit.core.model.GeneratedArtifact
 import dev.wrapkit.core.model.InspectorSection
@@ -491,7 +493,8 @@ class PdfInvoiceGeneratorEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
         val invoiceNo = opts["invoice_no"].orEmpty().ifBlank { "INV-001" }
         val seller = opts["seller"].orEmpty().ifBlank { "Sender" }
         val client = opts["client"].orEmpty().ifBlank { "Client" }
-        val taxPct = opts["tax_rate"]?.trim()?.toBigDecimalOrNull() ?: BigDecimal.ZERO
+        val taxPct = opts["tax_rate"]?.let { LocaleNumberNormalizer.parseBigDecimal(it, context.localeTag) }
+            ?: BigDecimal.ZERO
         val currency = opts["currency"] ?: "$"
 
         data class LineItem(val desc: String, val qty: BigDecimal, val price: BigDecimal, val total: BigDecimal)
@@ -503,9 +506,9 @@ class PdfInvoiceGeneratorEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
             if (parts.size < 3) {
                 return ToolResult.Failure("Expected 'Description, Qty, UnitPrice' on line: $trimmed", "LINE_PARSE_ERROR")
             }
-            val qty = parts[1].toBigDecimalOrNull()
+            val qty = LocaleNumberNormalizer.parseBigDecimal(parts[1], context.localeTag)
                 ?: return ToolResult.Failure("Invalid quantity on line: $trimmed", "QTY_ERROR")
-            val unitPrice = parts[2].toBigDecimalOrNull()
+            val unitPrice = LocaleNumberNormalizer.parseBigDecimal(parts[2], context.localeTag)
                 ?: return ToolResult.Failure("Invalid price on line: $trimmed", "PRICE_ERROR")
             val lineTotal = qty.multiply(unitPrice, MathContext.DECIMAL128).setScale(2, RoundingMode.HALF_UP)
             parsedItems += LineItem(parts[0], qty, unitPrice.setScale(2, RoundingMode.HALF_UP), lineTotal)
@@ -518,9 +521,9 @@ class PdfInvoiceGeneratorEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
         val taxAmount = subtotal.multiply(taxPct.divide(BigDecimal("100"), MathContext.DECIMAL128), MathContext.DECIMAL128)
             .setScale(2, RoundingMode.HALF_UP)
         val grandTotal = subtotal.add(taxAmount).setScale(2, RoundingMode.HALF_UP)
-        val moneyFmt = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US))
+        val isHindi = LanguageCatalog.normalizeTag(context.localeTag) == "hi"
 
-        fun fmt(bd: BigDecimal) = "$currency${moneyFmt.format(bd)}"
+        fun fmt(bd: BigDecimal) = LocaleNumberNormalizer.formatMoney(bd, currency, context.localeTag, context.numeralMode)
 
         val outPdf = context.workspace.allocateTempFile("invoice", ".pdf")
         val doc = PdfDocument()
@@ -529,7 +532,7 @@ class PdfInvoiceGeneratorEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#14161A")
-            textSize = 24f
+            textSize = 22f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val boldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -551,22 +554,22 @@ class PdfInvoiceGeneratorEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
         }
 
         canvas.drawColor(Color.WHITE)
-        canvas.drawText("INVOICE", 44f, 64f, titlePaint)
-        canvas.drawText("NO: $invoiceNo", 44f, 84f, boldPaint)
-        canvas.drawText("DATE: ${LocalDate.now()}", 44f, 100f, mutedPaint)
+        canvas.drawText(if (isHindi) "चालान (INVOICE)" else "INVOICE", 44f, 64f, titlePaint)
+        canvas.drawText("${if (isHindi) "क्र." else "NO"}: $invoiceNo", 44f, 84f, boldPaint)
+        canvas.drawText("${if (isHindi) "दिनांक" else "DATE"}: ${LocalDate.now()}", 44f, 100f, mutedPaint)
 
-        canvas.drawText("FROM", 44f, 134f, mutedPaint)
+        canvas.drawText(if (isHindi) "प्रेषक / FROM" else "FROM", 44f, 134f, mutedPaint)
         canvas.drawText(seller.take(45), 44f, 150f, boldPaint)
-        canvas.drawText("BILL TO", 320f, 134f, mutedPaint)
+        canvas.drawText(if (isHindi) "ग्राहक / BILL TO" else "BILL TO", 320f, 134f, mutedPaint)
         canvas.drawText(client.take(45), 320f, 150f, boldPaint)
 
         var y = 186f
         canvas.drawLine(44f, y, 551f, y, linePaint)
         y += 18f
-        canvas.drawText("DESCRIPTION", 44f, y, boldPaint)
-        canvas.drawText("QTY", 330f, y, boldPaint)
-        canvas.drawText("PRICE", 400f, y, boldPaint)
-        canvas.drawText("TOTAL", 485f, y, boldPaint)
+        canvas.drawText(if (isHindi) "विवरण" else "DESCRIPTION", 44f, y, boldPaint)
+        canvas.drawText(if (isHindi) "मात्रा" else "QTY", 330f, y, boldPaint)
+        canvas.drawText(if (isHindi) "दर" else "PRICE", 400f, y, boldPaint)
+        canvas.drawText(if (isHindi) "योग" else "TOTAL", 485f, y, boldPaint)
         y += 8f
         canvas.drawLine(44f, y, 551f, y, linePaint)
         y += 20f
@@ -582,16 +585,21 @@ class PdfInvoiceGeneratorEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
         y += 8f
         canvas.drawLine(320f, y, 551f, y, linePaint)
         y += 20f
-        canvas.drawText("Subtotal:", 340f, y, bodyPaint)
+        canvas.drawText(if (isHindi) "उपयोग:" else "Subtotal:", 340f, y, bodyPaint)
         canvas.drawText(fmt(subtotal), 485f, y, boldPaint)
         y += 18f
-        canvas.drawText("Tax (${taxPct.stripTrailingZeros().toPlainString()}%):", 340f, y, bodyPaint)
+        canvas.drawText("${if (isHindi) "कर" else "Tax"} (${taxPct.stripTrailingZeros().toPlainString()}%):", 340f, y, bodyPaint)
         canvas.drawText(fmt(taxAmount), 485f, y, boldPaint)
         y += 22f
         canvas.drawLine(320f, y - 14f, 551f, y - 14f, linePaint)
-        canvas.drawText("TOTAL:", 340f, y + 2f, boldPaint)
+        canvas.drawText(if (isHindi) "कुल राशि:" else "TOTAL:", 340f, y + 2f, boldPaint)
         canvas.drawText(fmt(grandTotal), 485f, y + 2f, boldPaint)
-        canvas.drawText("Generated locally offline by WrapKit.", 44f, 800f, mutedPaint)
+        canvas.drawText(
+            if (isHindi) "WrapKit द्वारा आपके डिवाइस पर ऑफ़लाइन निर्मित।" else "Generated locally offline by WrapKit.",
+            44f,
+            800f,
+            mutedPaint,
+        )
 
         doc.finishPage(page)
         FileOutputStream(outPdf).use { doc.writeTo(it) }

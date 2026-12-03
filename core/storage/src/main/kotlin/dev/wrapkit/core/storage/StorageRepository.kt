@@ -25,6 +25,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dev.wrapkit.core.model.NumeralMode
 import dev.wrapkit.core.model.RecentFileMetadata
 import dev.wrapkit.core.model.RecentToolUsage
 import dev.wrapkit.core.model.ThemeMode
@@ -189,6 +190,9 @@ class WrapKitStorageRepository @Inject constructor(
 ) {
     private object Keys {
         val THEME = stringPreferencesKey("theme_mode")
+        val APP_LANGUAGE_TAG = stringPreferencesKey("app_language_tag")
+        val NUMERAL_MODE = stringPreferencesKey("numeral_mode")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("has_completed_onboarding")
         val REMEMBER_RECENT_FILES = booleanPreferencesKey("remember_recent_files")
         val KEEP_RETAINED_COPIES = booleanPreferencesKey("keep_retained_copies")
         val SCREENSHOT_SHIELD_ALL = booleanPreferencesKey("screenshot_shield_all")
@@ -201,6 +205,10 @@ class WrapKitStorageRepository @Inject constructor(
         UserPreferences(
             themeMode = prefs[Keys.THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
                 ?: ThemeMode.SYSTEM,
+            appLanguageTag = prefs[Keys.APP_LANGUAGE_TAG] ?: "system",
+            numeralMode = prefs[Keys.NUMERAL_MODE]?.let { runCatching { NumeralMode.valueOf(it) }.getOrNull() }
+                ?: NumeralMode.AUTO,
+            hasCompletedOnboarding = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             rememberRecentFilesMetadata = prefs[Keys.REMEMBER_RECENT_FILES] ?: true,
             keepEncryptedCopiesOfRecentFiles = prefs[Keys.KEEP_RETAINED_COPIES] ?: false,
             enforceScreenshotShieldEverywhere = prefs[Keys.SCREENSHOT_SHIELD_ALL] ?: false,
@@ -232,6 +240,18 @@ class WrapKitStorageRepository @Inject constructor(
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.wrapKitPrefsDataStore.edit { it[Keys.THEME] = mode.name }
+    }
+
+    suspend fun setAppLanguageTag(tag: String) {
+        context.wrapKitPrefsDataStore.edit { it[Keys.APP_LANGUAGE_TAG] = tag }
+    }
+
+    suspend fun setNumeralMode(mode: NumeralMode) {
+        context.wrapKitPrefsDataStore.edit { it[Keys.NUMERAL_MODE] = mode.name }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.wrapKitPrefsDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
     }
 
     suspend fun setRememberRecentFiles(enabled: Boolean) {

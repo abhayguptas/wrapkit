@@ -1,5 +1,7 @@
 package dev.wrapkit.core.catalog
 
+import dev.wrapkit.core.i18n.IndicTransliterator
+import dev.wrapkit.core.i18n.WrapKitStrings
 import dev.wrapkit.core.model.RecentToolUsage
 import dev.wrapkit.core.model.ToolCategory
 import dev.wrapkit.core.model.ToolDefinition
@@ -7,6 +9,8 @@ import dev.wrapkit.core.model.ToolEngine
 import dev.wrapkit.core.model.ToolInput
 import dev.wrapkit.core.model.ToolOutput
 import dev.wrapkit.core.model.WrapKitFileType
+import java.text.Collator
+import java.util.Locale
 
 enum class ToolSortOrder(val label: String) {
     RECOMMENDED("Recommended"),
@@ -59,40 +63,46 @@ class ToolRegistry(
         filterQuery: String = "",
         recentUsage: Map<String, RecentToolUsage> = emptyMap(),
         filterSubGroup: String? = null,
+        languageTag: String = "en",
     ): List<ToolDefinition> {
         val q = filterQuery.trim()
+        val strings = WrapKitStrings.forTag(languageTag)
         val filtered = definitions.filter { def ->
             category in def.categories &&
                 (filterFileType == null || filterFileType in def.acceptedInputTypes) &&
                 (filterSubGroup == null || def.subGroup == filterSubGroup) &&
-                (q.isEmpty() || matchesQuery(def, q))
+                (q.isEmpty() || matchesQuery(def, q, strings))
         }
-        return sortTools(filtered, sort, recentUsage)
+        return sortTools(filtered, sort, recentUsage, strings)
     }
 
     fun search(
         query: String,
         filterCategory: ToolCategory? = null,
         recentUsage: Map<String, RecentToolUsage> = emptyMap(),
+        languageTag: String = "en",
     ): List<ToolDefinition> {
         val trimmed = query.trim()
+        val strings = WrapKitStrings.forTag(languageTag)
         val candidates = if (filterCategory == null) {
             definitions
         } else {
             definitions.filter { filterCategory in it.categories }
         }
         if (trimmed.isEmpty()) {
-            return sortTools(candidates, ToolSortOrder.RECOMMENDED, recentUsage)
+            return sortTools(candidates, ToolSortOrder.RECOMMENDED, recentUsage, strings)
         }
+        val hiStrings = if (strings.languageTag == "hi") strings else WrapKitStrings.forTag("hi")
         return candidates
             .mapNotNull { def ->
-                val score = scoreMatch(def, trimmed)
+                val score = scoreMatch(def, trimmed, strings, hiStrings)
                 if (score > 0) def to score else null
             }
             .sortedWith(
                 compareByDescending<Pair<ToolDefinition, Int>> { it.second }
                     .thenByDescending { recentUsage[it.first.id]?.lastUsedEpochMs ?: 0L }
-                    .thenBy { it.first.title },
+                    .thenByDescending { it.first.isFeatured }
+                    .thenBy { strings.resolveTool(it.first).title },
             )
             .map { it.first }
     }
@@ -153,33 +163,69 @@ class ToolRegistry(
         items: List<ToolDefinition>,
         sort: ToolSortOrder,
         recentUsage: Map<String, RecentToolUsage>,
-    ): List<ToolDefinition> = when (sort) {
-        ToolSortOrder.RECOMMENDED -> items.sortedWith(
-            compareByDescending<ToolDefinition> { it.isFeatured }
-                .thenBy { it.title },
-        )
-        ToolSortOrder.RECENTLY_USED -> items.sortedWith(
-            compareByDescending<ToolDefinition> { recentUsage[it.id]?.lastUsedEpochMs ?: 0L }
-                .thenBy { it.title },
-        )
-        ToolSortOrder.A_Z -> items.sortedBy { it.title }
+        strings: WrapKitStrings,
+    ): List<ToolDefinition> {
+        val collator = Collator.getInstance(Locale.forLanguageTag(strings.languageTag))
+        return when (sort) {
+            ToolSortOrder.RECOMMENDED -> items.sortedWith(
+                compareByDescending<ToolDefinition> { it.isFeatured }
+                    .thenBy(collator) { strings.resolveTool(it).title },
+            )
+            ToolSortOrder.RECENTLY_USED -> items.sortedWith(
+                compareByDescending<ToolDefinition> { recentUsage[it.id]?.lastUsedEpochMs ?: 0L }
+                    .thenBy(collator) { strings.resolveTool(it).title },
+            )
+            ToolSortOrder.A_Z -> items.sortedWith(compareBy(collator) { strings.resolveTool(it).title })
+        }
     }
 
-    private fun matchesQuery(def: ToolDefinition, query: String): Boolean = scoreMatch(def, query) > 0
+    private fun matchesQuery(def: ToolDefinition, query: String, strings: WrapKitStrings): Boolean {
+        val hiStrings = if (strings.languageTag == "hi") strings else WrapKitStrings.forTag("hi")
+        return scoreMatch(def, query, strings, hiStrings) > 0
+    }
 
-    private fun scoreMatch(def: ToolDefinition, query: String): Int {
-        val terms = query.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    private fun scoreMatch(
+        def: ToolDefinition,
+        query: String,
+        activeStrings: WrapKitStrings,
+        hindiStrings: WrapKitStrings,
+    ): Int {
+        val terms = query.lowercase(Locale.US).split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (terms.isEmpty()) return 1
-        val title = def.title.lowercase()
-        val subtitle = def.subtitle.lowercase()
-        val keywords = def.keywords.joinToString(" ").lowercase()
-        val categories = def.categories.joinToString(" ") { it.title.lowercase() }
-        val haystack = "$title $subtitle $keywords $categories"
-        if (!terms.all { it in haystack }) return 0
+
+        val localized = activeStrings.resolveTool(def)
+        val hindi = hindiStrings.resolveTool(def)
+        val title = localized.title.lowercase(Locale.US)
+        val enTitle = def.title.lowercase(Locale.US)
+        val keywords = (localized.searchTerms + hindi.searchTerms).distinct()
+        val categories = def.categories.joinToString(" ") {
+            "${it.title.lowercase(Locale.US)} ${activeStrings.categoryTitle(it).lowercase(Locale.US)}"
+        }
+        val rawHaystack = buildString {
+            append(title).append(' ')
+            append(localized.subtitle.lowercase(Locale.US)).append(' ')
+            append(enTitle).append(' ')
+            append(def.subtitle.lowercase(Locale.US)).append(' ')
+            append(keywords.joinToString(" ").lowercase(Locale.US)).append(' ')
+            append(categories)
+        }
+        val foldedHaystack = IndicTransliterator.foldForSearch(rawHaystack)
+        val skeletons = keywords.plus(listOf(title, enTitle)).map { IndicTransliterator.consonantSkeleton(it) }
+
+        val matchedAll = terms.all { term ->
+            val foldedTerm = IndicTransliterator.foldForSearch(term)
+            val termSkeleton = IndicTransliterator.consonantSkeleton(term)
+            term in rawHaystack ||
+                (foldedTerm.length >= 2 && foldedTerm in foldedHaystack) ||
+                (termSkeleton.length >= 3 && skeletons.any { sk -> termSkeleton in sk })
+        }
+        if (!matchedAll) return 0
+
+        val qLower = query.lowercase(Locale.US)
         var score = 10
-        if (title.startsWith(query.lowercase())) score += 100
-        if (title.contains(query.lowercase())) score += 50
-        if (terms.any { it in keywords }) score += 20
+        if (title.startsWith(qLower) || enTitle.startsWith(qLower)) score += 100
+        if (title.contains(qLower) || enTitle.contains(qLower)) score += 50
+        if (terms.any { t -> keywords.any { kw -> kw.lowercase(Locale.US).contains(t) } }) score += 20
         return score
     }
 }

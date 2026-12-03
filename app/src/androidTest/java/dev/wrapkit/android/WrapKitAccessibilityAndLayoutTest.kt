@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -42,8 +43,21 @@ class WrapKitAccessibilityAndLayoutTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    private fun dismissOnboardingIfPresent() {
+        composeRule.activityRule.scenario.onActivity { activity ->
+            val vm = ViewModelProvider(activity)[WrapKitViewModel::class.java]
+            vm.setAppLanguageTag("en")
+            vm.completeOnboarding()
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag("wrapkit_onboard_skip").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.waitForIdle()
+    }
+
     @Test
     fun accessibilityTouchTargetsAndTalkBackSemantics_meetMinimumBounds() {
+        dismissOnboardingIfPresent()
         composeRule.onNodeWithText("WRAPKIT").assertIsDisplayed()
 
         // Top bar search action must maintain a >= 48dp touch target and TalkBack description.
@@ -56,7 +70,7 @@ class WrapKitAccessibilityAndLayoutTest {
         composeRule.onNodeWithText("Filter all tools…").assertIsDisplayed()
         composeRule.onNode(hasText("ALL TOOLS (", substring = true)).assertIsDisplayed()
 
-        composeRule.onAllNodesWithContentDescription("Favorite")
+        composeRule.onAllNodesWithContentDescription("Add favorite")
             .onFirst()
             .assertIsDisplayed()
             .assertWidthIsAtLeast(48.dp)
@@ -86,6 +100,7 @@ class WrapKitAccessibilityAndLayoutTest {
 
     @Test
     fun expandedTabletLayout_rendersSideNavigationRail() {
+        dismissOnboardingIfPresent()
         composeRule.activityRule.scenario.onActivity { activity ->
             val vm = ViewModelProvider(activity)[WrapKitViewModel::class.java]
             activity.setContent {
@@ -107,6 +122,7 @@ class WrapKitAccessibilityAndLayoutTest {
 
     @Test
     fun fontScale200Percent_rendersHomeToolsAndLicensesWithoutOverflowCrash() {
+        dismissOnboardingIfPresent()
         composeRule.activityRule.scenario.onActivity { activity ->
             val vm = ViewModelProvider(activity)[WrapKitViewModel::class.java]
             activity.setContent {
@@ -146,6 +162,7 @@ class WrapKitAccessibilityAndLayoutTest {
 
     @Test
     fun wave1CatalogIntegritySubGroupsAndSignaturePadAndSvgToPngWorkOnRealAndroid() {
+        dismissOnboardingIfPresent()
         lateinit var vm: WrapKitViewModel
         composeRule.activityRule.scenario.onActivity { activity ->
             vm = ViewModelProvider(activity)[WrapKitViewModel::class.java]

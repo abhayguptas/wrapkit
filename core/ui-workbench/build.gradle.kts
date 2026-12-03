@@ -27,6 +27,7 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":core:i18n"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:security"))
     implementation(project(":core:storage"))

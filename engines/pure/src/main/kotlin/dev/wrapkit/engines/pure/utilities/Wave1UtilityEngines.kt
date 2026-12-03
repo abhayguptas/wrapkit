@@ -1,5 +1,6 @@
 package dev.wrapkit.engines.pure.utilities
 
+import dev.wrapkit.core.i18n.LocaleNumberNormalizer
 import dev.wrapkit.core.model.ChoiceItem
 import dev.wrapkit.core.model.InspectorSection
 import dev.wrapkit.core.model.MetricItem
@@ -63,11 +64,13 @@ class DateDiffWorkdaysEngine : ToolEngine<ToolInput, ToolOutput.StructuredInspec
     ): ToolResult<ToolOutput.StructuredInspectorResult> {
         val raw = extractTextPayload(input, context).trim()
         val opts = extractOptions(input)
-        val tokens = raw.split('\n', ',', ' ').map { it.trim() }.filter { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
+        val tokens = raw.split('\n', ',', ' ')
+            .map { it.trim() }
+            .filter { LocaleNumberNormalizer.parseFlexibleDate(it) != null }
         val startStr = opts["start_date"]?.trim()?.takeIf { it.isNotEmpty() } ?: tokens.getOrNull(0)
         val endStr = opts["end_date"]?.trim()?.takeIf { it.isNotEmpty() } ?: tokens.getOrNull(1)
-        val d1 = if (startStr != null) runCatching { LocalDate.parse(startStr) }.getOrNull() ?: return badDate(startStr) else LocalDate.now()
-        val d2 = if (endStr != null) runCatching { LocalDate.parse(endStr) }.getOrNull() ?: return badDate(endStr) else LocalDate.of(d1.year, 12, 31)
+        val d1 = if (startStr != null) LocaleNumberNormalizer.parseFlexibleDate(startStr) ?: return badDate(startStr) else LocalDate.now()
+        val d2 = if (endStr != null) LocaleNumberNormalizer.parseFlexibleDate(endStr) ?: return badDate(endStr) else LocalDate.of(d1.year, 12, 31)
 
         val lo = if (d1 <= d2) d1 else d2
         val hi = if (d1 <= d2) d2 else d1
@@ -260,7 +263,7 @@ class BmiHealthMetricsEngine : ToolEngine<ToolInput, ToolOutput.StructuredInspec
         context: ToolExecutionContext,
     ): ToolResult<ToolOutput.StructuredInspectorResult> {
         val raw = extractTextPayload(input, context).trim().ifEmpty { "70" }
-        val weightKg = raw.toDoubleOrNull()?.coerceIn(20.0, 400.0)
+        val weightKg = LocaleNumberNormalizer.parseDouble(raw, context.localeTag)?.coerceIn(20.0, 400.0)
             ?: return ToolResult.Failure("Enter body weight in kg (e.g. 70).", "BMI_WEIGHT_ERR")
         val opts = extractOptions(input)
         val heightCm = (opts["height_cm"]?.toIntOrNull() ?: 175).toDouble()
@@ -314,8 +317,8 @@ class AgeMilestoneCalcEngine : ToolEngine<ToolInput, ToolOutput.StructuredInspec
         context: ToolExecutionContext,
     ): ToolResult<ToolOutput.StructuredInspectorResult> {
         val raw = extractTextPayload(input, context).trim().ifEmpty { "2000-01-01" }
-        val dob = runCatching { LocalDate.parse(raw) }.getOrNull()
-            ?: return ToolResult.Failure("Enter birth date as YYYY-MM-DD (e.g. 2000-01-01).", "DOB_PARSE_ERR")
+        val dob = LocaleNumberNormalizer.parseFlexibleDate(raw)
+            ?: return ToolResult.Failure("Enter birth date as YYYY-MM-DD or DD/MM/YYYY.", "DOB_PARSE_ERR")
         val today = LocalDate.now()
         if (dob.isAfter(today)) return ToolResult.Failure("Birth date must not be in the future.", "DOB_FUTURE")
         val period = Period.between(dob, today)
@@ -425,7 +428,7 @@ class RomanNumeralCodecEngine : ToolEngine<ToolInput, ToolOutput.TextResult> {
 
     override suspend fun execute(input: ToolInput, context: ToolExecutionContext): ToolResult<ToolOutput.TextResult> {
         val raw = extractTextPayload(input, context).trim()
-        val num = raw.toIntOrNull()
+        val num = LocaleNumberNormalizer.toAsciiDigits(raw).toIntOrNull()
         if (num != null) {
             if (num !in 1..3999) return ToolResult.Failure("Standard Roman numerals support 1..3999.", "ROMAN_RANGE")
             return successText(toRoman(num), format = "ROMAN", metrics = listOf(MetricItem("Decimal", "$num")))

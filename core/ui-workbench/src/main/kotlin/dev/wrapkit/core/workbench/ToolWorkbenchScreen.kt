@@ -314,6 +314,7 @@ fun ToolWorkbenchScreen(
     }
 
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -368,7 +369,11 @@ fun ToolWorkbenchScreen(
                             history.push(clip)
                             textValue = clip
                         } else {
-                            Toast.makeText(context, "Clipboard has no plain text.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                strings.text("workbench.clipboard_empty_toast"),
+                                Toast.LENGTH_SHORT,
+                            ).show()
                         }
                     },
                     onPickFiles = ::pickFiles,
@@ -407,7 +412,11 @@ fun ToolWorkbenchScreen(
                     },
                     onCopyText = { text ->
                         clipboard.setText(AnnotatedString(text))
-                        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            strings.text("workbench.copied_toast"),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                     },
                     onSwapOutputToInput = { text ->
                         history.push(text)
@@ -512,7 +521,11 @@ fun ToolWorkbenchScreen(
                 },
                 onCopyText = { text ->
                     clipboard.setText(AnnotatedString(text))
-                    Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        strings.text("workbench.copied_toast"),
+                        Toast.LENGTH_SHORT,
+                    ).show()
                 },
                 onSwapOutputToInput = { text ->
                     history.push(text)
@@ -539,16 +552,17 @@ fun ToolWorkbenchScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             ) {
-                Text("STUDIO OPTIONS", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                Text(WrapKitTheme.strings.text("workbench.options_title"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                 Spacer(Modifier.height(12.dp))
                 OptionsControlList(
                     options = def.options,
                     values = optionValues,
+                    toolId = def.id,
                     onOptionChanged = { k, v -> optionValues[k] = v },
                 )
                 Spacer(Modifier.height(16.dp))
                 TactileButton(
-                    label = "Apply & Run",
+                    label = WrapKitTheme.strings.text("workbench.options_apply"),
                     onClick = {
                         showOptionsSheet = false
                         triggerRun()
@@ -572,6 +586,8 @@ private fun StudioHeaderBar(
     onShowNetworkInfo: () -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    val resolvedDef = remember(def.id, strings.languageTag) { strings.resolveTool(def) }
     Surface(color = colors.paperSecondary) {
         Column {
             Row(
@@ -581,33 +597,33 @@ private fun StudioHeaderBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = colors.ink)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = strings.text("cd.back"), tint = colors.ink)
                 }
                 CategoryTileIcon(category = def.primaryCategory, size = 34.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = def.title,
+                        text = resolvedDef.title,
                         style = WrapKitTheme.typography.titleMedium,
                         color = colors.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = def.primaryCategory.title.uppercase(),
+                        text = strings.categoryTitle(def.primaryCategory).uppercase(),
                         style = WrapKitTheme.typography.monoTag,
                         color = colors.inkMuted,
                     )
                 }
                 if (hasOptions) {
                     IconButton(onClick = onOpenOptions, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Rounded.Tune, contentDescription = "Options", tint = colors.ink)
+                        Icon(Icons.Rounded.Tune, contentDescription = strings.text("cd.options"), tint = colors.ink)
                     }
                 }
                 IconButton(onClick = onToggleFavorite, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        contentDescription = if (isFavorite) "Remove favorite" else "Add favorite",
+                        contentDescription = strings.text(if (isFavorite) "cd.favorite_remove" else "cd.favorite_add"),
                         tint = if (isFavorite) colors.heroYellowDeep else colors.ink,
                     )
                 }
@@ -620,7 +636,7 @@ private fun StudioHeaderBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = def.subtitle,
+                    text = resolvedDef.subtitle,
                     style = WrapKitTheme.typography.bodySmall,
                     color = colors.inkMuted,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
@@ -669,20 +685,22 @@ private fun WorkbenchPrimaryColumn(
     onOpenRelatedTool: (String) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    val resolvedDef = remember(def.id, strings.languageTag) { strings.resolveTool(def) }
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (def.safetyNote != null) {
+        if (resolvedDef.safetyNote != null) {
             TactileCard(
                 containerColor = colors.emeraldSoft,
                 borderColor = colors.stroke,
                 contentPadding = PaddingValues(12.dp),
             ) {
                 Text(
-                    text = def.safetyNote!!,
+                    text = resolvedDef.safetyNote!!,
                     style = WrapKitTheme.typography.bodySmall,
                     color = colors.ink,
                 )
@@ -705,29 +723,20 @@ private fun WorkbenchPrimaryColumn(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("INPUT", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+                    Text(strings.text("workbench.input"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (def.supportsManualText) {
-                            IconButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo", tint = if (canUndo) colors.ink else colors.inkMuted.copy(alpha = 0.4f))
-                            }
-                            IconButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo", tint = if (canRedo) colors.ink else colors.inkMuted.copy(alpha = 0.4f))
-                            }
-                            IconButton(onClick = onManualPaste, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                Icon(Icons.Rounded.ContentPaste, contentDescription = "Paste", tint = colors.ink)
-                            }
-                        }
-                        if (def.acceptsFiles) {
-                            IconButton(onClick = onPickFiles, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                Icon(Icons.Rounded.FolderOpen, contentDescription = "Choose file", tint = colors.ink)
-                            }
-                        }
-                        if (textValue.isNotEmpty() || selectedFiles.isNotEmpty()) {
-                            IconButton(onClick = onClear, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                Icon(Icons.Rounded.Delete, contentDescription = "Clear", tint = colors.danger)
-                            }
-                        }
+                        WorkbenchInputActionRow(
+                            supportsManualText = def.supportsManualText,
+                            acceptsFiles = def.acceptsFiles,
+                            hasContent = textValue.isNotEmpty() || selectedFiles.isNotEmpty(),
+                            canUndo = canUndo,
+                            canRedo = canRedo,
+                            onUndo = onUndo,
+                            onRedo = onRedo,
+                            onManualPaste = onManualPaste,
+                            onPickFiles = onPickFiles,
+                            onClear = onClear,
+                        )
                     }
                 }
 
@@ -771,7 +780,7 @@ private fun WorkbenchPrimaryColumn(
                     if (def.acceptsMultipleFiles) {
                         Spacer(Modifier.height(8.dp))
                         TactileButton(
-                            label = "Add More Files",
+                            label = strings.text("workbench.add_more_files"),
                             onClick = onPickFiles,
                             containerColor = colors.surface,
                             contentColor = colors.ink,
@@ -802,11 +811,7 @@ private fun WorkbenchPrimaryColumn(
                             .heightIn(min = if (def.archetype == WorkspaceArchetype.DIFF_INSPECTOR) 96.dp else 120.dp, max = 240.dp),
                         placeholder = {
                             Text(
-                                text = when {
-                                    def.archetype == WorkspaceArchetype.CALCULATOR_DOCUMENT -> "Enter a number or values (e.g. 100)"
-                                    def.archetype == WorkspaceArchetype.DIFF_INSPECTOR -> "Original text / JSON…"
-                                    else -> "Type, paste, or choose a local file…"
-                                },
+                                text = strings.text("workbench.text_placeholder"),
                                 style = WrapKitTheme.typography.bodyMedium,
                                 color = colors.inkMuted,
                             )
@@ -821,7 +826,7 @@ private fun WorkbenchPrimaryColumn(
                     )
                     if (def.archetype == WorkspaceArchetype.DIFF_INSPECTOR) {
                         Spacer(Modifier.height(10.dp))
-                        Text("INPUT B (MODIFIED)", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
+                        Text(strings.text("workbench.secondary_label"), style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
                         Spacer(Modifier.height(4.dp))
                         OutlinedTextField(
                             value = secondaryTextValue,
@@ -831,7 +836,7 @@ private fun WorkbenchPrimaryColumn(
                                 .heightIn(min = 96.dp, max = 220.dp),
                             placeholder = {
                                 Text(
-                                    text = "Modified text / JSON to compare…",
+                                    text = strings.text("workbench.secondary_placeholder"),
                                     style = WrapKitTheme.typography.bodyMedium,
                                     color = colors.inkMuted,
                                 )
@@ -848,7 +853,7 @@ private fun WorkbenchPrimaryColumn(
                 } else if (def.acceptsFiles) {
                     Spacer(Modifier.height(8.dp))
                     TactileButton(
-                        label = if (def.acceptsMultipleFiles) "Choose Files" else "Choose File",
+                        label = strings.text("workbench.choose_file"),
                         onClick = onPickFiles,
                         containerColor = colors.heroYellow,
                         contentColor = Color(0xFF14161A),
@@ -869,7 +874,7 @@ private fun WorkbenchPrimaryColumn(
 
         // Primary Execute CTA
         TactileButton(
-            label = if (execState is ExecutionUiState.Running) "Running…" else "Run ${def.title}",
+            label = if (execState is ExecutionUiState.Running) strings.text("workbench.processing") else strings.text("workbench.run_prefix", resolvedDef.title),
             onClick = onRun,
             leadingIcon = Icons.Rounded.PlayArrow,
             enabled = execState !is ExecutionUiState.Running,
@@ -877,7 +882,7 @@ private fun WorkbenchPrimaryColumn(
         )
         if (onBackgroundExport != null) {
             TactileButton(
-                label = "Export in Background (Notification)",
+                label = WrapKitTheme.strings.text("workbench.bg_export"),
                 onClick = onBackgroundExport,
                 containerColor = colors.surface,
                 contentColor = colors.ink,
@@ -933,12 +938,13 @@ private fun WorkbenchPrimaryColumn(
 
         if (relatedTools.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
-            Text("RELATED TOOLS", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            Text(WrapKitTheme.strings.text("workbench.related_tools"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 relatedTools.forEach { rel ->
+                    val relTitle = WrapKitTheme.strings.resolveTool(rel).title
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = colors.surface,
@@ -946,7 +952,7 @@ private fun WorkbenchPrimaryColumn(
                         modifier = Modifier.clickable { onOpenRelatedTool(rel.id) },
                     ) {
                         Text(
-                            text = rel.title,
+                            text = relTitle,
                             style = WrapKitTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                             color = colors.ink,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -956,6 +962,52 @@ private fun WorkbenchPrimaryColumn(
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun WorkbenchInputActionRow(
+    supportsManualText: Boolean,
+    acceptsFiles: Boolean,
+    hasContent: Boolean,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onManualPaste: () -> Unit,
+    onPickFiles: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
+    if (supportsManualText) {
+        IconButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.Undo,
+                contentDescription = strings.text("workbench.undo"),
+                tint = if (canUndo) colors.ink else colors.inkMuted.copy(alpha = 0.4f),
+            )
+        }
+        IconButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.Redo,
+                contentDescription = strings.text("workbench.redo"),
+                tint = if (canRedo) colors.ink else colors.inkMuted.copy(alpha = 0.4f),
+            )
+        }
+        IconButton(onClick = onManualPaste, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+            Icon(Icons.Rounded.ContentPaste, contentDescription = strings.text("workbench.paste"), tint = colors.ink)
+        }
+    }
+    if (acceptsFiles) {
+        IconButton(onClick = onPickFiles, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+            Icon(Icons.Rounded.FolderOpen, contentDescription = strings.text("workbench.choose_file"), tint = colors.ink)
+        }
+    }
+    if (hasContent) {
+        IconButton(onClick = onClear, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+            Icon(Icons.Rounded.Delete, contentDescription = strings.text("workbench.clear"), tint = colors.danger)
+        }
     }
 }
 
@@ -1091,13 +1143,13 @@ private fun WorkbenchOutputView(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         TactileButton(
-                            label = "Save",
+                            label = WrapKitTheme.strings.text("workbench.output_save"),
                             onClick = { onSaveArtifact(art) },
                             leadingIcon = Icons.Rounded.Download,
                             modifier = Modifier.weight(1f),
                         )
                         TactileButton(
-                            label = "Share",
+                            label = WrapKitTheme.strings.text("workbench.output_share"),
                             onClick = { onShareArtifact(art) },
                             leadingIcon = Icons.Rounded.Share,
                             containerColor = colors.surface,
@@ -1443,11 +1495,14 @@ private fun CameraQrScannerExtension(
 private fun OptionsControlList(
     options: List<ToolOptionSpec>,
     values: MutableMap<String, String>,
+    toolId: String = "",
     onOptionChanged: (String, String) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         options.forEach { spec ->
+            val optLabel = strings.optionLabel(toolId, spec.key, spec.label)
             when (spec) {
                 is ToolOptionSpec.Toggle -> {
                     val checked = (values[spec.key]?.toBooleanStrictOrNull() ?: spec.defaultValue)
@@ -1456,7 +1511,7 @@ private fun OptionsControlList(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(spec.label, style = WrapKitTheme.typography.bodyMedium, color = colors.ink, modifier = Modifier.weight(1f))
+                        Text(optLabel, style = WrapKitTheme.typography.bodyMedium, color = colors.ink, modifier = Modifier.weight(1f))
                         Switch(
                             checked = checked,
                             onCheckedChange = {
@@ -1469,7 +1524,7 @@ private fun OptionsControlList(
                 is ToolOptionSpec.Choice -> {
                     val activeKey = values[spec.key] ?: spec.defaultKey
                     Column {
-                        Text(spec.label, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
+                        Text(optLabel, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
                         Spacer(Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             spec.choices.forEach { choice ->
@@ -1484,7 +1539,7 @@ private fun OptionsControlList(
                                     },
                                 ) {
                                     Text(
-                                        text = choice.label,
+                                        text = strings.choiceLabel(toolId, spec.key, choice.key, choice.label),
                                         style = WrapKitTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                                         color = if (selected) colors.paper else colors.ink,
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -1498,7 +1553,7 @@ private fun OptionsControlList(
                     val current = (values[spec.key]?.toIntOrNull() ?: spec.defaultValue).coerceIn(spec.min, spec.max)
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(spec.label, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
+                            Text(optLabel, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
                             TagPill("$current${spec.unit}")
                         }
                         Slider(
@@ -1517,8 +1572,9 @@ private fun OptionsControlList(
                 }
                 is ToolOptionSpec.TextField -> {
                     val current = values[spec.key] ?: spec.defaultValue
+                    val optPh = strings.optionPlaceholder(toolId, spec.key, spec.placeholder)
                     Column {
-                        Text(spec.label, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
+                        Text(optLabel, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
                         Spacer(Modifier.height(4.dp))
                         OutlinedTextField(
                             value = current,
@@ -1528,7 +1584,11 @@ private fun OptionsControlList(
                             },
                             singleLine = spec.isSingleLine,
                             visualTransformation = if (spec.isSensitive) PasswordVisualTransformation() else VisualTransformation.None,
-                            placeholder = { Text(spec.placeholder, style = WrapKitTheme.typography.bodySmall) },
+                            placeholder = if (optPh.isNotEmpty()) {
+                                { Text(optPh, style = WrapKitTheme.typography.bodySmall) }
+                            } else {
+                                null
+                            },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -1573,9 +1633,9 @@ private fun SignaturePadCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("DRAW SIGNATURE PAD", style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
+            Text(WrapKitTheme.strings.text("workbench.signature_pad"), style = WrapKitTheme.typography.labelCaps, color = colors.inkMuted)
             TactileButton(
-                label = "Clear Pad",
+                label = WrapKitTheme.strings.text("workbench.signature_clear"),
                 onClick = {
                     strokePaths = emptyList()
                     activeStroke = emptyList()
@@ -1636,7 +1696,7 @@ private fun SignaturePadCard(
             }
             if (strokePaths.isEmpty() && activeStroke.isEmpty()) {
                 Text(
-                    text = "Sign here with finger or stylus",
+                    text = WrapKitTheme.strings.text("workbench.signature_hint"),
                     style = WrapKitTheme.typography.bodySmall,
                     color = colors.inkMuted,
                     modifier = Modifier.align(Alignment.Center),

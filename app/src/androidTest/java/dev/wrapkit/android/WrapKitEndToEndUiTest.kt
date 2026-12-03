@@ -2,13 +2,16 @@ package dev.wrapkit.android
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
@@ -48,6 +51,16 @@ class WrapKitEndToEndUiTest {
 
     @Test
     fun homeTabsSearchSettingsLicensesAndToolExecutionWorkEndToEnd() {
+        composeRule.activityRule.scenario.onActivity { activity ->
+            val vm = ViewModelProvider(activity)[WrapKitViewModel::class.java]
+            vm.setAppLanguageTag("en")
+            vm.completeOnboarding()
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag("wrapkit_onboard_skip").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.waitForIdle()
+
         // 1. Verify Home Dashboard and custom Network Isolation overlay dialog
         composeRule.onNodeWithText("EVERYTHING YOU NEED.").assertIsDisplayed()
         composeRule.onNodeWithText("ON YOUR DEVICE.").assertIsDisplayed()

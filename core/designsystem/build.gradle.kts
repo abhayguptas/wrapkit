@@ -27,6 +27,7 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    api(project(":core:i18n"))
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.ui.graphics)
