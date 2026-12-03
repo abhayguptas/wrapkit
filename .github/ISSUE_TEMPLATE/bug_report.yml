@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a bug, crash, or edge-case file failure in WrapKit
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      description: Found under Settings -> About & Open Source Licenses
+      placeholder: e.g. v1.0.0 (1)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Android Device & OS Version
+      placeholder: e.g. Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Affected Tool / Screen
+      placeholder: e.g. Secure PDF Redactor, Video Trim & Compress
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true

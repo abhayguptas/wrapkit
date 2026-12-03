@@ -1,0 +1,1 @@
+Initial v1.0.0 open-source release with 71 offline tools across 12 categories, structural PDF redaction, Media3 audio/video tools, and manifest-enforced network isolation.

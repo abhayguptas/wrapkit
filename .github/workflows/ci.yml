@@ -1,0 +1,53 @@
+name: WrapKit CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests, Lint, and builds
+        run: |
+          ./gradlew \
+            :app:testDebugUnitTest \
+            :core:catalog:test \
+            :core:security:testDebugUnitTest \
+            :core:ui-workbench:testDebugUnitTest \
+            :engines:pure:test \
+            :engines:platform:testDebugUnitTest \
+            :app:lintVitalRelease \
+            :app:assembleDebug \
+            :app:assembleRelease
+
+      - name: Enforce Network Isolation on Release APK
+        run: |
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
+          PERMS=$("$AAPT2" dump permissions app/build/outputs/apk/release/app-release-unsigned.apk || "$AAPT2" dump permissions app/build/outputs/apk/release/app-release.apk)
+          echo "$PERMS"
+          if echo "$PERMS" | grep -qE "INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE"; then
+            echo "ERROR: Forbidden network or broad storage permission detected in release APK!"
+            exit 1
+          fi

@@ -1,0 +1,14 @@
+HSPLdev/wrapkit/android/WrapKitApplication;->onCreate()V
+HSPLdev/wrapkit/android/MainActivity;->onCreate(Landroid/os/Bundle;)V
+Ldev/wrapkit/android/WrapKitApplication;
+Ldev/wrapkit/android/MainActivity;
+Ldev/wrapkit/android/WrapKitAppUiKt;
+Ldev/wrapkit/android/WrapKitViewModel;
+Ldev/wrapkit/core/designsystem/ThemeKt;
+Ldev/wrapkit/core/designsystem/ComponentsKt;
+Ldev/wrapkit/core/catalog/ToolRegistry;
+Ldev/wrapkit/core/workbench/ToolWorkbenchScreenKt;
+Ldev/wrapkit/core/security/MagicByteSniffer;
+HSPLdev/wrapkit/android/WrapKitAppUiKt;->**(**)**
+HSPLdev/wrapkit/core/designsystem/ComponentsKt;->**(**)**
+HSPLdev/wrapkit/core/workbench/ToolWorkbenchScreenKt;->**(**)**

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security or Privacy Vulnerability
+    url: https://github.com/abhayguptas/wrapkit/security/advisories/new
+    about: Please disclose PDF redaction leaks, permission regressions, or parser bypasses privately.

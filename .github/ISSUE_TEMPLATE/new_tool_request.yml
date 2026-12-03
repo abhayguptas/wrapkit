@@ -1,0 +1,25 @@
+name: New Offline Tool Request
+description: Propose a new offline utility tool for WrapKit
+labels: [enhancement]
+body:
+  - type: input
+    id: tool_name
+    attributes:
+      label: Tool Name & Category
+      placeholder: e.g. YAML Validator (Developer)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What should it do strictly on-device?
+      description: Describe inputs, options, outputs, and why it works completely offline.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Privacy Alignment
+      options:
+        - label: Works 100% offline with zero network calls or external APIs
+          required: true

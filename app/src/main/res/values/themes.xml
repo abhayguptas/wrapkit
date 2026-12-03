@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.WrapKit.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F5F2EB</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_wrapkit_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WrapKit</item>
+    </style>
+
+    <style name="Theme.WrapKit" parent="android:Theme.DeviceDefault.NoActionBar" />
+</resources>

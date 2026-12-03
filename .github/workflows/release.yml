@@ -1,0 +1,79 @@
+name: WrapKit Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Release Keystore
+        if: ${{ secrets.WRAPKIT_KEYSTORE_BASE64 != '' }}
+        env:
+          WRAPKIT_KEYSTORE_BASE64: ${{ secrets.WRAPKIT_KEYSTORE_BASE64 }}
+        run: |
+          echo "$WRAPKIT_KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/release.jks"
+          echo "WRAPKIT_KEYSTORE_PATH=${RUNNER_TEMP}/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build Signed APK & App Bundle
+        env:
+          WRAPKIT_STORE_PASSWORD: ${{ secrets.WRAPKIT_STORE_PASSWORD }}
+          WRAPKIT_KEY_ALIAS: ${{ secrets.WRAPKIT_KEY_ALIAS }}
+          WRAPKIT_KEY_PASSWORD: ${{ secrets.WRAPKIT_KEY_PASSWORD }}
+        run: |
+          ./gradlew \
+            :app:testDebugUnitTest \
+            :core:catalog:test \
+            :engines:pure:test \
+            :engines:platform:testDebugUnitTest \
+            :app:lintVitalRelease \
+            :app:assembleRelease \
+            :app:bundleRelease
+
+      - name: Verify APK Signature, Permissions & Checksums
+        run: |
+          BUILD_TOOLS_DIR=$(dirname "$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)")
+          APK_IN="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_IN" ]; then
+            APK_IN="app/build/outputs/apk/release/app-release-unsigned.apk"
+          fi
+          OUT_DIR="${RUNNER_TEMP}/release_assets"
+          mkdir -p "$OUT_DIR"
+          cp "$APK_IN" "$OUT_DIR/WrapKit-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$OUT_DIR/WrapKit-${GITHUB_REF_NAME}.aab"
+          PERMS=$("$BUILD_TOOLS_DIR/aapt2" dump permissions "$OUT_DIR/WrapKit-${GITHUB_REF_NAME}.apk")
+          echo "$PERMS"
+          ! echo "$PERMS" | grep -qE "INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE"
+          if [ "$APK_IN" = "app/build/outputs/apk/release/app-release.apk" ]; then
+            "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$OUT_DIR/WrapKit-${GITHUB_REF_NAME}.apk"
+          fi
+          (cd "$OUT_DIR" && sha256sum WrapKit-${GITHUB_REF_NAME}.apk WrapKit-${GITHUB_REF_NAME}.aab > SHA256SUMS.txt)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ runner.temp }}/release_assets/WrapKit-${{ github.ref_name }}.apk
+            ${{ runner.temp }}/release_assets/WrapKit-${{ github.ref_name }}.aab
+            ${{ runner.temp }}/release_assets/SHA256SUMS.txt
+          generate_release_notes: true
