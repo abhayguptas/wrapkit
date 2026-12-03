@@ -1,0 +1,1 @@
+WrapKit v1.1.0: 139 tools across 12 categories (+68 new tools incl. Draw & Sign PDF and Media3 video/audio studio), complete English & हिन्दी (Hindi) localization with Indian grouping (1,23,456 / ₹), offline Hinglish phonetic search, HarfBuzz Indic PDF stamping, and Apple-style 4-card onboarding setup.

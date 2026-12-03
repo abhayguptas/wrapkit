@@ -45,6 +45,7 @@ jobs:
             detekt \
             :app:licenseeAndroidRelease \
             :app:testDebugUnitTest \
+            :core:i18n:test \
             :core:catalog:test \
             :core:security:testDebugUnitTest \
             :core:ui-workbench:testDebugUnitTest \
@@ -71,6 +72,7 @@ jobs:
           ! echo "$PERMS" | grep -qE "INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE"
           if [ "$APK_IN" = "app/build/outputs/apk/release/app-release.apk" ]; then
             "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$OUT_DIR/WrapKit-${GITHUB_REF_NAME}.apk"
+            jarsigner -verify -certs "$OUT_DIR/WrapKit-${GITHUB_REF_NAME}.aab"
           fi
           (cd "$OUT_DIR" && sha256sum WrapKit-${GITHUB_REF_NAME}.apk WrapKit-${GITHUB_REF_NAME}.aab > SHA256SUMS.txt)
 

@@ -6,8 +6,9 @@ Security and predictable offline execution are core design requirements of WrapK
 
 | Version | Supported |
 | :--- | :--- |
-| `1.0.x` (Latest Release) | Yes |
-| `< 1.0.0` | Upgrade to `1.0.x` |
+| `1.1.x` (Latest Release) | Yes |
+| `1.0.x` | Upgrade to `1.1.x` |
+| `< 1.0.0` | No (Upgrade) |
 
 ## High-Priority Security Scope
 

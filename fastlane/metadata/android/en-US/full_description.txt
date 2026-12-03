@@ -1,13 +1,11 @@
-WrapKit is a fast, network-isolated Android utility suite built natively with Kotlin and Jetpack Compose.
+WrapKit is a fast, network-isolated Android utility suite built natively with Kotlin and Jetpack Compose, supporting English and हिन्दी (Hindi).
 
 Promise: No network permission. No uploads. Local processing.
 
 Key Features:
-- 139 working tools across 12 categories: Images, PDF, Data, Developer, Text, Design, Files, Business, Social, Utilities, Security, and Media.
-- Universal Drop & Share Sheet sniffing using magic-byte detection.
-- Secure PDF Redactor that strips interactive annotations, AcroForm widgets, hidden layers, and XMP metadata before regenerating sanitized output verified for zero leaked text.
-- Linear-time RE2/J regex testing and find/replace (immune to ReDoS backtracking).
-- Safe ZIP inspection & extraction guarded against Zip-Slip traversal and Zip-Bombs.
-- Offline Media3 video trim/downscale, AAC audio extraction, frame capture, and lossless container metadata removal.
-- BigDecimal financial calculators and offline PDF invoice builder.
-- Daylight Paper, Obsidian Studio, and Pure AMOLED themes with FLAG_SECURE protection on sensitive screens.
+- 139 offline tools across 12 categories: Images, PDF, Data, Developer, Text, Design, Files, Business, Social, Utilities, Security, and Media.
+- English & हिन्दी UI with Indian numeral formats (1,23,456 / १,२३,४५६ / ₹), offline Hinglish phonetic search, and Apple-style interactive 4-card onboarding.
+- Universal Drop & Share Sheet sniffing using magic-byte detection plus interactive PDF Draw & Sign.
+- Secure PDF Redactor stripping forms, annotations, hidden OCG layers, and XMP metadata, verified zero-leak with PDFTextStripper, plus HarfBuzz Indic PDF stamping.
+- Linear-time RE2/J regex engine (immune to ReDoS), Zip-Slip/Zip-Bomb-safe archive extraction, and Aadhaar/PAN + generic PII redaction.
+- Offline Media3 video trim/crop/speed/GIF/AAC audio suite, BigDecimal finance & ₹ PDF invoices, Daylight Paper / Obsidian Dark / Pure AMOLED themes, and FLAG_SECURE shields.

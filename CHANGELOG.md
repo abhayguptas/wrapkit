@@ -1,8 +1,11 @@
 # Changelog
 
-## [1.1.0-wave1] - 2026-12-03
+## [1.1.0] - 2026-12-03
 
-### Added (`+68` Wave 1 Engines -> `139` Total Offline Tools)
+### Added (English + हिन्दी Localization, Apple-Style Onboarding & Wave 1 Expansion -> `139` Total Offline Tools)
+* **Multilingual Support (`English` + `हिन्दी`) & `:core:i18n` Architecture:** Pure-JVM localization bundle (`139` tools, `230` options, `258` choices, `32` sub-groups, `12` categories, CLDR plurals), pre-wired for upcoming Indian & global RTL/LTR language packs.
+* **Script-Aware Converters & PDF Stamping:** Offline Devanagari/Indic/Arabic-Indic numeral normalization, Indian grouping (`1,23,456.78` / `१,२३,४५६.७८`), Hinglish cross-script phonetic search (`pasward` -> `पासवर्ड जनरेटर`), transliterated URL slugs, Unicode `BreakIterator` grapheme counting, Aadhaar/PAN PII redaction, and HarfBuzz `StaticLayout` XObject PDF rendering for Devanagari and `₹`.
+* **Apple-Style 4-Card Onboarding Studio & Settings Language Switcher:** Interactive setup for language, regional numerals, privacy vault overview, 139-tool catalog preview, theme & `FLAG_SECURE` defaults, API 33+ `LocaleManager` sync, and Replay Tour action in Settings.
 * **Interactive PDF Signing & Document Extensions:** Draw & Sign PDF (tactile on-device Canvas signature pad), Page Numbers & Bates Stamping, Embedded PDF Image Extractor, 2-Up / 4-Up Handout Imposition, Markdown/HTML to A4 PDF renderer.
 * **Video, Audio DSP & Subtitles (`Media` `5 -> 11`):** Media3 Video Aspect Crop (`9:16`/`1:1`/`4:5`), Playback Speed (`0.5×–2.0×`) + Sonic pitch lock, pure-Kotlin animated GIF89a maker, 16-bit WAV Peak Normalization/Gain/Fade DSP, Audio Waveform dBFS Spectrogram, SRT <-> WebVTT subtitle converter & sync shifter.
 * **Security & Files (`+9`):** Streaming PBKDF2-SHA256 + AES-256-GCM File Vault (`.wkitenc`), Offline RFC 6238 TOTP 2FA tester, GF(256) Shamir Secret Splitting (`M-of-N`), PNG LSB Steganography, X.509 PEM/CRT SSL Inspector, Checksum Verifier (`SHA-256`/`512`/`MD5`/`CRC32`), Duplicate File Detector, ZIP Directory Tree, Line Ending/BOM Normalizer, Batch Renamer & Zipper.

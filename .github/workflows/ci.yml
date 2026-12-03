@@ -35,6 +35,7 @@ jobs:
             detekt \
             :app:licenseeAndroidRelease \
             :app:testDebugUnitTest \
+            :core:i18n:test \
             :core:catalog:test \
             :core:security:testDebugUnitTest \
             :core:ui-workbench:testDebugUnitTest \

@@ -10,7 +10,7 @@ Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, off
 2. Set `sdk.dir=/path/to/Android/sdk` inside gitignored `local.properties` (Android Studio generates this automatically).
 3. Build and run static checks, license audit, and JVM unit tests:
    ```bash
-   ./gradlew detekt :app:licenseeAndroidRelease :benchmark:assembleBenchmark assembleDebug :app:testDebugUnitTest :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
+   ./gradlew detekt :app:licenseeAndroidRelease :benchmark:assembleBenchmark assembleDebug :app:testDebugUnitTest :core:i18n:test :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
    ```
 4. For instrumented UI & real ART PDF redaction tests, start an Android emulator (`API 26–36`) and run:
    ```bash
