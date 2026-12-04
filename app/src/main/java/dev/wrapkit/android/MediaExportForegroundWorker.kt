@@ -26,6 +26,7 @@ import dev.wrapkit.core.model.ToolOutput
 import dev.wrapkit.core.model.ToolResult
 import dev.wrapkit.core.security.EphemeralWorkspaceManager
 import dev.wrapkit.core.storage.DocumentAccessManager
+import dev.wrapkit.core.storage.SafWriteCleaner
 import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.util.UUID
@@ -53,21 +54,25 @@ class MediaExportForegroundWorker @AssistedInject constructor(
 
     @Suppress("TooGenericExceptionCaught")
     override suspend fun doWork(): Result {
-        val toolId = inputData.getString(KEY_TOOL_ID) ?: return Result.failure()
-        val srcUriStr = inputData.getString(KEY_SOURCE_URI) ?: return Result.failure()
         val destUriStr = inputData.getString(KEY_DEST_URI) ?: return Result.failure()
-        val engine = registry.getEngine(toolId) ?: return Result.failure()
+        val destUri = runCatching { Uri.parse(destUriStr) }.getOrNull() ?: return Result.failure()
+        val toolId = inputData.getString(KEY_TOOL_ID)
+            ?: return failAndCleanup(destUri, "Missing export tool identifier.")
+        val srcUriStr = inputData.getString(KEY_SOURCE_URI)
+            ?: return failAndCleanup(destUri, "Missing source file reference.")
+        val engine = registry.getEngine(toolId)
+            ?: return failAndCleanup(destUri, "Export engine unavailable.")
 
         val title = "WrapKit · ${engine.definition.title}"
         runCatching {
             setForeground(createForegroundInfo(title, "Preparing local workspace…", 5))
         }
 
-        val srcUri = runCatching { Uri.parse(srcUriStr) }.getOrNull() ?: return Result.failure()
-        val destUri = runCatching { Uri.parse(destUriStr) }.getOrNull() ?: return Result.failure()
+        val srcUri = runCatching { Uri.parse(srcUriStr) }.getOrNull()
+            ?: return failAndCleanup(destUri, "Invalid source URI.")
         val source = documentAccessManager.inspectUri(srcUri, engine.definition.resourcePolicy)
             .getOrElse { err ->
-                return Result.failure(Data.Builder().putString(KEY_ERROR, err.message ?: "Cannot read source").build())
+                return failAndCleanup(destUri, SafWriteCleaner.userMessageForFailure("Cannot read source", err))
             }
 
         val options = buildMap {
@@ -103,26 +108,31 @@ class MediaExportForegroundWorker @AssistedInject constructor(
                             is ToolOutput.FileResult -> out.artifacts.firstOrNull()?.file
                             is ToolOutput.ImagePreviewResult -> out.artifact.file
                             else -> null
-                        } ?: return@withJobWorkspace Result.failure()
+                        } ?: return@withJobWorkspace failAndCleanup(destUri, "Export produced no output file.")
 
                         documentAccessManager.writeToSafDestination(artifactFile, destUri)
                             .getOrElse { err ->
-                                return@withJobWorkspace Result.failure(
-                                    Data.Builder().putString(KEY_ERROR, err.message ?: "Export write failed").build(),
+                                return@withJobWorkspace failAndCleanup(
+                                    destUri,
+                                    SafWriteCleaner.userMessageForFailure("Export write failed", err),
                                 )
                             }
                         Result.success()
                     }
-                    is ToolResult.Failure -> Result.failure(
-                        Data.Builder().putString(KEY_ERROR, res.userMessage).build(),
-                    )
+                    is ToolResult.Failure -> failAndCleanup(destUri, res.userMessage)
                 }
             } catch (c: CancellationException) {
+                documentAccessManager.deleteSafDestination(destUri)
                 throw c
             } catch (e: Exception) {
-                Result.failure(Data.Builder().putString(KEY_ERROR, e.message ?: "Export error").build())
+                failAndCleanup(destUri, SafWriteCleaner.userMessageForFailure("Export error", e))
             }
         }
+    }
+
+    private suspend fun failAndCleanup(destUri: Uri, errorMsg: String): Result {
+        documentAccessManager.deleteSafDestination(destUri)
+        return Result.failure(Data.Builder().putString(KEY_ERROR, errorMsg).build())
     }
 
     internal fun createForegroundInfo(title: String, status: String, progressPct: Int): ForegroundInfo {

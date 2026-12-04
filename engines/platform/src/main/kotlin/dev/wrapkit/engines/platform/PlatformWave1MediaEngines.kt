@@ -34,6 +34,7 @@ import dev.wrapkit.core.model.ToolResult
 import dev.wrapkit.core.model.ValidationResult
 import dev.wrapkit.core.model.WorkspaceArchetype
 import dev.wrapkit.core.model.WrapKitFileType
+import dev.wrapkit.core.storage.SafWriteCleaner
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.CancellationException
@@ -95,42 +96,41 @@ class VideoCropAspectEngine(
     override suspend fun execute(input: ToolInput, context: ToolExecutionContext): ToolResult<ToolOutput.FileResult> {
         val single = input as? ToolInput.SingleFile ?: return ToolResult.Failure("No video selected.", "MISSING_VIDEO")
         val srcFile = context.workspace.allocateTempFile("vcrop_in", ".mp4")
-        single.file.copyToFile(srcFile)
         val outFile = context.workspace.allocateTempFile("vcrop_out", ".mp4")
-
-        val ratioKey = single.options["ratio"] ?: "9:16"
-        val targetAspect = when (ratioKey) {
-            "1:1" -> 1.0f
-            "4:5" -> 4f / 5f
-            "16:9" -> 16f / 9f
-            else -> 9f / 16f
-        }
         val mmr = MediaMetadataRetriever()
-        val (srcW, srcH) = try {
-            mmr.setDataSource(srcFile.absolutePath)
-            val w = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 1080
-            val h = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 1920
-            val rot = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
-            if (rot == 90 || rot == 270) h to w else w to h
-        } finally {
-            runCatching { mmr.release() }
-        }
-        val srcAspect = srcW.toFloat() / srcH.coerceAtLeast(1)
-        val cropEffect = if (srcAspect > targetAspect) {
-            val halfSpanX = (targetAspect / srcAspect).coerceIn(0.1f, 1.0f)
-            Crop(-halfSpanX, halfSpanX, -1f, 1f)
-        } else {
-            val halfSpanY = (srcAspect / targetAspect).coerceIn(0.1f, 1.0f)
-            Crop(-1f, 1f, -halfSpanY, halfSpanY)
-        }
-
-        val mediaItem = MediaItem.fromUri(Uri.fromFile(srcFile))
-        val edited = EditedMediaItem.Builder(mediaItem)
-            .setRemoveAudio(single.options["mute"]?.toBooleanStrictOrNull() ?: false)
-            .setEffects(Effects(emptyList(), listOf(cropEffect)))
-            .build()
-
         return try {
+            single.file.copyToFile(srcFile)
+            val ratioKey = single.options["ratio"] ?: "9:16"
+            val targetAspect = when (ratioKey) {
+                "1:1" -> 1.0f
+                "4:5" -> 4f / 5f
+                "16:9" -> 16f / 9f
+                else -> 9f / 16f
+            }
+            val (srcW, srcH) = try {
+                mmr.setDataSource(srcFile.absolutePath)
+                val w = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 1080
+                val h = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 1920
+                val rot = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+                if (rot == 90 || rot == 270) h to w else w to h
+            } finally {
+                runCatching { mmr.release() }
+            }
+            val srcAspect = srcW.toFloat() / srcH.coerceAtLeast(1)
+            val cropEffect = if (srcAspect > targetAspect) {
+                val halfSpanX = (targetAspect / srcAspect).coerceIn(0.1f, 1.0f)
+                Crop(-halfSpanX, halfSpanX, -1f, 1f)
+            } else {
+                val halfSpanY = (srcAspect / targetAspect).coerceIn(0.1f, 1.0f)
+                Crop(-1f, 1f, -halfSpanY, halfSpanY)
+            }
+
+            val mediaItem = MediaItem.fromUri(Uri.fromFile(srcFile))
+            val edited = EditedMediaItem.Builder(mediaItem)
+                .setRemoveAudio(single.options["mute"]?.toBooleanStrictOrNull() ?: false)
+                .setEffects(Effects(emptyList(), listOf(cropEffect)))
+                .build()
+
             Media3Runner.export(appContext, edited, outFile.absolutePath, null, context, "Cropping to $ratioKey…")
             ToolResult.Success(
                 ToolOutput.FileResult(
@@ -140,9 +140,16 @@ class VideoCropAspectEngine(
                 ),
             )
         } catch (c: CancellationException) {
+            runCatching { outFile.delete() }
+            runCatching { srcFile.delete() }
             throw c
         } catch (e: Exception) {
-            ToolResult.Failure("Video crop failed: ${e.message}", "VIDEO_CROP_ERROR")
+            runCatching { outFile.delete() }
+            runCatching { srcFile.delete() }
+            ToolResult.Failure(
+                SafWriteCleaner.userMessageForFailure("Video crop failed", e),
+                if (SafWriteCleaner.isOutOfSpaceError(e)) "OUT_OF_SPACE" else "VIDEO_CROP_ERROR",
+            )
         }
     }
 }
@@ -193,17 +200,16 @@ class VideoSpeedEngine(
         val speed = (single.options["speed"]?.toFloatOrNull() ?: 1.5f).coerceIn(0.25f, 4.0f)
         val mute = single.options["mute"]?.toBooleanStrictOrNull() ?: false
         val srcFile = context.workspace.allocateTempFile("vspd_in", ".mp4")
-        single.file.copyToFile(srcFile)
         val outFile = context.workspace.allocateTempFile("vspd_out", ".mp4")
-
-        val videoEffects: List<Effect> = listOf(SpeedChangeEffect(speed))
-        val audioProcessors = if (mute) emptyList() else listOf(SonicAudioProcessor().apply { setSpeed(speed) })
-        val edited = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(srcFile)))
-            .setRemoveAudio(mute)
-            .setEffects(Effects(audioProcessors, videoEffects))
-            .build()
-
         return try {
+            single.file.copyToFile(srcFile)
+            val videoEffects: List<Effect> = listOf(SpeedChangeEffect(speed))
+            val audioProcessors = if (mute) emptyList() else listOf(SonicAudioProcessor().apply { setSpeed(speed) })
+            val edited = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(srcFile)))
+                .setRemoveAudio(mute)
+                .setEffects(Effects(audioProcessors, videoEffects))
+                .build()
+
             Media3Runner.export(appContext, edited, outFile.absolutePath, null, context, "Retiming clip to ${speed}×…")
             ToolResult.Success(
                 ToolOutput.FileResult(
@@ -213,9 +219,16 @@ class VideoSpeedEngine(
                 ),
             )
         } catch (c: CancellationException) {
+            runCatching { outFile.delete() }
+            runCatching { srcFile.delete() }
             throw c
         } catch (e: Exception) {
-            ToolResult.Failure("Video speed export failed: ${e.message}", "VIDEO_SPEED_ERROR")
+            runCatching { outFile.delete() }
+            runCatching { srcFile.delete() }
+            ToolResult.Failure(
+                SafWriteCleaner.userMessageForFailure("Video speed export failed", e),
+                if (SafWriteCleaner.isOutOfSpaceError(e)) "OUT_OF_SPACE" else "VIDEO_SPEED_ERROR",
+            )
         }
     }
 }
@@ -251,7 +264,6 @@ class VideoToGifEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
     override suspend fun execute(input: ToolInput, context: ToolExecutionContext): ToolResult<ToolOutput.FileResult> {
         val single = input as? ToolInput.SingleFile ?: return ToolResult.Failure("Missing video.", "MISSING_VIDEO")
         val srcFile = context.workspace.allocateTempFile("gif_src", ".mp4")
-        single.file.copyToFile(srcFile)
 
         val durSec = (single.options["duration_sec"]?.toIntOrNull() ?: 4).coerceIn(1, 10)
         val fps = (single.options["fps"]?.toIntOrNull() ?: 8).coerceIn(4, 15)
@@ -260,6 +272,7 @@ class VideoToGifEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
         val outFile = context.workspace.allocateTempFile("clip", ".gif")
 
         try {
+            single.file.copyToFile(srcFile)
             mmr.setDataSource(srcFile.absolutePath)
             val totalMs = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 2_000L
             val clipMs = min(totalMs, durSec * 1_000L).coerceAtLeast(300L)
@@ -294,9 +307,16 @@ class VideoToGifEngine : ToolEngine<ToolInput, ToolOutput.FileResult> {
                 ),
             )
         } catch (c: CancellationException) {
+            runCatching { outFile.delete() }
+            runCatching { srcFile.delete() }
             throw c
         } catch (e: Exception) {
-            return ToolResult.Failure("GIF encoding failed: ${e.message}", "GIF_ERR")
+            runCatching { outFile.delete() }
+            runCatching { srcFile.delete() }
+            return ToolResult.Failure(
+                SafWriteCleaner.userMessageForFailure("GIF encoding failed", e),
+                if (SafWriteCleaner.isOutOfSpaceError(e)) "OUT_OF_SPACE" else "GIF_ERR",
+            )
         } finally {
             runCatching { mmr.release() }
         }

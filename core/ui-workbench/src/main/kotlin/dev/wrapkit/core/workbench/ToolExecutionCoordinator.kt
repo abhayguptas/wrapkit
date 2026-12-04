@@ -15,6 +15,7 @@ import dev.wrapkit.core.model.ToolOutput
 import dev.wrapkit.core.model.ToolResult
 import dev.wrapkit.core.model.ValidationResult
 import dev.wrapkit.core.security.EphemeralWorkspaceManager
+import dev.wrapkit.core.storage.SafWriteCleaner
 import dev.wrapkit.core.storage.WrapKitStorageRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -171,43 +172,69 @@ class ToolExecutionCoordinator(
                 @Suppress("TooGenericExceptionCaught")
                 t: Throwable,
             ) {
+                val msg = if (SafWriteCleaner.isOutOfSpaceError(t)) {
+                    SafWriteCleaner.userMessageForFailure("Export failed", t)
+                } else {
+                    t.message ?: "Unexpected processing error."
+                }
                 _state.value = ExecutionUiState.Error(
-                    t.message ?: "Unexpected processing error.",
-                    "ENGINE_EXCEPTION",
+                    msg,
+                    if (SafWriteCleaner.isOutOfSpaceError(t)) "OUT_OF_SPACE" else "ENGINE_EXCEPTION",
                 )
             }
         }
     }
 
-    private fun preserveExportableArtifacts(
+    internal fun preserveExportableArtifacts(
         result: ToolResult<ToolOutput>,
         def: ToolDefinition,
+        stagedRoot: File = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "wrapkit_preview"),
     ): ToolResult<ToolOutput> {
         if (result !is ToolResult.Success) return result
         clearPreviousStagedOutputs()
-        val stagedDir = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "wrapkit_preview").apply { mkdirs() }
+        val stagedDir = stagedRoot.apply { mkdirs() }
         val newFiles = mutableListOf<File>()
 
-        val updatedOutput = when (val out = result.output) {
-            is ToolOutput.FileResult -> {
-                val moved = out.artifacts.map { art ->
-                    val dest = File(stagedDir, "${def.id}_${System.nanoTime()}_${art.suggestedFileName}")
-                    art.file.copyTo(dest, overwrite = true)
-                    newFiles += dest
-                    art.copy(file = dest)
+        try {
+            val updatedOutput = when (val out = result.output) {
+                is ToolOutput.FileResult -> {
+                    val moved = out.artifacts.map { art ->
+                        val dest = File(stagedDir, "${def.id}_${System.nanoTime()}_${art.suggestedFileName}")
+                        copyOrRollback(art.file, dest)
+                        newFiles += dest
+                        art.copy(file = dest)
+                    }
+                    out.copy(artifacts = moved)
                 }
-                out.copy(artifacts = moved)
+                is ToolOutput.ImagePreviewResult -> {
+                    val dest = File(stagedDir, "${def.id}_${System.nanoTime()}_${out.artifact.suggestedFileName}")
+                    copyOrRollback(out.artifact.file, dest)
+                    newFiles += dest
+                    out.copy(artifact = out.artifact.copy(file = dest))
+                }
+                else -> out
             }
-            is ToolOutput.ImagePreviewResult -> {
-                val dest = File(stagedDir, "${def.id}_${System.nanoTime()}_${out.artifact.suggestedFileName}")
-                out.artifact.file.copyTo(dest, overwrite = true)
-                newFiles += dest
-                out.copy(artifact = out.artifact.copy(file = dest))
-            }
-            else -> out
+            lastStagedOutputs = newFiles
+            return ToolResult.Success(updatedOutput)
+        } catch (
+            @Suppress("TooGenericExceptionCaught")
+            t: Throwable,
+        ) {
+            newFiles.forEach { runCatching { it.delete() } }
+            throw t
         }
-        lastStagedOutputs = newFiles
-        return ToolResult.Success(updatedOutput)
+    }
+
+    private fun copyOrRollback(source: File, dest: File) {
+        try {
+            source.copyTo(dest, overwrite = true)
+        } catch (
+            @Suppress("TooGenericExceptionCaught")
+            t: Throwable,
+        ) {
+            runCatching { dest.delete() }
+            throw t
+        }
     }
 
     private fun clearPreviousStagedOutputs() {

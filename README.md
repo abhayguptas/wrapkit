@@ -41,7 +41,7 @@ A native Android offline utility suite (Kotlin + Jetpack Compose) bringing <stro
 > [!NOTE]
 > WrapKit omits `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `READ_EXTERNAL_STORAGE`, and `WRITE_EXTERNAL_STORAGE` from its Android manifest. Release APKs (`v2` + `v3` APK Signature Schemes) and App Bundles (`.aab`) are reproducibly built with Google dependency metadata disabled and verified with `apksigner`, `jarsigner`, and `aapt2`.
 
-* **Direct APK / AAB (GitHub Releases):** Download the signed `WrapKit-v1.1.0.apk` (`~7.2 MB`) or `WrapKit-v1.1.0.aab` (`~13 MB`) + `SHA256SUMS.txt` from [GitHub Releases](https://github.com/abhayguptas/wrapkit/releases) (Android 8.0 / API 26+, targetSdk 36).
+* **Direct APK / AAB (GitHub Releases):** Download the signed `WrapKit-v1.1.1.apk` (`~7.2 MB`) or `WrapKit-v1.1.1.aab` (`~13 MB`) + `SHA256SUMS.txt` from [GitHub Releases](https://github.com/abhayguptas/wrapkit/releases) (Android 8.0 / API 26+, targetSdk 36).
 * **Obtainium:** Add [`https://github.com/abhayguptas/wrapkit`](https://github.com/abhayguptas/wrapkit) in [Obtainium](https://obtainium.im/) to receive automatic signed APK updates directly from GitHub Releases.
 * **Signing Certificate Fingerprint (Official Release Key — `CN=WrapKit`, RSA 2048):**
   ```text
@@ -49,9 +49,9 @@ A native Android offline utility suite (Kotlin + Jetpack Compose) bringing <stro
   ```
   Verify any downloaded APK or bundle locally before installing:
   ```bash
-  apksigner verify --verbose --print-certs WrapKit-v1.1.0.apk
-  jarsigner -verify -verbose -certs WrapKit-v1.1.0.aab
-  aapt2 dump permissions WrapKit-v1.1.0.apk
+  apksigner verify --verbose --print-certs WrapKit-v1.1.1.apk
+  jarsigner -verify -verbose -certs WrapKit-v1.1.1.aab
+  aapt2 dump permissions WrapKit-v1.1.1.apk
   ```
 
 ---
@@ -134,7 +134,7 @@ cd wrapkit
 ./gradlew assembleDebug
 
 # Run static analysis, license audit, and JVM unit tests across all modules
-./gradlew detekt :app:licenseeAndroidRelease :app:testDebugUnitTest :core:i18n:test :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
+./gradlew detekt :app:licenseeAndroidRelease :app:testDebugUnitTest :core:i18n:test :core:catalog:test :core:security:testDebugUnitTest :core:storage:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
 
 # Run Lint, Macrobenchmark APK, and signed release APK + AAB
 ./gradlew :app:lintVitalRelease :benchmark:assembleBenchmark :app:assembleRelease :app:bundleRelease

@@ -40,8 +40,10 @@ import dev.wrapkit.core.model.ToolResult
 import dev.wrapkit.core.model.ValidationResult
 import dev.wrapkit.core.model.WorkspaceArchetype
 import dev.wrapkit.core.model.WrapKitFileType
+import dev.wrapkit.core.storage.SafWriteCleaner
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -65,6 +67,7 @@ internal object Media3Runner {
         return suspendCancellableCoroutine { cont ->
             mainHandler.post {
                 var finished = false
+                lateinit var progressPoll: Runnable
                 val builder = Transformer.Builder(appContext)
                 if (videoMimeType != null) {
                     builder.setVideoMimeType(videoMimeType)
@@ -74,6 +77,7 @@ internal object Media3Runner {
                         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                             if (!finished && cont.isActive) {
                                 finished = true
+                                mainHandler.removeCallbacks(progressPoll)
                                 cont.resume(exportResult)
                             }
                         }
@@ -85,6 +89,8 @@ internal object Media3Runner {
                         ) {
                             if (!finished && cont.isActive) {
                                 finished = true
+                                mainHandler.removeCallbacks(progressPoll)
+                                runCatching { File(outputPath).delete() }
                                 cont.resumeWith(Result.failure(exportException))
                             }
                         }
@@ -93,7 +99,7 @@ internal object Media3Runner {
 
                 val progressHolder = ProgressHolder()
                 val progressScope = CoroutineScope(context.coroutineContext)
-                val progressPoll = object : Runnable {
+                progressPoll = object : Runnable {
                     override fun run() {
                         if (finished || !cont.isActive) return
                         val state = transformer.getProgress(progressHolder)
@@ -112,6 +118,7 @@ internal object Media3Runner {
                         finished = true
                         mainHandler.removeCallbacks(progressPoll)
                         runCatching { transformer.cancel() }
+                        runCatching { File(outputPath).delete() }
                     }
                 }
 
@@ -121,6 +128,8 @@ internal object Media3Runner {
                 } catch (e: Exception) {
                     if (!finished && cont.isActive) {
                         finished = true
+                        mainHandler.removeCallbacks(progressPoll)
+                        runCatching { File(outputPath).delete() }
                         cont.resumeWith(Result.failure(e))
                     }
                 }
@@ -294,42 +303,42 @@ class VideoTrimAndCompressEngine(
             ?: return ToolResult.Failure("No video selected.", "MISSING_VIDEO")
         val ext = single.file.displayName.substringAfterLast('.', "mp4").lowercase(Locale.US)
         val tempSrc = context.workspace.allocateTempFile("vid_src", ".$ext")
-        single.file.copyToFile(tempSrc)
-        val origSize = tempSrc.length()
-        context.checkCancelled()
-
-        val startSec = single.options["start_sec"]?.trim()?.toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
-        val endSec = single.options["end_sec"]?.trim()?.toDoubleOrNull()?.takeIf { it > startSec }
-        val mute = single.options["mute"]?.toBooleanStrictOrNull() ?: false
-        val rot = single.options["rotate"]?.toFloatOrNull() ?: 0f
-        val targetH = single.options["height"]?.toIntOrNull()
-
-        val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(tempSrc))
-        if (startSec > 0.0 || endSec != null) {
-            val clip = MediaItem.ClippingConfiguration.Builder()
-                .setStartPositionMs((startSec * 1000.0).toLong())
-            if (endSec != null) {
-                clip.setEndPositionMs((endSec * 1000.0).toLong())
-            }
-            itemBuilder.setClippingConfiguration(clip.build())
-        }
-
-        val videoEffects = mutableListOf<Effect>()
-        if (rot != 0f) {
-            videoEffects += ScaleAndRotateTransformation.Builder().setRotationDegrees(rot).build()
-        }
-        if (targetH != null) {
-            videoEffects += Presentation.createForHeight(targetH)
-        }
-
-        val edited = EditedMediaItem.Builder(itemBuilder.build())
-            .setRemoveAudio(mute)
-            .setEffects(Effects(emptyList(), videoEffects))
-            .build()
-
         val outFile = context.workspace.allocateTempFile("vid_out", ".mp4")
-        context.progress.report(0.15f, "Encoding video on-device with Media3…")
         return try {
+            single.file.copyToFile(tempSrc)
+            val origSize = tempSrc.length()
+            context.checkCancelled()
+
+            val startSec = single.options["start_sec"]?.trim()?.toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
+            val endSec = single.options["end_sec"]?.trim()?.toDoubleOrNull()?.takeIf { it > startSec }
+            val mute = single.options["mute"]?.toBooleanStrictOrNull() ?: false
+            val rot = single.options["rotate"]?.toFloatOrNull() ?: 0f
+            val targetH = single.options["height"]?.toIntOrNull()
+
+            val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(tempSrc))
+            if (startSec > 0.0 || endSec != null) {
+                val clip = MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs((startSec * 1000.0).toLong())
+                if (endSec != null) {
+                    clip.setEndPositionMs((endSec * 1000.0).toLong())
+                }
+                itemBuilder.setClippingConfiguration(clip.build())
+            }
+
+            val videoEffects = mutableListOf<Effect>()
+            if (rot != 0f) {
+                videoEffects += ScaleAndRotateTransformation.Builder().setRotationDegrees(rot).build()
+            }
+            if (targetH != null) {
+                videoEffects += Presentation.createForHeight(targetH)
+            }
+
+            val edited = EditedMediaItem.Builder(itemBuilder.build())
+                .setRemoveAudio(mute)
+                .setEffects(Effects(emptyList(), videoEffects))
+                .build()
+
+            context.progress.report(0.15f, "Encoding video on-device with Media3…")
             val exportRes = Media3Runner.export(
                 appContext = appContext,
                 editedMediaItem = edited,
@@ -357,8 +366,17 @@ class VideoTrimAndCompressEngine(
                     ),
                 ),
             )
+        } catch (c: CancellationException) {
+            runCatching { outFile.delete() }
+            runCatching { tempSrc.delete() }
+            throw c
         } catch (e: Exception) {
-            ToolResult.Failure("Video export failed: ${e.message}", "MEDIA3_VIDEO_ERROR")
+            runCatching { outFile.delete() }
+            runCatching { tempSrc.delete() }
+            ToolResult.Failure(
+                SafWriteCleaner.userMessageForFailure("Video export failed", e),
+                if (SafWriteCleaner.isOutOfSpaceError(e)) "OUT_OF_SPACE" else "MEDIA3_VIDEO_ERROR",
+            )
         }
     }
 }
@@ -406,25 +424,25 @@ class AudioExtractAndTrimEngine(
             ?: return ToolResult.Failure("No file selected.", "MISSING_MEDIA")
         val ext = single.file.displayName.substringAfterLast('.', "mp4").lowercase(Locale.US)
         val tempSrc = context.workspace.allocateTempFile("aud_src", ".$ext")
-        single.file.copyToFile(tempSrc)
-
-        val startSec = single.options["start_sec"]?.trim()?.toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
-        val endSec = single.options["end_sec"]?.trim()?.toDoubleOrNull()?.takeIf { it > startSec }
-
-        val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(tempSrc))
-        if (startSec > 0.0 || endSec != null) {
-            val clip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs((startSec * 1000.0).toLong())
-            if (endSec != null) clip.setEndPositionMs((endSec * 1000.0).toLong())
-            itemBuilder.setClippingConfiguration(clip.build())
-        }
-
-        val edited = EditedMediaItem.Builder(itemBuilder.build())
-            .setRemoveVideo(true)
-            .build()
-
         val outFile = context.workspace.allocateTempFile("audio_out", ".m4a")
-        context.progress.report(0.2f, "Extracting & encoding AAC audio…")
         return try {
+            single.file.copyToFile(tempSrc)
+
+            val startSec = single.options["start_sec"]?.trim()?.toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
+            val endSec = single.options["end_sec"]?.trim()?.toDoubleOrNull()?.takeIf { it > startSec }
+
+            val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(tempSrc))
+            if (startSec > 0.0 || endSec != null) {
+                val clip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs((startSec * 1000.0).toLong())
+                if (endSec != null) clip.setEndPositionMs((endSec * 1000.0).toLong())
+                itemBuilder.setClippingConfiguration(clip.build())
+            }
+
+            val edited = EditedMediaItem.Builder(itemBuilder.build())
+                .setRemoveVideo(true)
+                .build()
+
+            context.progress.report(0.2f, "Extracting & encoding AAC audio…")
             val res = Media3Runner.export(
                 appContext = appContext,
                 editedMediaItem = edited,
@@ -450,8 +468,17 @@ class AudioExtractAndTrimEngine(
                     ),
                 ),
             )
+        } catch (c: CancellationException) {
+            runCatching { outFile.delete() }
+            runCatching { tempSrc.delete() }
+            throw c
         } catch (e: Exception) {
-            ToolResult.Failure("Audio export failed: ${e.message}", "MEDIA3_AUDIO_ERROR")
+            runCatching { outFile.delete() }
+            runCatching { tempSrc.delete() }
+            ToolResult.Failure(
+                SafWriteCleaner.userMessageForFailure("Audio export failed", e),
+                if (SafWriteCleaner.isOutOfSpaceError(e)) "OUT_OF_SPACE" else "MEDIA3_AUDIO_ERROR",
+            )
         }
     }
 }
@@ -571,13 +598,13 @@ class MediaMetadataStripRemuxEngine : ToolEngine<ToolInput, ToolOutput.FileResul
         val isAudio = single.file.detectedType == WrapKitFileType.AUDIO
         val inExt = single.file.displayName.substringAfterLast('.', if (isAudio) "m4a" else "mp4").lowercase(Locale.US)
         val srcTemp = context.workspace.allocateTempFile("remux_src", ".$inExt")
-        single.file.copyToFile(srcTemp)
         val outExt = if (isAudio) "m4a" else "mp4"
         val outFile = context.workspace.allocateTempFile("remux_clean", ".$outExt")
 
         val extractor = MediaExtractor()
         var muxer: MediaMuxer? = null
         return try {
+            single.file.copyToFile(srcTemp)
             extractor.setDataSource(srcTemp.absolutePath)
             muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             val trackMap = HashMap<Int, Int>()
@@ -632,8 +659,17 @@ class MediaMetadataStripRemuxEngine : ToolEngine<ToolInput, ToolOutput.FileResul
                     ),
                 ),
             )
+        } catch (c: CancellationException) {
+            runCatching { outFile.delete() }
+            runCatching { srcTemp.delete() }
+            throw c
         } catch (e: Exception) {
-            ToolResult.Failure("Remux failed (try Video Trim & Compress for incompatible codecs): ${e.message}", "REMUX_ERROR")
+            runCatching { outFile.delete() }
+            runCatching { srcTemp.delete() }
+            ToolResult.Failure(
+                SafWriteCleaner.userMessageForFailure("Remux failed (try Video Trim & Compress for incompatible codecs)", e),
+                if (SafWriteCleaner.isOutOfSpaceError(e)) "OUT_OF_SPACE" else "REMUX_ERROR",
+            )
         } finally {
             runCatching { muxer?.stop() }
             runCatching { muxer?.release() }

@@ -1,0 +1,1 @@
+WrapKit v1.1.1: Atomic SAF rollback & cleanup on out-of-space (ENOSPC) or cancelled media exports — guarantees partial/0-byte video or audio files never linger in Photos/Files and keeps original media untouched, plus proper coroutine cancellation across Media3 engines.

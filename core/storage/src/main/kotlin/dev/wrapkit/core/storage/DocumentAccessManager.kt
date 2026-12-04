@@ -6,16 +6,23 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.system.ErrnoException
+import android.system.OsConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.wrapkit.core.model.InputStreamSource
 import dev.wrapkit.core.model.ResourcePolicy
 import dev.wrapkit.core.model.WrapKitFileType
 import dev.wrapkit.core.security.MagicByteSniffer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -140,16 +147,48 @@ class DocumentAccessManager @Inject constructor(
 
     suspend fun writeToSafDestination(sourceFile: File, destinationUri: Uri): Result<Unit> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            try {
                 validateUriSafety(destinationUri)
-                resolver.openOutputStream(destinationUri, "w")?.use { output ->
-                    sourceFile.inputStream().use { input ->
-                        input.copyTo(output)
-                    }
-                } ?: throw IllegalStateException("Could not open destination output stream")
-                Unit
+                SafWriteCleaner.writeWithRollback(
+                    sourceFile = sourceFile,
+                    openOutput = { resolver.openOutputStream(destinationUri, "w") },
+                    deletePartial = { deleteSafUriBestEffort(destinationUri) },
+                )
+                Result.success(Unit)
+            } catch (c: CancellationException) {
+                throw c
+            } catch (
+                @Suppress("TooGenericExceptionCaught")
+                t: Throwable,
+            ) {
+                val mapped = if (SafWriteCleaner.isOutOfSpaceError(t)) {
+                    IOException(SafWriteCleaner.userMessageForFailure("Save failed", t), t)
+                } else {
+                    t
+                }
+                Result.failure(mapped)
             }
         }
+
+    /**
+     * Removes a pre-created or partially written SAF destination document so aborted exports never
+     * leave corrupt 0-byte or truncated files visible to the user or indexed by media galleries.
+     */
+    suspend fun deleteSafDestination(uri: Uri): Boolean = withContext(NonCancellable + Dispatchers.IO) {
+        deleteSafUriBestEffort(uri)
+    }
+
+    private fun deleteSafUriBestEffort(uri: Uri): Boolean = runCatching {
+        validateUriSafety(uri)
+        when {
+            uri.scheme == ContentResolver.SCHEME_FILE -> uri.path?.let { File(it).delete() } ?: false
+            DocumentsContract.isDocumentUri(context, uri) -> {
+                runCatching { DocumentsContract.deleteDocument(resolver, uri) }
+                    .getOrElse { resolver.delete(uri, null, null) > 0 }
+            }
+            else -> resolver.delete(uri, null, null) > 0
+        }
+    }.getOrDefault(false)
 
     private fun validateUriSafety(uri: Uri) {
         if (uri.scheme == ContentResolver.SCHEME_FILE) {
@@ -220,22 +259,82 @@ class DocumentAccessManager @Inject constructor(
     private fun copyBoundedToFile(uri: Uri, target: File, maxBytes: Long) {
         val stream = resolver.openInputStream(uri)
             ?: throw IllegalStateException("Cannot open input document")
-        stream.use { input ->
-            target.outputStream().use { out ->
-                val buf = ByteArray(16384)
-                var total = 0L
-                while (true) {
-                    val read = input.read(buf)
-                    if (read <= 0) break
-                    total += read
-                    if (total > maxBytes) {
-                        throw IllegalArgumentException("Document exceeds tool size policy")
+        try {
+            stream.use { input ->
+                target.outputStream().use { out ->
+                    val buf = ByteArray(16384)
+                    var total = 0L
+                    while (true) {
+                        val read = input.read(buf)
+                        if (read <= 0) break
+                        total += read
+                        if (total > maxBytes) {
+                            throw IllegalArgumentException("Document exceeds tool size policy")
+                        }
+                        out.write(buf, 0, read)
                     }
-                    out.write(buf, 0, read)
+                    out.flush()
                 }
             }
+        } catch (
+            @Suppress("TooGenericExceptionCaught")
+            t: Throwable,
+        ) {
+            runCatching { target.delete() }
+            throw t
         }
     }
+}
+
+/**
+ * Shared atomic-intent SAF transfer helper and out-of-space classifier used across export workers,
+ * foreground staging, and Media3 pipelines so failed exports never leave partial artifacts behind.
+ */
+object SafWriteCleaner {
+    fun writeWithRollback(
+        sourceFile: File,
+        openOutput: () -> OutputStream?,
+        deletePartial: () -> Unit,
+    ) {
+        try {
+            val stream = openOutput()
+                ?: throw IOException("Could not open destination output stream")
+            stream.use { output ->
+                sourceFile.inputStream().use { input ->
+                    input.copyTo(output)
+                }
+                output.flush()
+            }
+        } catch (
+            @Suppress("TooGenericExceptionCaught")
+            t: Throwable,
+        ) {
+            runCatching { deletePartial() }
+            throw t
+        }
+    }
+
+    fun isOutOfSpaceError(throwable: Throwable?): Boolean {
+        var cur = throwable
+        var depth = 0
+        while (cur != null && depth < 12) {
+            if (cur is ErrnoException && cur.errno == OsConstants.ENOSPC) return true
+            val msg = cur.message?.lowercase().orEmpty()
+            if (msg.contains("enospc") || msg.contains("no space left") || msg.contains("disk full")) {
+                return true
+            }
+            cur = cur.cause
+            depth++
+        }
+        return false
+    }
+
+    fun userMessageForFailure(action: String, throwable: Throwable?): String =
+        if (isOutOfSpaceError(throwable)) {
+            "Not enough storage space to complete export. Your original file was not modified."
+        } else {
+            "$action: ${throwable?.message ?: "Unexpected I/O error"}"
+        }
 }
 
 sealed interface IncomingDropPayload {

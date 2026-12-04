@@ -38,6 +38,7 @@ jobs:
             :core:i18n:test \
             :core:catalog:test \
             :core:security:testDebugUnitTest \
+            :core:storage:testDebugUnitTest \
             :core:ui-workbench:testDebugUnitTest \
             :engines:pure:test \
             :engines:platform:testDebugUnitTest \
