@@ -1,0 +1,33 @@
+{
+  "name": "wrapkit-launch-film",
+  "version": "1.1.0",
+  "private": true,
+  "description": "WrapKit 75-second kinetic motion-graphics launch film in Remotion v4 + Three.js",
+  "scripts": {
+    "studio": "npx remotion studio src/index.ts",
+    "synth:audio": "node scripts/generateAudio.mjs",
+    "render:landscape": "npx remotion render src/index.ts WrapKitLaunch16x9 out/wrapkit-launch-1080p.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=6",
+    "render:vertical": "npx remotion render src/index.ts WrapKitLaunch9x16 out/wrapkit-launch-vertical.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=6",
+    "render:all": "npm run synth:audio && npm run render:landscape && npm run render:vertical"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.117.3",
+    "@react-three/fiber": "^8.17.10",
+    "@remotion/cli": "4.0.280",
+    "@remotion/motion-blur": "4.0.280",
+    "@remotion/noise": "4.0.280",
+    "@remotion/paths": "4.0.280",
+    "@remotion/three": "4.0.280",
+    "@remotion/transitions": "4.0.280",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.280",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "typescript": "^5.7.2"
+  }
+}

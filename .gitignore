@@ -2,6 +2,7 @@
 .gradle
 /local.properties
 /.idea
+/.vscode
 .DS_Store
 /build
 */build
@@ -19,3 +20,7 @@ signing.properties
 !debug.keystore
 Screenshot*.png
 *.hprof
+promo-video/node_modules/
+promo-video/.remotion/
+promo-video/out/
+promo-video/public/audio/
