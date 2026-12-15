@@ -8,9 +8,20 @@ WrapKit (`dev.wrapkit.android`) removes and omits Android network permissions (`
 * **No analytics, telemetry, crash SDKs, ads, or user accounts** exist in the application.
 * **No background synchronization:** Files, clipboard text, camera frames, and outputs remain strictly inside your device memory and app-private storage (`cacheDir/ephemeral_work/`).
 
-## 2. Optional Permissions & Triggering Conditions
-* **Camera (`CAMERA`):** Requested **only** when you tap **Open Camera** inside **Offline QR & Barcode Scanner**. Camera frames are decoded strictly on-device via ZXing (`MultiFormatReader`) and immediately discarded.
+## 2. Permissions & Triggering Conditions
+
+* **Camera (`CAMERA`):** Requested **only** when you tap **Open Camera** inside **Offline QR & Barcode Scanner**, if permission has not already been granted. Camera frames are decoded strictly on-device via ZXing (`MultiFormatReader`) and immediately discarded.
 * **Biometrics (`USE_BIOMETRIC` / `USE_FINGERPRINT`):** Used **only** if you explicitly turn on **Biometric lock for sensitive tools** in Settings.
+
+### Background Audio & Video Exports
+
+When you tap **Export in Background (Notification)** in a supported audio or video tool and choose where to save the output, WrapKit schedules a one-time export using Android's WorkManager.
+
+* **Foreground Service (`FOREGROUND_SERVICE`):** Allows media processing to continue when you switch apps. Android grants this permission automatically, without a runtime permission prompt.
+* **Media Processing (`FOREGROUND_SERVICE_MEDIA_PROCESSING`):** Allows WrapKit to use the `mediaProcessing` foreground service type on Android 15 (API 35) and later. On Android 14 (API 34), WrapKit uses `shortService`. On earlier versions, the worker does not explicitly specify a service type.
+* **Notifications (`POST_NOTIFICATIONS`):** WrapKit creates a silent, ongoing notification to report export status and progress. On Android 13 (API 33) and later, WrapKit declares this permission but does not explicitly request it at runtime. Background exports can still run without notification permission. In that case, Android shows the active service in Task Manager but hides the notification from the notification drawer.
+
+All media processing takes place on your device. These permissions grant no network access and are not used for uploads, analytics, or tracking.
 
 ## 3. Local Storage Separation
 1. **Preferences & Tool History:** Theme selection, favorites, and tool usage timestamps live locally in DataStore/Room and can be cleared individually anytime.
