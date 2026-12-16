@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.1] - 2026-12-15
+## [1.1.1] - 2026-12-04
 
 ### Fixed
 * **Atomic SAF Rollback & Media Export Cleanup:** Automatic rollback and cleanup on out-of-space (`ENOSPC`) errors or cancelled media exports, preventing partial/zero-byte video and audio files from lingering in Photos/Files while preserving original media, with proper coroutine cancellation across Media3 engines.
