@@ -1,5 +1,6 @@
 package dev.wrapkit.android
 
+import android.content.ClipData
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -74,29 +75,31 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -127,9 +130,9 @@ import dev.wrapkit.core.model.ToolDefinition
 import dev.wrapkit.core.model.UserPreferences
 import dev.wrapkit.core.model.WrapKitFileType
 import dev.wrapkit.core.security.BiometricGate
-import dev.wrapkit.core.security.NetworkIsolationPolicy
 import dev.wrapkit.core.security.ScreenSecurityController
 import dev.wrapkit.core.workbench.ToolWorkbenchScreen
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
@@ -430,7 +433,8 @@ fun WrapKitAppRoot(
         if (activeDrop != null) {
             ModalBottomSheet(
                 onDismissRequest = { viewModel.dismissDropSheet() },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues =setOf(
+                    SheetValue.Hidden, SheetValue.Expanded)),
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
                 containerColor = WrapKitTheme.colors.paper,
                 dragHandle = { WrapKitSheetDragHandle() },
@@ -565,8 +569,8 @@ fun WrapKitAppRoot(
                     }
                 }.getOrDefault(emptyList())
             }
-            @Suppress("DEPRECATION")
-            val clipboard = LocalClipboardManager.current
+          val clipboard = LocalClipboard.current
+            val coroutineScope = rememberCoroutineScope()
 
             WrapKitOverlayDialog(
                 eyebrow = strings.text("dialog.licenses.title"),
@@ -610,7 +614,11 @@ fun WrapKitAppRoot(
                         }
                         IconButton(
                             onClick = {
-                                clipboard.setText(AnnotatedString(sigInfo.signingSha256))
+                                coroutineScope.launch {
+                                    clipboard.setClipEntry(
+                                        ClipEntry(ClipData.newPlainText("SHA-256", sigInfo.signingSha256))
+                                    )
+                                }
                                 Toast.makeText(context, strings.text("dialog.licenses.copied_toast"), Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),

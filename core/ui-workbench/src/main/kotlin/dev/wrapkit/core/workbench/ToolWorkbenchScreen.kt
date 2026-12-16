@@ -74,12 +74,14 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -103,6 +105,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -110,7 +113,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -145,7 +147,6 @@ import dev.wrapkit.core.storage.WrapKitStorageRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.util.concurrent.Executors
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -541,7 +542,8 @@ fun ToolWorkbenchScreen(
     if (showOptionsSheet && def.options.isNotEmpty()) {
         ModalBottomSheet(
             onDismissRequest = { showOptionsSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues =setOf(
+                SheetValue.Hidden, SheetValue.Expanded)),
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             containerColor = colors.paper,
             dragHandle = { WrapKitSheetDragHandle() },
@@ -1551,25 +1553,46 @@ private fun OptionsControlList(
                 }
                 is ToolOptionSpec.IntSlider -> {
                     val current = (values[spec.key]?.toIntOrNull() ?: spec.defaultValue).coerceIn(spec.min, spec.max)
+
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(optLabel, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
                             TagPill("$current${spec.unit}")
                         }
+
+                        val sliderState = rememberSliderState(current.toFloat(), trackRange = spec.min.toFloat()..spec.max.toFloat() )
                         Slider(
-                            value = current.toFloat(),
-                            onValueChange = { raw ->
-                                val stepped = ((raw / spec.step).toInt() * spec.step).coerceIn(spec.min, spec.max)
+                            state = sliderState ,
+                            onValueChange = { raw->
+                                val stepped = ((raw/spec.step).toInt() * spec.step).coerceIn(spec.min,spec.max)
+                                sliderState.value = stepped.toFloat()
                                 values[spec.key] = stepped.toString()
                             },
+
                             onValueChangeFinished = {
-                                onOptionChanged(spec.key, values[spec.key] ?: current.toString())
+                                onOptionChanged(spec.key,values[spec.key] ?: current.toString())
                             },
-                            valueRange = spec.min.toFloat()..spec.max.toFloat(),
-                            colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent),
+                            colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent)
+
                         )
+
+//                        Slider(
+//                            value = current.toFloat(),
+//                            onValueChange = { raw ->
+//                                val stepped = ((raw / spec.step).toInt() * spec.step).coerceIn(spec.min, spec.max)
+//                                values[spec.key] = stepped.toString()
+//                            },
+//                            onValueChangeFinished = {
+//                                onOptionChanged(spec.key, values[spec.key] ?: current.toString())
+//                            },
+//                            valueRange = spec.min.toFloat()..spec.max.toFloat(),
+//                            colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent),
+//                        )
+
+
                     }
                 }
+
                 is ToolOptionSpec.TextField -> {
                     val current = values[spec.key] ?: spec.defaultValue
                     val optPh = strings.optionPlaceholder(toolId, spec.key, spec.placeholder)
