@@ -618,8 +618,9 @@ fun WrapKitAppRoot(
                                     clipboard.setClipEntry(
                                         ClipEntry(ClipData.newPlainText("SHA-256", sigInfo.signingSha256))
                                     )
+                                    Toast.makeText(context, strings.text("dialog.licenses.copied_toast"), Toast.LENGTH_SHORT).show()
+
                                 }
-                                Toast.makeText(context, strings.text("dialog.licenses.copied_toast"), Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                         ) {

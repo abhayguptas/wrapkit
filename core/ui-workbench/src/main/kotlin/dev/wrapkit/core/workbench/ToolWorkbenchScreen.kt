@@ -1,6 +1,7 @@
 package dev.wrapkit.core.workbench
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -77,11 +78,11 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -108,12 +109,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -171,11 +172,10 @@ fun ToolWorkbenchScreen(
     val def = engine.definition
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val haptic = LocalHapticFeedback.current
-
     val coordinator = remember(def.id) {
         ToolExecutionCoordinator(workspaceManager, storageRepository, scope)
     }
@@ -412,13 +412,18 @@ fun ToolWorkbenchScreen(
                         coordinator.runTool(engine, ToolInput.Text(scanned))
                     },
                     onCopyText = { text ->
-                        clipboard.setText(AnnotatedString(text))
-                        Toast.makeText(
-                            context,
-                            strings.text("workbench.copied_toast"),
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        scope.launch {
+                            clipboard.setClipEntry(
+                                ClipEntry(ClipData.newPlainText("copied_text", text))
+                            )
+                            Toast.makeText(
+                                context,
+                                strings.text("workbench.copied_toast"),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
                     },
+
                     onSwapOutputToInput = { text ->
                         history.push(text)
                         textValue = text
@@ -521,13 +526,18 @@ fun ToolWorkbenchScreen(
                     coordinator.runTool(engine, ToolInput.Text(scanned))
                 },
                 onCopyText = { text ->
-                    clipboard.setText(AnnotatedString(text))
-                    Toast.makeText(
-                        context,
-                        strings.text("workbench.copied_toast"),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    scope.launch {
+                        clipboard.setClipEntry(
+                            ClipEntry(ClipData.newPlainText("copied_text", text))
+                        )
+                        Toast.makeText(
+                            context,
+                            strings.text("workbench.copied_toast"),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
                 },
+
                 onSwapOutputToInput = { text ->
                     history.push(text)
                     textValue = text
@@ -1559,8 +1569,19 @@ private fun OptionsControlList(
                             Text(optLabel, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
                             TagPill("$current${spec.unit}")
                         }
+                        val sliderState = remember(toolId, spec.key) {
+                            SliderState(
+                                value = current.toFloat(),
+                                trackRange = spec.min.toFloat()..spec.max.toFloat(),
+                            )
+                        }
 
-                        val sliderState = rememberSliderState(current.toFloat(), trackRange = spec.min.toFloat()..spec.max.toFloat() )
+                        LaunchedEffect(current) {
+                            if (sliderState.value != current.toFloat()) {
+                                sliderState.value = current.toFloat()
+                            }
+                        }
+
                         Slider(
                             state = sliderState ,
                             onValueChange = { raw->
@@ -1575,21 +1596,6 @@ private fun OptionsControlList(
                             colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent)
 
                         )
-
-//                        Slider(
-//                            value = current.toFloat(),
-//                            onValueChange = { raw ->
-//                                val stepped = ((raw / spec.step).toInt() * spec.step).coerceIn(spec.min, spec.max)
-//                                values[spec.key] = stepped.toString()
-//                            },
-//                            onValueChangeFinished = {
-//                                onOptionChanged(spec.key, values[spec.key] ?: current.toString())
-//                            },
-//                            valueRange = spec.min.toFloat()..spec.max.toFloat(),
-//                            colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent),
-//                        )
-
-
                     }
                 }
 
