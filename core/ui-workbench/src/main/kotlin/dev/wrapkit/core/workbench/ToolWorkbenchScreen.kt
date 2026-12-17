@@ -552,7 +552,7 @@ fun ToolWorkbenchScreen(
     if (showOptionsSheet && def.options.isNotEmpty()) {
         ModalBottomSheet(
             onDismissRequest = { showOptionsSheet = false },
-            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues =setOf(
+            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(
                 SheetValue.Hidden, SheetValue.Expanded)),
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             containerColor = colors.paper,
@@ -1583,18 +1583,16 @@ private fun OptionsControlList(
                         }
 
                         Slider(
-                            state = sliderState ,
-                            onValueChange = { raw->
-                                val stepped = ((raw/spec.step).toInt() * spec.step).coerceIn(spec.min,spec.max)
+                            state = sliderState,
+                            onValueChange = { raw ->
+                                val stepped = ((raw / spec.step).toInt() * spec.step).coerceIn(spec.min, spec.max)
                                 sliderState.value = stepped.toFloat()
                                 values[spec.key] = stepped.toString()
                             },
-
                             onValueChangeFinished = {
-                                onOptionChanged(spec.key,values[spec.key] ?: current.toString())
+                                onOptionChanged(spec.key, values[spec.key] ?: current.toString())
                             },
                             colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent)
-
                         )
                     }
                 }

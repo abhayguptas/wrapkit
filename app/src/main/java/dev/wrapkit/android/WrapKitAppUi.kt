@@ -433,8 +433,7 @@ fun WrapKitAppRoot(
         if (activeDrop != null) {
             ModalBottomSheet(
                 onDismissRequest = { viewModel.dismissDropSheet() },
-                sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues =setOf(
-                    SheetValue.Hidden, SheetValue.Expanded)),
+                sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
                 containerColor = WrapKitTheme.colors.paper,
                 dragHandle = { WrapKitSheetDragHandle() },
@@ -569,9 +568,8 @@ fun WrapKitAppRoot(
                     }
                 }.getOrDefault(emptyList())
             }
-          val clipboard = LocalClipboard.current
+            val clipboard = LocalClipboard.current
             val coroutineScope = rememberCoroutineScope()
-
             WrapKitOverlayDialog(
                 eyebrow = strings.text("dialog.licenses.title"),
                 title = "WrapKit v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
@@ -615,11 +613,8 @@ fun WrapKitAppRoot(
                         IconButton(
                             onClick = {
                                 coroutineScope.launch {
-                                    clipboard.setClipEntry(
-                                        ClipEntry(ClipData.newPlainText("SHA-256", sigInfo.signingSha256))
-                                    )
+                                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("SHA-256", sigInfo.signingSha256)))
                                     Toast.makeText(context, strings.text("dialog.licenses.copied_toast"), Toast.LENGTH_SHORT).show()
-
                                 }
                             },
                             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
