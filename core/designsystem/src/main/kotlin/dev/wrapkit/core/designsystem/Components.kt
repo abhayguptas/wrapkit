@@ -409,7 +409,7 @@ fun WrapKitSearchField(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Clear search",
+                        contentDescription = WrapKitTheme.strings.text("cd.clear_search"),
                         tint = colors.inkMuted,
                         modifier = Modifier.size(16.dp),
                     )
