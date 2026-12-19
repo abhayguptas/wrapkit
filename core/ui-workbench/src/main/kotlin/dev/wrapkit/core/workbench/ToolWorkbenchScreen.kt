@@ -774,17 +774,17 @@ private fun WorkbenchPrimaryColumn(
                                 if (def.acceptsMultipleFiles && selectedFiles.size > 1) {
                                     if (idx > 0) {
                                         IconButton(onClick = { onMoveFile(idx, idx - 1) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                            Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", tint = colors.ink)
+                                            Icon(Icons.Rounded.ArrowUpward, contentDescription = strings.text("cd.move_up"), tint = colors.ink)
                                         }
                                     }
                                     if (idx < selectedFiles.lastIndex) {
                                         IconButton(onClick = { onMoveFile(idx, idx + 1) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                            Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", tint = colors.ink)
+                                            Icon(Icons.Rounded.ArrowDownward, contentDescription = strings.text("cd.move_down"), tint = colors.ink)
                                         }
                                     }
                                 }
                                 IconButton(onClick = { onRemoveFile(idx) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Remove file", tint = colors.inkMuted)
+                                    Icon(Icons.Rounded.Close, contentDescription = strings.text("cd.remove_file"), tint = colors.inkMuted)
                                 }
                             }
                         }
@@ -810,7 +810,7 @@ private fun WorkbenchPrimaryColumn(
                         ) {
                             Text("INPUT A (ORIGINAL)", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
                             IconButton(onClick = onSwapDiffInputs, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                Icon(Icons.Rounded.SwapVert, contentDescription = "Swap A and B", tint = colors.ink)
+                                Icon(Icons.Rounded.SwapVert, contentDescription = strings.text("cd.swap_a_b"), tint = colors.ink)
                             }
                         }
                         Spacer(Modifier.height(4.dp))
@@ -915,7 +915,7 @@ private fun WorkbenchPrimaryColumn(
                     ) {
                         Text(running.statusMessage, style = WrapKitTheme.typography.bodyMedium, color = colors.ink)
                         IconButton(onClick = onCancel, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Cancel", tint = colors.danger)
+                            Icon(Icons.Rounded.Close, contentDescription = strings.text("workbench.cancel"), tint = colors.danger)
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -1051,11 +1051,11 @@ private fun WorkbenchOutputView(
                     Row {
                         if (supportsSwap) {
                             IconButton(onClick = { onSwapToInput(output.primaryText) }, modifier = Modifier.size(40.dp)) {
-                                Icon(Icons.Rounded.SwapVert, contentDescription = "Move output to input", tint = colors.ink)
+                                Icon(Icons.Rounded.SwapVert, contentDescription = strings.text("cd.move_output_to_input"), tint = colors.ink)
                             }
                         }
                         IconButton(onClick = { onCopyText(output.primaryText) }, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy output", tint = colors.ink)
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = strings.text("cd.copy_output"), tint = colors.ink)
                         }
                     }
                 }
@@ -1109,7 +1109,7 @@ private fun WorkbenchOutputView(
                 ) {
                     Text(output.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink)
                     IconButton(onClick = { onCopyText(output.rawSummaryText) }) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy summary", tint = colors.ink)
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = strings.text("cd.copy_summary"), tint = colors.ink)
                     }
                 }
                 output.sections.forEach { section ->
@@ -1215,7 +1215,7 @@ private fun CsvDataStudioOutput(
                     onCopyText(txt)
                 },
             ) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy visible CSV", tint = colors.ink)
+                Icon(Icons.Rounded.ContentCopy, contentDescription = strings.text("cd.copy_visible_csv"), tint = colors.ink)
             }
         }
         if (table.columnProfiles.isNotEmpty()) {
@@ -1351,7 +1351,7 @@ private fun ImagePreviewCanvasOutput(
             if (bmp != null) {
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "Processed image preview",
+                    contentDescription = strings.text("cd.processed_image_preview"),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
