@@ -1035,6 +1035,7 @@ private fun WorkbenchOutputView(
     onShareArtifact: (GeneratedArtifact) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     when (output) {
         is ToolOutput.TextResult -> {
             TactileCard {
@@ -1181,6 +1182,7 @@ private fun CsvDataStudioOutput(
     onCopyText: (String) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     var filterQuery by remember { mutableStateOf("") }
     var sortCol by remember { mutableStateOf<Int?>(null) }
     var sortAsc by remember { mutableStateOf(true) }
@@ -1299,6 +1301,7 @@ private fun ImagePreviewCanvasOutput(
     onShareArtifact: (GeneratedArtifact) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     var bitmap by remember(preview.artifact.file.absolutePath) { mutableStateOf<Bitmap?>(null) }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
