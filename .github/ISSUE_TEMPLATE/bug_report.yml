@@ -7,7 +7,7 @@ body:
     attributes:
       label: App Version
       description: Found under Settings -> About & Open Source Licenses
-      placeholder: e.g. v1.0.0 (1)
+      placeholder: e.g. v1.1.1 (3)
     validations:
       required: true
   - type: input
