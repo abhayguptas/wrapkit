@@ -100,6 +100,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -1427,7 +1429,7 @@ private fun SettingsScreen(
                         shape = RoundedCornerShape(12.dp),
                         color = if (selected) colors.ink else colors.paperSecondary,
                         border = BorderStroke(1.5.dp, if (selected) colors.heroYellow else colors.stroke),
-                        modifier = Modifier.weight(1f).clickable { viewModel.setAppLanguageTag(lang.tag) },
+                        modifier = Modifier.weight(1f).semantics { this.selected = selected }.clickable { viewModel.setAppLanguageTag(lang.tag) },
                     ) {
                         Column(
                             modifier = Modifier.padding(vertical = 10.dp, horizontal = 10.dp),
