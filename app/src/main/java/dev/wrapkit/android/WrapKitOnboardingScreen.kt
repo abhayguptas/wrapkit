@@ -72,6 +72,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -342,6 +344,7 @@ private fun LanguageSetupOnboardingCard(
                 LanguageCatalog.activeLanguages.forEach { lang ->
                     val selected = lang.tag == activeTag
                     TactileCard(
+                        modifier = Modifier.semantics { this.selected = selected },
                         containerColor = if (selected) colors.heroYellow.copy(alpha = if (colors.isDark) 0.16f else 0.34f) else colors.paperSecondary,
                         borderColor = if (selected) colors.stroke else colors.strokeSoft,
                         cornerRadius = 16.dp,
@@ -377,7 +380,7 @@ private fun LanguageSetupOnboardingCard(
                             if (selected) {
                                 Icon(
                                     imageVector = Icons.Rounded.CheckCircle,
-                                    contentDescription = null,
+                                    contentDescription = strings.text("cd.selected"),
                                     tint = colors.emerald,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -708,6 +711,7 @@ private fun ThemeAndLaunchOnboardingCard(
                         border = BorderStroke(1.5.dp, if (selected) colors.heroYellow else colors.strokeSoft),
                         modifier = Modifier
                             .weight(1f)
+                            .semantics { this.selected = selected }
                             .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelectTheme(mode)
